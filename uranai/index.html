@@ -1114,12 +1114,35 @@
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
   }
 
+  /* 入力の保存・復元（決済で離脱しても再入力不要にする） */
+  var INPUT_KEY = "uranai_input_v1";
+  function saveInput() {
+    try {
+      var form = document.getElementById("birth-form");
+      if (!form) return;
+      var data = {};
+      var els = form.querySelectorAll("input, select");
+      for (var i = 0; i < els.length; i++) { if (els[i].id) data[els[i].id] = els[i].value; }
+      localStorage.setItem(INPUT_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+  function restoreInput() {
+    try {
+      var raw = localStorage.getItem(INPUT_KEY);
+      if (!raw) return false;
+      var data = JSON.parse(raw), ok = false;
+      for (var id in data) { var el = document.getElementById(id); if (el && data[id]) { el.value = data[id]; ok = true; } }
+      return ok;
+    } catch (e) { return false; }
+  }
+
   /* 解放ボタンの差し替え（キャプチャで既存モーダルより先に処理） */
   var btn = document.getElementById("unlock-btn");
   if (btn) {
     btn.addEventListener("click", function (ev) {
       ev.preventDefault(); ev.stopImmediatePropagation();
       if (isUnlocked()) { renderDetailed(); return; }
+      saveInput();
       location.href = PAID_URL;
     }, true);
     if (isUnlocked()) btn.textContent = "詳細レポートを表示する";
@@ -1200,7 +1223,7 @@
       + '</div>';
     wrap.innerHTML = html;
     var note = document.querySelector(".trial-note");
-    if (note) note.textContent = "詳細レポートはこのブラウザで解放されています。同じ生年月日で再算出すると、いつでも表示されます。";
+    if (note) note.textContent = "詳細レポートはこのブラウザで解放されています。入力した生年月日はこのブラウザに保存され、次回からは自動で再算出されます。";
   }
 
   /* 結果が描画されたら（解放済みの場合）詳細を差し込む */
@@ -1209,6 +1232,18 @@
     var mo = new MutationObserver(function () { if (isUnlocked() && fl.children.length) renderDetailed(); });
     mo.observe(fl, { childList: true });
   }
+  /* 保存済み入力があれば自動で再算出する（解放済みなら詳細まで一気に表示） */
+  window.addEventListener("load", function () {
+    if (restoreInput()) {
+      var form = document.getElementById("birth-form");
+      if (form) {
+        if (isUnlocked()) {
+          if (form.requestSubmit) form.requestSubmit(); else form.submit();
+        }
+      }
+    }
+  });
+
   if (isUnlocked()) {
     var st = document.createElement("p");
     st.style.cssText = "text-align:center;font-size:13px;color:var(--accent-ink);font-weight:700;";
