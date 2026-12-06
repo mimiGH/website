@@ -40,7 +40,7 @@
       .disclaimer{margin-top:8px;font-size:12px;color:var(--warn);background:rgba(255,207,92,.08);border:1px solid rgba(255,207,92,.35);border-radius:10px;padding:7px 10px}
       /* ---------- rules bar ---------- */
       .rules{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:stretch;margin:14px 0 12px}
-      .rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 10px;display:flex;align-items:center;gap:8px}
+      .rule{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
       .rule label{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.05em;white-space:nowrap}
       .rule select{background:#06231a;color:var(--ink);border:1px solid var(--gold-dim);border-radius:8px;min-height:36px;padding:4px 8px;font-size:14px;font-weight:700}
       .seg{display:flex;border:1px solid var(--gold-dim);border-radius:9px;overflow:hidden}
@@ -48,6 +48,7 @@
       .seg button.on{background:var(--gold);color:#231a02}
       .tgl{background:#06231a;border:1px solid var(--gold-dim);color:var(--muted);border-radius:9px;padding:6px 14px;font-size:13.5px;font-weight:700;min-height:36px}
       .tgl.on{background:var(--gold);color:#231a02;border-color:var(--gold)}
+      .rule .rdesc{flex-basis:100%;font-size:11px;color:var(--muted2);line-height:1.55}
       /* ---------- tabs ---------- */
       .tabs{display:flex;gap:8px;margin:4px 0 14px}
       .tabs button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:12px;font-size:15.5px;font-weight:900;padding:10px;letter-spacing:.05em}
@@ -239,14 +240,17 @@
             <button type="button" data-v="stand" class="on">スタンド (S17)</button>
             <button type="button" data-v="hit">ヒット (H17)</button>
           </div>
+          <span class="rdesc">A+6のような手。S17＝そのまま止まる／H17＝もう1枚引く（H17のほうが約0.2%不利）</span>
         </div>
         <div class="rule">
           <label>ダブルアフタースプリット</label>
           <button type="button" class="tgl on" id="dasTgl" aria-pressed="true">可 (DAS)</button>
+          <span class="rdesc">スプリットした後の手でもダブルダウンできるルール。可のほうがプレイヤーに有利</span>
         </div>
         <div class="rule">
           <label>レイトサレンダー</label>
           <button type="button" class="tgl on" id="surTgl" aria-pressed="true">可</button>
+          <span class="rdesc">ディーラーのBJ確認の後に降参できる方式。ベットの半分を失ってそのハンドを降りる</span>
         </div>
         <div class="rule">
           <label>カウント表示</label>
@@ -409,11 +413,16 @@
             <div class="gterm"><dt>バスト</dt><dd>ハンドの合計が21を超えてしまうこと。その時点で即負けになります。ヒットするほどバストの危険が増えるのが、このゲームの駆け引きの中心です。</dd></div>
             <div class="gterm"><dt>ハードハンド</dt><dd>A（エース）を11として数えられない手のこと。Aがない手や、Aを1と数える手が該当します。引くカード次第でバストします。</dd></div>
             <div class="gterm"><dt>ソフトハンド</dt><dd>Aを11として数えられる手のこと（例：A+6＝ソフト17）。合計が大きくなっても A を1に読み替えられるため、1枚引いてもバストしません。</dd></div>
+            <div class="gterm"><dt>ソフト17</dt><dd>Aを11と数えて17になる手のこと（例：A+6）。ディーラーにとっては微妙な手で、この手で止まるか、もう1枚引くかがテーブルごとのルールで分かれます（下の S17／H17 を参照）。</dd></div>
+            <div class="gterm"><dt>S17（スタンド）</dt><dd>ディーラーがソフト17でスタンド（止まる）するルール。「Stand on soft 17」の略です。ディーラーがそれ以上強くならない分、プレイヤーにやや有利なルールです。</dd></div>
+            <div class="gterm"><dt>H17（ヒット）</dt><dd>ディーラーがソフト17でもう1枚引くルール。「Hit on soft 17」の略です。ディーラーの手が改善する機会が増えるため、S17と比べてハウスエッジが約0.2%上がり、プレイヤーには不利になります。</dd></div>
             <div class="gterm"><dt>ヒット</dt><dd>カードをもう1枚引くこと。合計を21に近づけたいときに使います。</dd></div>
             <div class="gterm"><dt>スタンド</dt><dd>カードを引かず、今の合計のまま勝負すること。「ステイ」とも呼ばれます。</dd></div>
             <div class="gterm"><dt>ダブルダウン</dt><dd>ベットを2倍にして、カードを1枚だけ引いて強制的にスタンドする打ち方。有利な局面で勝負を大きくし、期待値を押し上げます。</dd></div>
+            <div class="gterm"><dt>ダブルアフタースプリット（DAS）</dt><dd>スプリットした後の手でもダブルダウンできるルール。「Double After Split」の略です。分けた手で有利な局面（例：5,5を分けて片方に5が来て10になった場面など）を大きく攻められるため、可のほうがプレイヤーに有利で、不可のテーブルではスプリットの価値が下がります。</dd></div>
             <div class="gterm"><dt>スプリット</dt><dd>最初の2枚が同じ数字のペアのとき、追加で同額をベットして2つのハンドに分け、別々に勝負すること。Aと8のペアは常に分けるのが定石です。</dd></div>
             <div class="gterm"><dt>サレンダー</dt><dd>ハンドを降りて、ベットの半分だけを取り戻すこと。勝ち目が薄い局面で損失を半分に抑えます（このシミュレーターではレイトサレンダー＝ディーラーのBJ確認後も可、を採用）。</dd></div>
+            <div class="gterm"><dt>レイトサレンダー</dt><dd>ディーラーのブラックジャック確認（ピーク）の後に降参できる方式。ベットの半分を失ってそのハンドを降りますが、ディーラーがブラックジャックだった場合は確認の時点でハンドが終わるため、サレンダーできません。一方のアーリーサレンダーは確認前に降参でき、ディーラーがブラックジャックでも半分が戻るため、レイトよりさらにプレイヤーに有利です（現在はほとんど採用されていません）。</dd></div>
             <div class="gterm"><dt>アップカード</dt><dd>ディーラーの2枚のうち、表向きで見えている1枚。戦略の判断はすべてこのカードを基準に行います。</dd></div>
             <div class="gterm"><dt>ホールカード</dt><dd>ディーラーの伏せられたもう1枚のカード。プレイヤー全員の手番が終わってから公開されます。</dd></div>
             <div class="gterm"><dt>シュー</dt><dd>テーブルで使うカード一式を入れておく箱のこと。このシミュレーターでは、設定したデッキ数（1〜8）分をまとめてシャッフルしてシューとして使います。</dd></div>
