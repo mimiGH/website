@@ -166,6 +166,52 @@
       .kv{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid rgba(29,92,67,.5);font-size:14px;font-variant-numeric:tabular-nums}
       .kv b{font-weight:900}
       .kv .gold{color:var(--gold-hi)}
+      /* ---------- タッチ最適化 ---------- */
+      button{min-height:44px}
+      .rule select{min-height:44px}
+      .seg button{min-height:44px}
+      .tgl{min-height:44px}
+      .btn{min-height:46px}
+      .pick{min-height:58px}
+      .actions[hidden]{display:none}
+      .tabs{flex-wrap:wrap}
+      .tabs button{flex:1 1 120px}
+      @media(max-width:640px){.tabs button{flex:1 1 44%}}
+      /* ---------- 確率表 ---------- */
+      .panel h3{font-size:13.5px;margin:16px 0 6px;color:var(--ink);font-weight:900}
+      .ptable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+      .ptable th,.ptable td{padding:6px 3px;text-align:right;border-bottom:1px solid rgba(29,92,67,.55);white-space:nowrap}
+      .ptable th{color:var(--muted);font-size:11px;letter-spacing:.03em}
+      .ptable th:first-child,.ptable td:first-child{text-align:left;font-weight:700;color:var(--gold-hi)}
+      .ptable td.max{color:var(--gold-hi);font-weight:900}
+      .ptable.bs td{text-align:center;font-weight:900;font-size:13.5px}
+      .ptable.bs td:first-child{text-align:left}
+      .ptable.bs td.cH{background:rgba(214,69,80,.20)}
+      .ptable.bs td.cS{background:rgba(87,211,140,.16)}
+      .ptable.bs td.cD{background:rgba(201,162,39,.25);color:var(--gold-hi)}
+      .ptable.bs td.cP{background:rgba(64,156,200,.28)}
+      .ptable.bs td.cR{background:rgba(255,255,255,.08);color:var(--muted)}
+      .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:8px 0 2px;line-height:1.7}
+      .legend b{display:inline-block;min-width:20px;text-align:center;border-radius:5px;padding:0 5px;color:var(--ink);font-weight:900}
+      .legend .lH{background:rgba(214,69,80,.35)} .legend .lS{background:rgba(87,211,140,.3)} .legend .lD{background:rgba(201,162,39,.4)} .legend .lP{background:rgba(64,156,200,.4)} .legend .lR{background:rgba(255,255,255,.16)}
+      /* ---------- 用語解説 ---------- */
+      .gloss{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+      @media(max-width:700px){.gloss{grid-template-columns:1fr}}
+      .gterm{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+      .gterm dt{font-weight:900;color:var(--gold-hi);font-size:14.5px;margin-bottom:3px}
+      .gterm dd{margin:0;font-size:13px;line-height:1.75;color:var(--ink)}
+      /* ---------- スマホ：下部固定バー ---------- */
+      @media(max-width:860px){
+        .wrap{padding-bottom:118px}
+        .picker{gap:8px}
+        .pick{min-height:66px}
+        .pick .pr{font-size:20px}
+        .chip{width:56px;height:56px;min-height:56px}
+        #anaBtnRow{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(6,35,26,.98);border-top:1px solid var(--gold-dim);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+        #anaBtnRow .btn{flex:1;font-size:15px}
+        .actions{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(6,35,26,.98);border-top:1px solid var(--gold-dim);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+        .actions button{min-height:58px;font-size:16.5px}
+      }
       footer{margin-top:22px;font-size:11.5px;color:var(--muted2);line-height:1.8;border-top:1px solid var(--gold-dim);padding-top:10px}
     </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
@@ -211,6 +257,8 @@
       <div class="tabs" role="tablist">
         <button type="button" id="tabAnalysis" class="on">解析モード</button>
         <button type="button" id="tabTrainer">トレーナーモード</button>
+        <button type="button" id="tabTables">確率表</button>
+        <button type="button" id="tabGlossary">用語解説</button>
       </div>
 
       <!-- ============ 解析モード ============ -->
@@ -234,7 +282,7 @@
               <div class="handlabel" id="anaHandLabel">カードを3枚選んでください</div>
             </div>
             <div class="picker" id="picker"></div>
-            <div class="btnrow">
+            <div class="btnrow" id="anaBtnRow">
               <button type="button" class="btn gold" id="btnRandom">🎲 ランダム配布</button>
               <button type="button" class="btn ghost" id="btnClearSel">クリア</button>
             </div>
@@ -318,6 +366,63 @@
               <p class="note">シューの残りが52枚未満になると、次のハンドの前に自動でシャッフルします（カットカード方式）。判定は、その時点の残りデッキ構成での厳密計算による最適手との一致で評価します。</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ============ 確率表 ============ -->
+      <section id="secTables" hidden>
+        <div class="panel">
+          <h2>ディーラーの最終手の確率<span class="sub">アップカード別（%）／現在のルール設定で計算</span></h2>
+          <div id="dealerTable"></div>
+          <p class="note">フルデッキからアップカード1枚を除いた残り構成で計算しています。デッキ数やソフト17のルールを変えると自動で再計算されます。「21」にはディーラーのブラックジャックを含み、各行の合計は100%です。太字はその行で最も高い確率です。</p>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <h2>ヒット時のバスト確率<span class="sub">自分のハード合計別</span></h2>
+          <div id="bustTable"></div>
+          <p class="note">フルデッキ（未使用のシュー）の構成で計算した値です。自分の2枚や場に出たカードを除くと少し変わります。ソフトハンドは A を1に読み替えられるため、1枚引いてもバストしません（バスト確率 0%）。</p>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <h2>基本戦略表<span class="sub">現在のルール設定（ソフト17／DAS／サレンダー）で生成</span></h2>
+          <div class="legend">
+            <span><b class="lH">H</b> ヒット</span>
+            <span><b class="lS">S</b> スタンド</span>
+            <span><b class="lD">D</b> ダブルダウン</span>
+            <span><b class="lP">P</b> スプリット</span>
+            <span><b class="lR">R</b> サレンダー</span>
+          </div>
+          <p class="note">行＝自分の手、列＝ディーラーのアップカード。D はダブルできる場面での指示で、ダブルできない場面ではハードはヒット、ソフト18はスタンドとして打ちます。R が使えない場面ではヒットします。</p>
+          <h3>ハードハンド</h3>
+          <div id="bsHard"></div>
+          <h3>ソフトハンド（A＋もう1枚）</h3>
+          <div id="bsSoft"></div>
+          <h3>ペア</h3>
+          <div id="bsPair"></div>
+        </div>
+      </section>
+
+      <!-- ============ 用語解説 ============ -->
+      <section id="secGlossary" hidden>
+        <div class="panel">
+          <h2>用語解説<span class="sub">ブラックジャックの基本用語を平易に</span></h2>
+          <dl class="gloss">
+            <div class="gterm"><dt>EV（期待値）</dt><dd>ある打ち方を何度も繰り返したときの、1回あたりの平均収支です。たとえば EV が +0.10 なら「ベット額の10%が平均して戻ってくる」計算で、数字が大きいほど有利な選択です。</dd></div>
+            <div class="gterm"><dt>バスト</dt><dd>ハンドの合計が21を超えてしまうこと。その時点で即負けになります。ヒットするほどバストの危険が増えるのが、このゲームの駆け引きの中心です。</dd></div>
+            <div class="gterm"><dt>ハードハンド</dt><dd>A（エース）を11として数えられない手のこと。Aがない手や、Aを1と数える手が該当します。引くカード次第でバストします。</dd></div>
+            <div class="gterm"><dt>ソフトハンド</dt><dd>Aを11として数えられる手のこと（例：A+6＝ソフト17）。合計が大きくなっても A を1に読み替えられるため、1枚引いてもバストしません。</dd></div>
+            <div class="gterm"><dt>ヒット</dt><dd>カードをもう1枚引くこと。合計を21に近づけたいときに使います。</dd></div>
+            <div class="gterm"><dt>スタンド</dt><dd>カードを引かず、今の合計のまま勝負すること。「ステイ」とも呼ばれます。</dd></div>
+            <div class="gterm"><dt>ダブルダウン</dt><dd>ベットを2倍にして、カードを1枚だけ引いて強制的にスタンドする打ち方。有利な局面で勝負を大きくし、期待値を押し上げます。</dd></div>
+            <div class="gterm"><dt>スプリット</dt><dd>最初の2枚が同じ数字のペアのとき、追加で同額をベットして2つのハンドに分け、別々に勝負すること。Aと8のペアは常に分けるのが定石です。</dd></div>
+            <div class="gterm"><dt>サレンダー</dt><dd>ハンドを降りて、ベットの半分だけを取り戻すこと。勝ち目が薄い局面で損失を半分に抑えます（このシミュレーターではレイトサレンダー＝ディーラーのBJ確認後も可、を採用）。</dd></div>
+            <div class="gterm"><dt>アップカード</dt><dd>ディーラーの2枚のうち、表向きで見えている1枚。戦略の判断はすべてこのカードを基準に行います。</dd></div>
+            <div class="gterm"><dt>ホールカード</dt><dd>ディーラーの伏せられたもう1枚のカード。プレイヤー全員の手番が終わってから公開されます。</dd></div>
+            <div class="gterm"><dt>シュー</dt><dd>テーブルで使うカード一式を入れておく箱のこと。このシミュレーターでは、設定したデッキ数（1〜8）分をまとめてシャッフルしてシューとして使います。</dd></div>
+            <div class="gterm"><dt>ハイロー法</dt><dd>場に出たカードを数える「カードカウンティング」の代表的な方法。小さいカード（2〜6）を +1、7〜9を 0、大きいカード（10とA）を −1 として数えます。</dd></div>
+            <div class="gterm"><dt>ランニングカウント</dt><dd>ハイロー法で数えた値の累計。プラスが大きいほど小さいカードが多く出た＝シューに大きいカードが残っている目安になり、プレイヤーに有利な偏りを示します。</dd></div>
+            <div class="gterm"><dt>トゥルーカウント</dt><dd>ランニングカウントを残りデッキ数で割った値。残り枚数が違うシュー同士でも、偏り具合を同じ物差しで比べられます。</dd></div>
+            <div class="gterm"><dt>基本戦略（ベーシックストラテジー）</dt><dd>自分の手とディーラーのアップカードの組み合わせごとに、統計的に最も有利な打ち方をまとめた表。暗記してその通りに打つだけで、ハウスエッジを最小限まで下げられます。</dd></div>
+            <div class="gterm"><dt>ハウスエッジ</dt><dd>カジノ側の取り分の割合、つまりプレイヤーの不利の度合いです。ブラックジャックは基本戦略を使えば約0.5%まで下がり、カジノゲームの中では最も低い部類に入ります。</dd></div>
+          </dl>
         </div>
       </section>
 
@@ -618,7 +723,7 @@
     /* ================= ルールUI ================= */
     el("deckSel").addEventListener("change", function(){
       RULES.decks=parseInt(this.value,10);
-      renderPicker(); refreshAnalysis(true);
+      renderPicker(); refreshAnalysis(true); buildTables();
       T_resetShoe(); renderTrainer();
     });
     el("s17Seg").addEventListener("click", function(e){
@@ -626,7 +731,7 @@
       RULES.s17 = b.dataset.v==="stand";
       var btns=this.querySelectorAll("button");
       btns.forEach(function(x){ x.classList.toggle("on", x===b); });
-      refreshAnalysis(true);
+      refreshAnalysis(true); buildTables();
     });
     function wireToggle(id, key, onText, offText, cb){
       el(id).addEventListener("click", function(){
@@ -635,7 +740,7 @@
         this.setAttribute("aria-pressed", RULES[key]?"true":"false");
         if(onText) this.textContent = RULES[key]?onText:offText;
         if(cb) cb();
-        refreshAnalysis(true);
+        refreshAnalysis(true); buildTables();
       });
     }
     wireToggle("dasTgl","das","可 (DAS)","不可");
@@ -643,13 +748,18 @@
     wireToggle("cntTgl","countOn","ON","OFF", function(){ renderTrainer(); });
 
     /* ================= タブ ================= */
-    el("tabAnalysis").addEventListener("click", function(){ switchTab(false); });
-    el("tabTrainer").addEventListener("click", function(){ switchTab(true); });
-    function switchTab(trainer){
-      el("tabAnalysis").classList.toggle("on", !trainer);
-      el("tabTrainer").classList.toggle("on", trainer);
-      el("secAnalysis").hidden = trainer;
-      el("secTrainer").hidden = !trainer;
+    el("tabAnalysis").addEventListener("click", function(){ switchTab("analysis"); });
+    el("tabTrainer").addEventListener("click", function(){ switchTab("trainer"); });
+    el("tabTables").addEventListener("click", function(){ switchTab("tables"); });
+    el("tabGlossary").addEventListener("click", function(){ switchTab("glossary"); });
+    function switchTab(mode){
+      var modes=["analysis","trainer","tables","glossary"];
+      var tabs={analysis:"tabAnalysis",trainer:"tabTrainer",tables:"tabTables",glossary:"tabGlossary"};
+      var secs={analysis:"secAnalysis",trainer:"secTrainer",tables:"secTables",glossary:"secGlossary"};
+      modes.forEach(function(m){
+        el(tabs[m]).classList.toggle("on", m===mode);
+        el(secs[m]).hidden = m!==mode;
+      });
     }
 
     /* ================= 解析モード ================= */
@@ -770,7 +880,13 @@
       }
       var rb=el("resultBody");
       rb.innerHTML='<div class="computing">計算中…（残りデッキ構成で再帰計算しています）</div>';
-      setTimeout(function(){ computeAnalysis(); }, 30);
+      setTimeout(function(){
+        computeAnalysis();
+        if(!fromRule && window.innerWidth<=860){
+          var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          el("resultPanel").scrollIntoView({behavior: reduce?"auto":"smooth", block:"start"});
+        }
+      }, 30);
     }
     function computeAnalysis(){
       ENG=newEngine();
@@ -1168,6 +1284,91 @@
       }
     }
     T=T_fresh(); T_resetShoe(); renderTrainer();
+    </script>
+    <script>
+    "use strict";
+    /* ================= 確率表 ================= */
+    var UP_CATS=[1,2,3,4,5,6,7,8,9,0]; // 列の並び: 2,3,4,5,6,7,8,9,10,A
+    function upLabel(c){ return c===0?"A":catLabel(c); }
+    function bsTableHTML(rows){
+      var h='<table class="ptable bs"><tr><th></th>';
+      UP_CATS.forEach(function(u){ h+="<th>"+upLabel(u)+"</th>"; });
+      h+="</tr>";
+      var map={hit:"H",stand:"S",double:"D",split:"P",surrender:"R"};
+      rows.forEach(function(r){
+        h+="<tr><td>"+r.label+"</td>";
+        UP_CATS.forEach(function(u){
+          var up = u===0?11:VAL[u];
+          var L = map[basicStrategy(r.cards, up)];
+          h+='<td class="c'+L+'">'+L+"</td>";
+        });
+        h+="</tr>";
+      });
+      return h+"</table>";
+    }
+    function buildTables(){
+      ENG=newEngine();
+      /* ディーラー最終手の確率 */
+      var html='<table class="ptable"><tr><th>アップ</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>バスト</th></tr>';
+      UP_CATS.forEach(function(up){
+        var deck=fullDeckCounts(RULES.decks); deck[up]--;
+        var dist=dealerDist(up, deck);
+        var vals=[dist[0],dist[1],dist[2],dist[3],dist[4]+dist[5],dist[6]];
+        var mx=Math.max.apply(null, vals);
+        html+="<tr><td>"+upLabel(up)+"</td>";
+        vals.forEach(function(v){
+          html+="<td"+(v===mx?' class="max"':"")+">"+(v*100).toFixed(1)+"</td>";
+        });
+        html+="</tr>";
+      });
+      el("dealerTable").innerHTML=html+"</table>";
+      /* ヒット時のバスト確率（ハード合計別） */
+      var full=fullDeckCounts(RULES.decks), tot=deckSum(full);
+      var bh='<table class="ptable"><tr><th>自分の手</th><th>バスト確率</th><th>セーフ確率</th></tr>';
+      for(var t=12;t<=20;t++){
+        var bust=0;
+        for(var c=0;c<10;c++){ if(t+VAL[c]>21) bust+=full[c]; }
+        var p=bust/tot;
+        bh+="<tr><td>ハード"+t+"</td><td>"+(p*100).toFixed(1)+"%</td><td>"+((1-p)*100).toFixed(1)+"%</td></tr>";
+      }
+      el("bustTable").innerHTML=bh+"</table>";
+      /* 基本戦略表（既存の基本戦略ロジックから生成し、解析結果と一致させる） */
+      el("bsHard").innerHTML=bsTableHTML([
+        {label:"〜8", cards:[4,1]},
+        {label:"9",  cards:[4,3]},
+        {label:"10", cards:[7,1]},
+        {label:"11", cards:[8,1]},
+        {label:"12", cards:[9,1]},
+        {label:"13", cards:[9,2]},
+        {label:"14", cards:[9,3]},
+        {label:"15", cards:[9,4]},
+        {label:"16", cards:[9,5]},
+        {label:"17〜", cards:[9,6]}
+      ]);
+      el("bsSoft").innerHTML=bsTableHTML([
+        {label:"A+2（13）", cards:[0,1]},
+        {label:"A+3（14）", cards:[0,2]},
+        {label:"A+4（15）", cards:[0,3]},
+        {label:"A+5（16）", cards:[0,4]},
+        {label:"A+6（17）", cards:[0,5]},
+        {label:"A+7（18）", cards:[0,6]},
+        {label:"A+8（19）", cards:[0,7]},
+        {label:"A+9（20）", cards:[0,8]}
+      ]);
+      el("bsPair").innerHTML=bsTableHTML([
+        {label:"2・2", cards:[1,1]},
+        {label:"3・3", cards:[2,2]},
+        {label:"4・4", cards:[3,3]},
+        {label:"5・5", cards:[4,4]},
+        {label:"6・6", cards:[5,5]},
+        {label:"7・7", cards:[6,6]},
+        {label:"8・8", cards:[7,7]},
+        {label:"9・9", cards:[8,8]},
+        {label:"10・10", cards:[9,9]},
+        {label:"A・A", cards:[0,0]}
+      ]);
+    }
+    buildTables();
     </script>
   </body>
 </html>
