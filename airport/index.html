@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>空港紹介 — スペック一覧表 | みみたぶ 空港おいしーch</title>
+<title>空港スペック一覧表 | 日本の空港＋海外の主要空港</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -35,18 +35,8 @@ header.hero:after{content:"✈  RUNWAY  •  TERMINAL  •  SPEC SHEET";position
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.hero h1{font-size:26px}}
 main{padding:18px 0 40px}
 .note{font-size:12.5px;color:var(--muted)}
-/* featured */
 h2{font-size:20px;margin:26px 0 6px;display:flex;align-items:center;gap:10px}
 h2:before{content:"";width:28px;height:4px;background:var(--orange);border-radius:99px;display:inline-block}
-.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-@media(max-width:900px){.feat{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.feat{grid-template-columns:1fr}}
-.fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.fcard .code{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:28px;color:var(--navy)}
-@media(prefers-color-scheme:dark){.fcard .code{color:#fff}}
-.fcard h3{margin:2px 0 4px;font-size:17px}
-.fcard p{margin:0;font-size:13.5px;color:var(--muted)}
-.tag{display:inline-block;background:var(--orange-soft);color:var(--orange);font-weight:700;font-size:11px;padding:3px 8px;border-radius:99px;margin-bottom:8px}
 /* controls */
 .controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
 .controls-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -78,22 +68,16 @@ tbody tr:hover{background:var(--orange-soft)}
   tbody td:before{content:attr(data-l);font-size:11px;color:var(--muted);font-weight:700;margin-right:8px}
   tbody td:first-child:before{content:""}
 }
-.spec10{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
-@media(max-width:760px){.spec10{grid-template-columns:1fr 1fr}}
-.spec10 div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
-.spec10 b{font-size:12px;color:var(--muted);display:block}
-.spec10 span{font-weight:700;font-size:13.5px}
 footer{padding:24px 0 40px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:30px}
-.btn{ background:var(--orange);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:700;cursor:pointer;min-height:44px}
-.comparebar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+.usagebar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<div class="kicker">MIMITABU • AIRPORT SPEC SHEET</div>
-<h1>空港紹介 <span>スペック一覧表</span></h1>
-<p>日本の空港と海外の主要空港を、同じものさしで比べられる一覧にしました。撮影・取材の下調べにも、そのまま使える形にしています。空港名・コード・都市名で検索でき、旅客数や滑走路の長さで並べ替えもできます。</p>
+<div class="kicker">AIRPORT SPEC SHEET</div>
+<h1>空港スペック <span>一覧表</span></h1>
+<p>日本の空港と海外の主要空港のスペック（コード・所在地・開港年・滑走路・旅客数・区分）を一覧にしたデータページです。空港名・コード・都市名で検索でき、旅客数や滑走路の長さで並べ替えもできます。</p>
 <div class="stats">
 <div class="stat"><b id="sTotal">—</b><span>収録空港</span></div>
 <div class="stat"><b id="sJP">—</b><span>日本の空港</span></div>
@@ -103,18 +87,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:12.5px;border-top:1px so
 </div></header>
 
 <main class="wrap">
-<p class="note">※ 旅客数は直近の公表統計をもとにした概数（万人／年）です。空港ごとに集計年が異なるため、順位付けではなく規模感の目安としてご覧ください。滑走路は最長滑走路の長さ × 本数、開港は供用開始年を記載しています。日本の空港は、定期便のある空港に加え、離島路線の空港や定期便休止中の空港も含めて収録しています（軍専用飛行場など民間定期便のない飛行場は除く）。</p>
-
-<h2>取材ノートで扱った6空港</h2>
-<p class="note">「みみたぶの空港取材ノート」で詳しく取り上げた空港です。この6空港については、統一スペック10項目（名称・コード・開港・滑走路・ターミナル・旅客数・発着回数・アクセス・所要時間・運賃）で整理しています。下の一覧表では、全空港を同じ条件で比べられるよう、共通項目（名称・コード・所在地・開港年・滑走路・旅客数・区分）に絞って掲載しています。</p>
-<div class="feat" id="feat"></div>
-
-<h2>取材ノートのスペック10項目とは（6空港用）</h2>
-<p class="note">下の一覧表の共通項目とは別に、取材ノートの6空港で使っている詳しい形式です。</p>
-<div class="spec10">
-<div><b>① 名称</b><span>空港名</span></div><div><b>② コード</b><span>IATA / ICAO</span></div><div><b>③ 開港</b><span>供用開始年</span></div><div><b>④ 滑走路</b><span>長さ × 本数</span></div><div><b>⑤ ターミナル</b><span>国内／国際</span></div>
-<div><b>⑥ 旅客数</b><span>万人／年（概数）</span></div><div><b>⑦ 発着回数</b><span>規模の目安</span></div><div><b>⑧ アクセス</b><span>鉄道・バス等</span></div><div><b>⑨ 所要時間</b><span>都心から</span></div><div><b>⑩ 運賃</b><span>アクセス目安</span></div>
-</div>
+<p class="note">※ 旅客数は直近の公表統計（主に2024年／2024年度）をもとにした概数（万人／年）です。空港ごとに集計年が異なるため、順位付けではなく規模感の目安としてご覧ください。滑走路は、複数ある空港では1本ごとの長さを併記しています（例：関西国際空港は4,000mと3,500mの2本）。開港は供用開始年を記載しています。日本の空港は、定期便のある空港に加え、離島路線の空港や定期便休止中の空港も含めて収録しています（軍専用飛行場など民間定期便のない飛行場は除く）。</p>
 
 <h2>空港スペック一覧 — 日本の空港＋海外の主要空港</h2>
 <div class="controls">
@@ -131,16 +104,16 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:12.5px;border-top:1px so
 </div>
 
 <div class="count" id="count"></div>
-<div class="comparebar">💡 使い方：表の見出し（旅客数・滑走路・開港年）を押しても並べ替えできます。小さい空港ほど「空港おいしーch」向きの掘り出し物が眠っています — 旅客数が少ない順もぜひ試してみてください。</div>
+<div class="usagebar">使い方：表の見出し（旅客数・滑走路・開港年）を押しても並べ替えできます。滑走路の並べ替えは、その空港の最長滑走路の長さを基準にしています。</div>
 <div style="height:12px"></div>
 <div class="tablewrap"><table>
-<thead><tr><th data-sort="name">空港</th><th>コード</th><th>所在地</th><th data-sort="opened-asc">開港年 ↕</th><th data-sort="runway-desc">滑走路 ↕</th><th data-sort="pax-desc">旅客数（万人/年） ↕</th><th>区分</th></tr></thead>
+<thead><tr><th data-sort="name">空港</th><th>コード</th><th>所在地</th><th data-sort="opened-asc">開港年 ↕</th><th data-sort="runway-desc">滑走路（長さ・本数） ↕</th><th data-sort="pax-desc">旅客数（万人/年） ↕</th><th>区分</th></tr></thead>
 <tbody id="tbody"></tbody>
 </table></div>
 <div id="empty" style="display:none;padding:24px;text-align:center;color:var(--muted)">該当する空港が見つかりませんでした。検索語を変えてみてください。</div>
 
 <footer>
-<p><strong>空港紹介 — スペック一覧表</strong> ／ みみたぶ（空港おいしーch）取材用まとめ。数値は公表資料をもとにした概数で、最新の運航状況・時刻表・運賃は各空港・運航会社の公式案内でご確認ください。</p>
+<p><strong>空港スペック一覧表</strong> ／ 数値は公表資料をもとにした概数で、最新の運航状況・時刻表・運賃は各空港・運航会社の公式案内でご確認ください。</p>
 <p>日本の空港は、国土交通省の空港区分（拠点空港・地方管理空港等）を簡略化して表示しています。海外空港は旅客数の多い主要ハブを中心に選定しています。</p>
 </footer>
 </main>
@@ -165,13 +138,13 @@ var DATA=[
 {n:"秋田空港",e:"Akita",i:"AXT",c:"RJSK",city:"秋田市",r:"東北",g:"JP",o:1961,rw:"2,500m × 1本",rl:2500,p:115,t:"国管理"},
 {n:"大館能代空港",e:"Odate-Noshiro",i:"ONJ",c:"RJSR",city:"北秋田市",r:"東北",g:"JP",o:1998,rw:"2,000m × 1本",rl:2000,p:15,t:"地方管理"},
 {n:"いわて花巻空港",e:"Hanamaki",i:"HNA",c:"RJSI",city:"花巻市",r:"東北",g:"JP",o:1964,rw:"2,500m × 1本",rl:2500,p:46,t:"地方管理"},
-{n:"仙台空港",e:"Sendai",i:"SDJ",c:"RJSS",city:"名取市・岩沼市",r:"東北",g:"JP",o:1963,rw:"3,000m × 1本",rl:3000,p:371,t:"国管理"},
+{n:"仙台空港",e:"Sendai",i:"SDJ",c:"RJSS",city:"名取市・岩沼市",r:"東北",g:"JP",o:1963,rw:"3,000m・1,200m（2本）",rl:3000,p:371,t:"国管理"},
 {n:"庄内空港",e:"Shonai",i:"SYO",c:"RJSY",city:"酒田市・鶴岡市",r:"東北",g:"JP",o:1991,rw:"2,000m × 1本",rl:2000,p:41,t:"地方管理"},
 {n:"山形空港（おいしい山形）",e:"Yamagata",i:"GAJ",c:"RJSC",city:"東根市",r:"東北",g:"JP",o:1964,rw:"2,000m × 1本",rl:2000,p:30,t:"国管理"},
 {n:"福島空港",e:"Fukushima",i:"FKS",c:"RJSF",city:"玉川村・須賀川市",r:"東北",g:"JP",o:1993,rw:"2,500m × 1本",rl:2500,p:26,t:"地方管理"},
 /* 関東 */
-{n:"東京国際空港（羽田）",e:"Haneda",i:"HND",c:"RJTT",city:"東京都大田区",r:"関東",g:"JP",o:1931,rw:"3,360m × 4本",rl:3360,p:8530,t:"拠点空港"},
-{n:"成田国際空港",e:"Narita",i:"NRT",c:"RJAA",city:"千葉県成田市",r:"関東",g:"JP",o:1978,rw:"4,000m × 2本",rl:4000,p:3980,t:"拠点空港（会社管理）"},
+{n:"東京国際空港（羽田）",e:"Haneda",i:"HND",c:"RJTT",city:"東京都大田区",r:"関東",g:"JP",o:1931,rw:"3,360m・3,000m・2,500m × 2本（計4本）",rl:3360,p:8530,t:"拠点空港"},
+{n:"成田国際空港",e:"Narita",i:"NRT",c:"RJAA",city:"千葉県成田市",r:"関東",g:"JP",o:1978,rw:"4,000m・2,500m（2本）",rl:4000,p:3980,t:"拠点空港（会社管理）"},
 {n:"茨城空港",e:"Ibaraki",i:"IBR",c:"RJAH",city:"茨城県小美玉市",r:"関東",g:"JP",o:2010,rw:"2,700m × 1本",rl:2700,p:76,t:"共用（空自百里）"},
 {n:"大島空港",e:"Oshima",i:"OIM",c:"RJTO",city:"東京都大島町",r:"関東",g:"JP",o:1952,rw:"1,800m × 1本",rl:1800,p:3,t:"地方管理"},
 {n:"八丈島空港",e:"Hachijojima",i:"HAC",c:"RJTH",city:"東京都八丈町",r:"関東",g:"JP",o:1950,rw:"2,000m × 1本",rl:2000,p:21,t:"地方管理"},
@@ -179,15 +152,15 @@ var DATA=[
 {n:"中部国際空港（セントレア）",e:"Chubu Centrair",i:"NGO",c:"RJGG",city:"愛知県常滑市",r:"中部・北陸",g:"JP",o:2005,rw:"3,500m × 1本",rl:3500,p:1310,t:"拠点空港（会社管理）"},
 {n:"県営名古屋空港（小牧）",e:"Nagoya Komaki",i:"NKM",c:"RJNA",city:"愛知県豊山町",r:"中部・北陸",g:"JP",o:1944,rw:"2,740m × 1本",rl:2740,p:6,t:"共用（空自）"},
 {n:"静岡空港（富士山静岡）",e:"Shizuoka",i:"FSZ",c:"RJNS",city:"静岡県牧之原市・島田市",r:"中部・北陸",g:"JP",o:2009,rw:"2,500m × 1本",rl:2500,p:72,t:"地方管理"},
-{n:"新潟空港",e:"Niigata",i:"KIJ",c:"RJSN",city:"新潟市東区",r:"中部・北陸",g:"JP",o:1958,rw:"2,500m × 1本",rl:2500,p:106,t:"国管理"},
+{n:"新潟空港",e:"Niigata",i:"KIJ",c:"RJSN",city:"新潟市東区",r:"中部・北陸",g:"JP",o:1958,rw:"2,500m・1,314m（2本）",rl:2500,p:106,t:"国管理"},
 {n:"富山空港（富山きときと）",e:"Toyama",i:"TOY",c:"RJNT",city:"富山市",r:"中部・北陸",g:"JP",o:1963,rw:"2,000m × 1本",rl:2000,p:57,t:"地方管理"},
 {n:"小松空港",e:"Komatsu",i:"KMQ",c:"RJNK",city:"石川県小松市",r:"中部・北陸",g:"JP",o:1961,rw:"2,700m × 1本",rl:2700,p:166,t:"共用（空自）"},
 {n:"能登空港（のと里山）",e:"Noto",i:"NTQ",c:"RJNW",city:"石川県輪島市・穴水町",r:"中部・北陸",g:"JP",o:2003,rw:"2,000m × 1本",rl:2000,p:15,t:"地方管理"},
 {n:"松本空港（信州まつもと）",e:"Matsumoto",i:"MMJ",c:"RJAF",city:"長野県松本市・塩尻市",r:"中部・北陸",g:"JP",o:1965,rw:"2,000m × 1本",rl:2000,p:16,t:"地方管理"},
 {n:"佐渡空港",e:"Sado",i:"SDS",c:"RJSD",city:"新潟県佐渡市",r:"中部・北陸",g:"JP",o:1959,rw:"890m × 1本",rl:890,p:0,t:"地方管理（定期便休止中）"},
 /* 関西 */
-{n:"関西国際空港",e:"Kansai Intl",i:"KIX",c:"RJBB",city:"大阪府泉佐野市ほか（海上）",r:"関西",g:"JP",o:1994,rw:"4,000m × 2本",rl:4000,p:3290,t:"拠点空港（会社管理）"},
-{n:"大阪国際空港（伊丹）",e:"Osaka Itami",i:"ITM",c:"RJOO",city:"大阪府豊中市・兵庫県伊丹市",r:"関西",g:"JP",o:1939,rw:"3,000m × 2本",rl:3000,p:1650,t:"拠点空港"},
+{n:"関西国際空港",e:"Kansai Intl",i:"KIX",c:"RJBB",city:"大阪府泉佐野市ほか（海上）",r:"関西",g:"JP",o:1994,rw:"4,000m・3,500m（2本）",rl:4000,p:3290,t:"拠点空港（会社管理）"},
+{n:"大阪国際空港（伊丹）",e:"Osaka Itami",i:"ITM",c:"RJOO",city:"大阪府豊中市・兵庫県伊丹市",r:"関西",g:"JP",o:1939,rw:"3,000m・1,828m（2本）",rl:3000,p:1650,t:"拠点空港"},
 {n:"神戸空港（マリンエア）",e:"Kobe",i:"UKB",c:"RJBE",city:"神戸市中央区（海上）",r:"関西",g:"JP",o:2006,rw:"2,500m × 1本",rl:2500,p:343,t:"地方管理"},
 {n:"但馬空港（コウノトリ但馬）",e:"Tajima",i:"TJH",c:"RJBT",city:"兵庫県豊岡市",r:"関西",g:"JP",o:1994,rw:"1,200m × 1本",rl:1200,p:4,t:"地方管理"},
 {n:"南紀白浜空港",e:"Nanki-Shirahama",i:"SHM",c:"RJBD",city:"和歌山県白浜町",r:"関西",g:"JP",o:1968,rw:"1,800m × 1本",rl:1800,p:15,t:"地方管理"},
@@ -207,7 +180,7 @@ var DATA=[
 {n:"高知空港（高知龍馬）",e:"Kochi",i:"KCZ",c:"RJOK",city:"高知県南国市",r:"四国",g:"JP",o:1944,rw:"2,500m × 1本",rl:2500,p:156,t:"国管理"},
 {n:"徳島空港（徳島阿波おどり）",e:"Tokushima",i:"TKS",c:"RJOS",city:"徳島県松茂町",r:"四国",g:"JP",o:1941,rw:"2,500m × 1本",rl:2500,p:111,t:"共用（海自）"},
 /* 九州 */
-{n:"福岡空港",e:"Fukuoka",i:"FUK",c:"RJFF",city:"福岡市博多区",r:"九州",g:"JP",o:1951,rw:"2,500m × 2本",rl:2500,p:2490,t:"拠点空港"},
+{n:"福岡空港",e:"Fukuoka",i:"FUK",c:"RJFF",city:"福岡市博多区",r:"九州",g:"JP",o:1951,rw:"2,800m・2,500m（2本）",rl:2800,p:2490,t:"拠点空港"},
 {n:"北九州空港",e:"Kitakyushu",i:"KKJ",c:"RJFR",city:"北九州市小倉南区（海上）",r:"九州",g:"JP",o:2006,rw:"2,500m × 1本",rl:2500,p:176,t:"国管理"},
 {n:"佐賀空港（九州佐賀国際）",e:"Saga",i:"HSG",c:"RJFS",city:"佐賀市",r:"九州",g:"JP",o:1998,rw:"2,000m × 1本",rl:2000,p:86,t:"地方管理"},
 {n:"長崎空港",e:"Nagasaki",i:"NGS",c:"RJFU",city:"長崎県大村市（海上）",r:"九州",g:"JP",o:1959,rw:"3,000m × 1本",rl:3000,p:316,t:"国管理"},
@@ -241,48 +214,39 @@ var DATA=[
 {n:"新島空港",e:"Niijima",i:"—",c:"RJAN",city:"東京都新島村",r:"関東",g:"JP",o:1984,rw:"800m × 1本",rl:800,p:3,t:"地方管理"},
 {n:"神津島空港",e:"Kozushima",i:"—",c:"RJAZ",city:"東京都神津島村",r:"関東",g:"JP",o:1992,rw:"800m × 1本",rl:800,p:2,t:"地方管理"},
 /* 海外 */
-{n:"桃園国際空港",e:"Taoyuan Intl",i:"TPE",c:"RCTP",city:"台湾・桃園市",r:"アジア",g:"WORLD",o:1979,rw:"3,660m × 2本",rl:3660,p:4492,t:"国際ハブ"},
-{n:"仁川国際空港",e:"Incheon Intl",i:"ICN",c:"RKSI",city:"韓国・仁川",r:"アジア",g:"WORLD",o:2001,rw:"4,000m × 4本",rl:4000,p:7116,t:"国際ハブ"},
-{n:"北京首都国際空港",e:"Beijing Capital",i:"PEK",c:"ZBAA",city:"中国・北京",r:"アジア",g:"WORLD",o:1958,rw:"3,800m × 3本",rl:3800,p:10001,t:"国際ハブ"},
-{n:"上海浦東国際空港",e:"Shanghai Pudong",i:"PVG",c:"ZSPD",city:"中国・上海",r:"アジア",g:"WORLD",o:1999,rw:"4,000m × 4本",rl:4000,p:7679,t:"国際ハブ"},
-{n:"広州白雲国際空港",e:"Guangzhou Baiyun",i:"CAN",c:"ZGGG",city:"中国・広州",r:"アジア",g:"WORLD",o:1932,rw:"3,800m × 3本",rl:3800,p:7637,t:"国際ハブ"},
+{n:"桃園国際空港",e:"Taoyuan Intl",i:"TPE",c:"RCTP",city:"台湾・桃園市",r:"アジア",g:"WORLD",o:1979,rw:"3,800m・3,660m（2本）",rl:3800,p:4492,t:"国際ハブ"},
+{n:"仁川国際空港",e:"Incheon Intl",i:"ICN",c:"RKSI",city:"韓国・仁川",r:"アジア",g:"WORLD",o:2001,rw:"4,000m・3,750m × 3本（計4本）",rl:4000,p:7116,t:"国際ハブ"},
+{n:"北京首都国際空港",e:"Beijing Capital",i:"PEK",c:"ZBAA",city:"中国・北京",r:"アジア",g:"WORLD",o:1958,rw:"3,800m × 2本・3,200m（計3本）",rl:3800,p:6736,t:"国際ハブ"},
+{n:"上海浦東国際空港",e:"Shanghai Pudong",i:"PVG",c:"ZSPD",city:"中国・上海",r:"アジア",g:"WORLD",o:1999,rw:"4,000m・3,800m × 2本・3,400m × 2本（計5本）",rl:4000,p:7679,t:"国際ハブ"},
+{n:"広州白雲国際空港",e:"Guangzhou Baiyun",i:"CAN",c:"ZGGG",city:"中国・広州",r:"アジア",g:"WORLD",o:2004,rw:"3,800m × 2本・3,600m × 2本・3,400m（計5本）",rl:3800,p:7637,t:"国際ハブ"},
 {n:"香港国際空港",e:"Hong Kong Intl",i:"HKG",c:"VHHH",city:"香港",r:"アジア",g:"WORLD",o:1998,rw:"3,800m × 3本",rl:3800,p:5310,t:"国際ハブ"},
 {n:"シンガポール・チャンギ空港",e:"Singapore Changi",i:"SIN",c:"WSSS",city:"シンガポール",r:"アジア",g:"WORLD",o:1981,rw:"4,000m × 3本",rl:4000,p:6770,t:"国際ハブ"},
-{n:"スワンナプーム空港",e:"Suvarnabhumi",i:"BKK",c:"VTBS",city:"タイ・バンコク",r:"アジア",g:"WORLD",o:2006,rw:"4,000m × 2本",rl:4000,p:6200,t:"国際ハブ"},
-{n:"クアラルンプール国際空港",e:"Kuala Lumpur Intl",i:"KUL",c:"WMKK",city:"マレーシア・セランゴール",r:"アジア",g:"WORLD",o:1998,rw:"4,124m × 3本",rl:4124,p:5700,t:"国際ハブ"},
-{n:"インディラ・ガンディー国際空港",e:"Indira Gandhi Intl",i:"DEL",c:"VIDP",city:"インド・デリー",r:"アジア",g:"WORLD",o:1930,rw:"4,430m × 4本",rl:4430,p:7782,t:"国際ハブ"},
-{n:"ドバイ国際空港",e:"Dubai Intl",i:"DXB",c:"OMDB",city:"UAE・ドバイ",r:"中東",g:"WORLD",o:1960,rw:"4,440m × 2本",rl:4440,p:9233,t:"国際ハブ"},
-{n:"ハマド国際空港",e:"Hamad Intl",i:"DOH",c:"OTHH",city:"カタール・ドーハ",r:"中東",g:"WORLD",o:2014,rw:"4,850m × 2本",rl:4850,p:4591,t:"国際ハブ"},
-{n:"イスタンブール空港",e:"Istanbul Airport",i:"IST",c:"LTFM",city:"トルコ・イスタンブール",r:"中東",g:"WORLD",o:2018,rw:"4,100m × 5本",rl:4100,p:7600,t:"国際ハブ"},
-{n:"ハーツフィールド・ジャクソン・アトランタ",e:"Atlanta Hartsfield",i:"ATL",c:"KATL",city:"アメリカ・アトランタ",r:"北米",g:"WORLD",o:1925,rw:"3,624m × 5本",rl:3624,p:10807,t:"国際ハブ（旅客数世界最大級）"},
-{n:"ダラス・フォートワース国際空港",e:"Dallas/Fort Worth",i:"DFW",c:"KDFW",city:"アメリカ・テキサス",r:"北米",g:"WORLD",o:1974,rw:"4,085m × 7本",rl:4085,p:8782,t:"国際ハブ"},
-{n:"デンバー国際空港",e:"Denver Intl",i:"DEN",c:"KDEN",city:"アメリカ・デンバー",r:"北米",g:"WORLD",o:1995,rw:"4,877m × 6本",rl:4877,p:8236,t:"国際ハブ"},
-{n:"シカゴ・オヘア国際空港",e:"Chicago O'Hare",i:"ORD",c:"KORD",city:"アメリカ・シカゴ",r:"北米",g:"WORLD",o:1944,rw:"3,962m × 8本",rl:3962,p:8297,t:"国際ハブ"},
-{n:"ロサンゼルス国際空港",e:"Los Angeles Intl",i:"LAX",c:"KLAX",city:"アメリカ・ロサンゼルス",r:"北米",g:"WORLD",o:1928,rw:"3,685m × 4本",rl:3685,p:8800,t:"国際ハブ"},
-{n:"ジョン・F・ケネディ国際空港",e:"New York JFK",i:"JFK",c:"KJFK",city:"アメリカ・ニューヨーク",r:"北米",g:"WORLD",o:1948,rw:"4,423m × 4本",rl:4423,p:6200,t:"国際ハブ"},
-{n:"サンフランシスコ国際空港",e:"San Francisco Intl",i:"SFO",c:"KSFO",city:"アメリカ・サンフランシスコ",r:"北米",g:"WORLD",o:1927,rw:"3,618m × 4本",rl:3618,p:5500,t:"国際ハブ"},
-{n:"ロンドン・ヒースロー空港",e:"London Heathrow",i:"LHR",c:"EGLL",city:"イギリス・ロンドン",r:"欧州",g:"WORLD",o:1946,rw:"3,902m × 2本",rl:3902,p:8360,t:"国際ハブ"},
-{n:"パリ・シャルル・ド・ゴール空港",e:"Paris CDG",i:"CDG",c:"LFPG",city:"フランス・パリ",r:"欧州",g:"WORLD",o:1974,rw:"4,200m × 4本",rl:4200,p:7030,t:"国際ハブ"},
-{n:"フランクフルト空港",e:"Frankfurt",i:"FRA",c:"EDDF",city:"ドイツ・フランクフルト",r:"欧州",g:"WORLD",o:1936,rw:"4,000m × 4本",rl:4000,p:6190,t:"国際ハブ"},
-{n:"アムステルダム・スキポール空港",e:"Amsterdam Schiphol",i:"AMS",c:"EHAM",city:"オランダ・アムステルダム",r:"欧州",g:"WORLD",o:1916,rw:"3,800m × 6本",rl:3800,p:6190,t:"国際ハブ"},
-{n:"マドリード・バラハス空港",e:"Madrid Barajas",i:"MAD",c:"LEMD",city:"スペイン・マドリード",r:"欧州",g:"WORLD",o:1931,rw:"4,350m × 4本",rl:4350,p:6600,t:"国際ハブ"},
-{n:"シドニー空港",e:"Sydney Kingsford Smith",i:"SYD",c:"YSSY",city:"オーストラリア・シドニー",r:"オセアニア",g:"WORLD",o:1920,rw:"3,962m × 3本",rl:3962,p:4100,t:"国際ハブ"},
+{n:"スワンナプーム空港",e:"Suvarnabhumi",i:"BKK",c:"VTBS",city:"タイ・バンコク",r:"アジア",g:"WORLD",o:2006,rw:"4,000m × 2本・3,700m（計3本）",rl:4000,p:6200,t:"国際ハブ"},
+{n:"クアラルンプール国際空港",e:"Kuala Lumpur Intl",i:"KUL",c:"WMKK",city:"マレーシア・セランゴール",r:"アジア",g:"WORLD",o:1998,rw:"4,124m・4,019m・3,960m（3本）",rl:4124,p:5700,t:"国際ハブ"},
+{n:"インディラ・ガンディー国際空港",e:"Indira Gandhi Intl",i:"DEL",c:"VIDP",city:"インド・デリー",r:"アジア",g:"WORLD",o:1930,rw:"4,430m・4,400m・3,813m・2,816m（4本）",rl:4430,p:7782,t:"国際ハブ"},
+{n:"ドバイ国際空港",e:"Dubai Intl",i:"DXB",c:"OMDB",city:"UAE・ドバイ",r:"中東",g:"WORLD",o:1960,rw:"4,450m・4,440m（2本）",rl:4450,p:9233,t:"国際ハブ"},
+{n:"ハマド国際空港",e:"Hamad Intl",i:"DOH",c:"OTHH",city:"カタール・ドーハ",r:"中東",g:"WORLD",o:2014,rw:"4,850m・4,250m（2本）",rl:4850,p:5270,t:"国際ハブ"},
+{n:"イスタンブール空港",e:"Istanbul Airport",i:"IST",c:"LTFM",city:"トルコ・イスタンブール",r:"中東",g:"WORLD",o:2018,rw:"4,100m × 2本・3,750m × 2本・3,060m（計5本）",rl:4100,p:8007,t:"国際ハブ"},
+{n:"ハーツフィールド・ジャクソン・アトランタ",e:"Atlanta Hartsfield",i:"ATL",c:"KATL",city:"アメリカ・アトランタ",r:"北米",g:"WORLD",o:1925,rw:"3,624m・3,048m・2,743m × 3本（計5本）",rl:3624,p:10807,t:"国際ハブ（旅客数世界最大級）"},
+{n:"ダラス・フォートワース国際空港",e:"Dallas/Fort Worth",i:"DFW",c:"KDFW",city:"アメリカ・テキサス",r:"北米",g:"WORLD",o:1974,rw:"4,085m × 3本・2,835m・2,743m × 2本・2,591m（計7本）",rl:4085,p:8782,t:"国際ハブ"},
+{n:"デンバー国際空港",e:"Denver Intl",i:"DEN",c:"KDEN",city:"アメリカ・デンバー",r:"北米",g:"WORLD",o:1995,rw:"4,877m・3,658m × 5本（計6本）",rl:4877,p:8236,t:"国際ハブ"},
+{n:"シカゴ・オヘア国際空港",e:"Chicago O'Hare",i:"ORD",c:"KORD",city:"アメリカ・シカゴ",r:"北米",g:"WORLD",o:1944,rw:"3,962m・3,428m・3,292m・2,952m・2,461m・2,286m × 3本（計8本）",rl:3962,p:8004,t:"国際ハブ"},
+{n:"ロサンゼルス国際空港",e:"Los Angeles Intl",i:"LAX",c:"KLAX",city:"アメリカ・ロサンゼルス",r:"北米",g:"WORLD",o:1928,rw:"3,685m・3,382m・3,318m・2,720m（4本）",rl:3685,p:7659,t:"国際ハブ"},
+{n:"ジョン・F・ケネディ国際空港",e:"New York JFK",i:"JFK",c:"KJFK",city:"アメリカ・ニューヨーク",r:"北米",g:"WORLD",o:1948,rw:"4,423m・3,460m・3,048m・2,560m（4本）",rl:4423,p:6330,t:"国際ハブ"},
+{n:"サンフランシスコ国際空港",e:"San Francisco Intl",i:"SFO",c:"KSFO",city:"アメリカ・サンフランシスコ",r:"北米",g:"WORLD",o:1927,rw:"3,618m・3,231m・2,637m・2,317m（4本）",rl:3618,p:5230,t:"国際ハブ"},
+{n:"ロンドン・ヒースロー空港",e:"London Heathrow",i:"LHR",c:"EGLL",city:"イギリス・ロンドン",r:"欧州",g:"WORLD",o:1946,rw:"3,902m・3,660m（2本）",rl:3902,p:8386,t:"国際ハブ"},
+{n:"パリ・シャルル・ド・ゴール空港",e:"Paris CDG",i:"CDG",c:"LFPG",city:"フランス・パリ",r:"欧州",g:"WORLD",o:1974,rw:"4,200m × 2本・2,700m × 2本（計4本）",rl:4200,p:7030,t:"国際ハブ"},
+{n:"フランクフルト空港",e:"Frankfurt",i:"FRA",c:"EDDF",city:"ドイツ・フランクフルト",r:"欧州",g:"WORLD",o:1936,rw:"4,000m × 3本・2,800m（計4本）",rl:4000,p:6156,t:"国際ハブ"},
+{n:"アムステルダム・スキポール空港",e:"Amsterdam Schiphol",i:"AMS",c:"EHAM",city:"オランダ・アムステルダム",r:"欧州",g:"WORLD",o:1916,rw:"3,800m・3,500m・3,400m・3,300m・2,014m × 2本（計6本）",rl:3800,p:6190,t:"国際ハブ"},
+{n:"マドリード・バラハス空港",e:"Madrid Barajas",i:"MAD",c:"LEMD",city:"スペイン・マドリード",r:"欧州",g:"WORLD",o:1931,rw:"4,350m・4,170m・4,100m・3,500m（4本）",rl:4350,p:6600,t:"国際ハブ"},
+{n:"シドニー空港",e:"Sydney Kingsford Smith",i:"SYD",c:"YSSY",city:"オーストラリア・シドニー",r:"オセアニア",g:"WORLD",o:1920,rw:"3,962m・2,530m・2,438m（3本）",rl:3962,p:4186,t:"国際ハブ"},
 {n:"オークランド空港",e:"Auckland",i:"AKL",c:"NZAA",city:"ニュージーランド・オークランド",r:"オセアニア",g:"WORLD",o:1965,rw:"3,535m × 1本",rl:3535,p:2100,t:"国際ハブ"}
-];
-var FEATURED=[
-{i:"KIX",n:"関西国際空港",d:"海上空港のパイオニア。4,000m級2本、2024年度は国際線が過去最高水準。りんくうタウンと橋でつながる人工島。",m:"大阪駅 約65分 / 難波 約45分・鉄道 約1,200円〜"},
-{i:"TPE",n:"台湾桃園国際空港",d:"台湾の玄関口。2025年は発着 約26.2万回規模。MRTで台北駅まで直結するのが強み。",m:"台北駅 約35〜50分（MRT）"},
-{i:"UKB",n:"神戸空港",d:"神戸の都心から18分。2025年に国際チャーター解禁で注目度上昇中のコンパクト空港。",m:"三宮 約18分（ポートライナー）"},
-{i:"IBR",n:"茨城空港",d:"空自百里基地との共用空港。ターミナルは1つで迷わない、LCC中心の小さな空港の代表格。",m:"東京駅からバス 約100分"},
-{i:"FUK",n:"福岡空港",d:"地下鉄で博多駅5分という日本屈指のアクセス。2025年に第2滑走路が供用開始。",m:"博多駅 約5分（地下鉄）"},
-{i:"TJH",n:"但馬空港",d:"滑走路1,200m、プロペラ機のみ。日本で一番小さい部類の定期便空港で、撮影ネタの宝庫。",m:"豊岡駅からバス 約15分"}
 ];
 var scope="all", region="all";
 function fmt(n){return n.toLocaleString("ja-JP")}
 document.getElementById("sTotal").textContent=DATA.length;
 document.getElementById("sJP").textContent=DATA.filter(function(x){return x.g==="JP"}).length;
 document.getElementById("sWorld").textContent=DATA.filter(function(x){return x.g==="WORLD"}).length;
-document.getElementById("feat").innerHTML=FEATURED.map(function(f){return '<article class="fcard"><span class="tag">取材ノート掲載</span><div class="code">'+f.i+'</div><h3>'+f.n+'</h3><p>'+f.d+'</p><p style="margin-top:8px"><strong>アクセス：</strong>'+f.m+'</p></article>'}).join("");
 var regionsJP=["北海道","東北","関東","中部・北陸","関西","中国","四国","九州","沖縄"];
 var regionsW=["アジア","中東","北米","欧州","オセアニア"];
 function renderChips(){
