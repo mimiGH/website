@@ -377,8 +377,8 @@
             <div class="lock-card">
               <div class="lock-ic">🔒</div>
               <h3>エクイティ計算機はプレミアム機能です</h3>
-              <p>相手レンジ指定つきモンテカルロ計算（10,000回）は月額¥250のプレミアムで解放されます。</p>
-              <a class="btn-gold pay-link" href="#">月額¥250でプレミアムに登録</a>
+              <p>相手レンジ指定つきモンテカルロ計算（10,000回）は¥250（買い切り）のプレミアムで解放されます。</p>
+              <a class="btn-gold pay-link" href="#">¥250でプレミアムを解放</a>
             </div>
           </div>
         </div>
@@ -432,8 +432,8 @@
             <div class="lock-card">
               <div class="lock-ic">🔒</div>
               <h3>スポットトレーナーはプレミアム機能です</h3>
-              <p>全10問の実戦スポット＋推奨頻度＋解説は、月額¥250のプレミアムで解放されます。</p>
-              <a class="btn-gold pay-link" href="#">月額¥250でプレミアムに登録</a>
+              <p>全10問の実戦スポット＋推奨頻度＋解説は、¥250（買い切り）のプレミアムで解放されます。</p>
+              <a class="btn-gold pay-link" href="#">¥250でプレミアムを解放</a>
             </div>
           </div>
         </div>
@@ -442,15 +442,15 @@
       <!-- ============ Premium CTA ============ -->
       <section class="cta" id="premiumCta">
         <h2 style="font-size:22px">プレミアムプラン</h2>
-        <div class="price num">¥250<small> /月（税込）・自動更新</small></div>
+        <div class="price num">¥250<small>（税込）・買い切り（1回払い）</small></div>
         <ul>
           <li>プリフロップレンジ表：全ポジション（UTG／MP／CO／BTN／SB）</li>
           <li>エクイティ計算機：相手の特定ハンド＆上位◯％レンジ対応、ボード指定可</li>
           <li>スポットトレーナー：全10問＋推奨頻度＋解説</li>
           <li>無料範囲（BTNレンジ表・ポットオッズ計算）もそのまま使えます</li>
         </ul>
-        <a class="btn-gold pay-link" href="#" id="ctaPayBtn">月額¥250でプレミアムに登録</a>
-        <p class="note" style="max-width:520px;margin:14px auto 0">お支払いはStripeの安全な決済ページで行います。解約は、Stripeから届く領収書メール内の管理リンク、または下記の問い合わせ先からいつでも可能です（解約後は次回更新から課金されません）。</p>
+        <a class="btn-gold pay-link" href="#" id="ctaPayBtn">¥250でプレミアムを解放</a>
+        <p class="note" style="max-width:520px;margin:14px auto 0">お支払いはStripeの安全な決済ページで行います。1回払いの買い切りですので、自動更新や継続課金はありません。</p>
       </section>
 
       <footer>
@@ -458,12 +458,11 @@
         <h3>特定商取引法に基づく表記</h3>
         <dl>
           <dt>販売事業者</dt><dd>mimitabu（みみたぶラボ）</dd>
-          <dt>販売価格</dt><dd>プレミアムプラン 月額¥250（税込）</dd>
+          <dt>販売価格</dt><dd>プレミアム解放 ¥250（税込）・1回払い</dd>
           <dt>支払方法</dt><dd>クレジットカード（Stripe）</dd>
-          <dt>支払時期</dt><dd>申込時に初回分を決済し、以後は毎月自動更新・自動決済されます</dd>
-          <dt>提供時期</dt><dd>決済完了後、ただちにプレミアム機能が利用可能になります</dd>
-          <dt>解約方法</dt><dd>Stripeから送信される領収書メール内の管理リンクから解約できます。または問い合わせ先（mimitabu.lobe@gmail.com）までご連絡ください。解約は次回更新分から有効です</dd>
-          <dt>返金について</dt><dd>デジタルコンテンツの性質上、決済後の返金はお受けできません</dd>
+          <dt>支払時期</dt><dd>申込時に1回のみ決済されます（自動更新・継続課金はありません）</dd>
+          <dt>提供時期</dt><dd>決済完了後ただちにブラウザ上で解放されます</dd>
+          <dt>返金について</dt><dd>デジタルコンテンツの性質上、解放後の返金・キャンセルはお受けできません。動作に不具合がある場合は、問い合わせ先までメールでご連絡ください</dd>
           <dt>問い合わせ</dt><dd>mimitabu.lobe@gmail.com</dd>
         </dl>
         <p style="margin-top:16px">ポーカーGTOシミュレーター（簡易版）／ みみたぶラボ</p>
@@ -472,8 +471,8 @@
 
     <script>
       "use strict";
-      /* Stripe Payment Link（サブスクリプション）のURL。発行後にこの定数を差し替える */
-      const PAYMENT_LINK = "https://buy.stripe.com/cNi6oz6kMa8z3MJfEvabK01";
+      /* Stripe Payment Link（買い切り・1回払い）のURL。発行後にこの定数を差し替える */
+      const PAYMENT_LINK = "https://buy.stripe.com/3cIfZ9gZq3Kb4QN2RJabK02";
 
       /* ================= プレミアム状態 ================= */
       let isPremium = false;
