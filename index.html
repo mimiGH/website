@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="みみたぶラボ（mimitabulab.org）のトップページ。日本各地のライブカメラリンク集と、YouTube「空港おいしーch」みみたぶの空港紹介コーナーへの入口です。" />
+<meta name="description" content="みみたぶラボ（mimitabulab.org）のトップページ。日本各地のライブカメラリンク集と、YouTube「空港おいしーch」みみたぶの空港紹介動画・空港紹介コーナーへの入口です。" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="みみたぶラボ" />
 <meta property="og:title" content="みみたぶラボ" />
@@ -229,6 +229,54 @@
   .card:hover .arrow{transform:translateX(4px)}
   @media (prefers-color-scheme: dark){ .card-cta .arrow{color:#2A1A04} }
 
+  /* ---------- YouTube ---------- */
+  .youtube-banner{
+    background:var(--card);
+    border:2px solid var(--card-border);
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+  }
+  @media (max-width:820px){ .youtube-banner{grid-template-columns:1fr} }
+  .youtube-info{padding:28px 30px 30px;display:flex;flex-direction:column;gap:14px}
+  .youtube-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    background:#FF0000;color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.06em;
+    padding:6px 12px;border-radius:999px;line-height:1;
+  }
+  .youtube-eyebrow .play{font-size:.72rem}
+  .youtube-info h3{
+    margin:0;font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;
+    font-size:1.6rem;font-weight:900;line-height:1.35;
+  }
+  .youtube-info p{margin:0;color:var(--ink-2);font-weight:500;font-size:.97rem}
+  .youtube-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+  .btn-youtube{
+    display:inline-flex;align-items:center;gap:9px;min-height:48px;
+    background:#FF0000;color:#fff;text-decoration:none;font-weight:800;
+    padding:12px 20px;border-radius:999px;font-size:.98rem;
+    transition:background .15s ease, transform .15s ease;
+  }
+  .btn-youtube:hover{background:#D90000;transform:translateY(-1px)}
+  .btn-ghost{
+    display:inline-flex;align-items:center;gap:8px;min-height:48px;
+    background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;
+    padding:12px 18px;border-radius:999px;font-size:.95rem;
+    border:2px solid var(--card-border);
+  }
+  .btn-ghost:hover{border-color:var(--orange)}
+  .youtube-video{
+    background:#1A1206;min-height:100%;display:flex;flex-direction:column;
+  }
+  .youtube-video .frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .youtube-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .youtube-video .frame-note{
+    padding:12px 16px 14px;color:#FFE7BC;font-size:.82rem;font-weight:600;line-height:1.6;
+  }
+  .youtube-video .frame-note a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+
   /* ---------- About ---------- */
   .about{
     display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:stretch;
@@ -343,6 +391,7 @@
   <nav class="hero-nav" aria-label="コーナーへのリンク">
     <a class="primary" href="livecam/"><span class="dot-live" aria-hidden="true"></span>日本ライブカメラリンク集</a>
     <a href="airport/">✈ 空港紹介</a>
+    <a href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer"><span aria-hidden="true" style="color:#FF0000">▶</span> YouTube 空港おいしーch</a>
   </nav>
 </header>
 
@@ -430,6 +479,44 @@
     </div>
   </section>
 
+  <section aria-labelledby="youtube">
+    <div class="section-head">
+      <h2 id="youtube">YouTube ・ 空港紹介動画</h2>
+      <p>チャンネル「空港おいしーch」で公開中</p>
+    </div>
+
+    <div class="youtube-banner">
+      <div class="youtube-info">
+        <span class="youtube-eyebrow"><span class="play" aria-hidden="true">▶</span> YOUTUBE</span>
+        <h3>空港おいしーch<br />空港紹介動画</h3>
+        <p>小さくてお手頃な空港を中心に、早朝のターミナルや滑走路、展望デッキからの景色を動画で紹介しています。さっき作った空港紹介動画も、このチャンネルから見られます。空港紹介ページのスペック表とあわせてどうぞ。</p>
+        <div class="chips" aria-hidden="true">
+          <span class="chip">空港紹介</span>
+          <span class="chip">関西 KIX</span>
+          <span class="chip">早朝の空港</span>
+          <span class="chip">展望デッキ</span>
+        </div>
+        <div class="youtube-actions">
+          <a class="btn-youtube" href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> チャンネルを見る</a>
+          <a class="btn-ghost" href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg/videos" target="_blank" rel="noopener noreferrer">動画一覧へ ↗</a>
+          <a class="btn-ghost" href="airport/">✈ 空港紹介ページ</a>
+        </div>
+      </div>
+      <div class="youtube-video">
+        <div class="frame">
+          <iframe
+            src="https://www.youtube.com/embed/videoseries?list=UUXSdFLsi-I0nyZbLztxfvjg"
+            title="空港おいしーch — 最新の空港紹介動画（YouTube）"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <p class="frame-note">最新の投稿動画を自動で表示しています。うまく表示されないときは <a href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer">YouTubeで直接開く</a> から見てね。</p>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="about">
     <div class="section-head">
       <h2 id="about">みみたぶについて</h2>
@@ -443,7 +530,7 @@
         <h3><span aria-hidden="true">Ω</span> プロフィール</h3>
         <dl>
           <div class="row"><dt>名前</dt><dd>みみたぶ</dd></div>
-          <div class="row"><dt>チャンネル</dt><dd>空港おいしーch（YouTube）</dd></div>
+          <div class="row"><dt>チャンネル</dt><dd><a href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer" style="color:var(--orange-deep);text-decoration:underline;text-underline-offset:3px">空港おいしーch（YouTube）↗</a></dd></div>
           <div class="row"><dt>テーマ</dt><dd>空港 ・ ライブカメラ ・ 日本の景色</dd></div>
           <div class="row"><dt>サイト</dt><dd>mimitabulab.org</dd></div>
         </dl>
@@ -454,7 +541,7 @@
   <section aria-labelledby="map">
     <div class="section-head">
       <h2 id="map">このサイトの構成</h2>
-      <p>ページはこの3つだけ。シンプルにいきます</p>
+      <p>サイト内3ページ ＋ YouTubeチャンネル</p>
     </div>
     <nav class="sitemap" aria-label="サイトマップ">
       <a href="./">
@@ -475,6 +562,12 @@
         <span class="note">空港おいしーch の空港コーナー</span>
         <span class="go" aria-hidden="true">→</span>
       </a>
+      <a href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer">
+        <span class="path">YouTube</span>
+        <span class="label">空港おいしーch</span>
+        <span class="note">空港紹介動画のチャンネル（外部サイト）</span>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
     </nav>
   </section>
 
@@ -487,6 +580,7 @@
       <a href="./">トップ</a>
       <a href="livecam/">日本ライブカメラリンク集</a>
       <a href="airport/">空港紹介</a>
+      <a href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer">YouTube 空港おいしーch ↗</a>
     </nav>
     <p>© 2026 みみたぶラボ ・ mimitabulab.org</p>
   </div>
