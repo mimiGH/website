@@ -1169,10 +1169,25 @@
     var dateEl = document.getElementById("birthdate");
     if (!wrap || !dateEl || !dateEl.value) return;
     var ds = dateEl.value;
-    var parts = ds.split("-"), y = +parts[0];
+    var parts = ds.split("-"), y = +parts[0], mo = +parts[1], da = +parts[2];
     var lp = lifePath(ds), eto = etoOf(y);
     var rnd = rngFor("detailed:" + ds);
-    var i, v;
+    var i;
+
+    /* 星座・元素・曜日・季節（詳細鑑定用に再算出） */
+    var ZD = [[1,20,"山羊座","土"],[2,19,"水瓶座","風"],[3,20,"魚座","水"],[4,20,"牡羊座","火"],[5,21,"牡牛座","土"],[6,21,"双子座","風"],[7,23,"蟹座","水"],[8,23,"獅子座","火"],[9,23,"乙女座","土"],[10,23,"天秤座","風"],[11,22,"蠍座","水"],[12,22,"射手座","火"],[12,32,"山羊座","土"]];
+    var zodiac = "山羊座", element = "土";
+    for (i = 0; i < ZD.length; i++) { if (mo < ZD[i][0] || (mo === ZD[i][0] && da < ZD[i][1])) { zodiac = ZD[i][2]; element = ZD[i][3]; break; } }
+    if (mo === 12 && da >= 22) { zodiac = "山羊座"; element = "土"; }
+    var WD = ["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"];
+    var weekday = WD[new Date(Date.UTC(y, mo - 1, da)).getUTCDay()];
+    var season = (mo >= 3 && mo <= 5) ? "春" : (mo >= 6 && mo <= 8) ? "夏" : (mo >= 9 && mo <= 11) ? "秋" : "冬";
+
+    var EL_TRAIT = {"火":"情熱と直感で道を切り開く","風":"知性と柔軟さで流れを読む","土":"着実さと忍耐で実を結ぶ","水":"共感と深い感受性で人を包む"};
+    var EL_STRONG = {"火":["瞬発力","リーダーシップ","表現力"],"風":["発想力","コミュニケーション","適応力"],"土":["継続力","実務能力","信頼感"],"水":["洞察力","共感力","集中力"]};
+    var EL_PIT = {"火":["飽きっぽさが出ると失速しやすい","感情の起伏が判断を急がせることがある"],"風":["興味が移りやすく、深掘りが後回しになりやすい","考えすぎて初動が遅れることがある"],"土":["変化への抵抗が、好機を逃す原因になりやすい","抱え込みすぎて疲弊しやすい"],"水":["人の感情を受け止めすぎて消耗しやすい","境界線が曖昧になりやすい"]};
+    var JOBS = {"火":["企画・クリエイティブ","営業・プロデュース","スポーツ・エンタメ"],"風":["情報・メディア","コンサルティング","教育・発信"],"土":["金融・経理","医療・福祉","ものづくり・技術"],"水":["カウンセリング・ケア","研究・分析","芸術・ヒーリング"]};
+    var LP_LOVE = {1:"自立した者同士の対等な関係で輝く",2:"寄り添いと共感が愛を育てる",3:"笑いと会話の弾む関係に縁がある",4:"誠実さと安定が信頼を生む",5:"自由と刺激を分かち合える相手と好相性",6:"面倒見の良さが深い絆につながる",7:"精神的な共鳴を大切にする",8:"共に目標へ進む関係が実を結ぶ",9:"包容力が大きな愛を引き寄せる",11:"直感的な共鳴で結ばれやすい",22:"人生の基盤を共に築く相手と縁が深い"};
 
     /* 年運推移 2027-2036 */
     var years = [], base = 52 + rnd() * 14;
@@ -1180,6 +1195,7 @@
     var peakI = years.indexOf(Math.max.apply(null, years));
     var pts = years.map(function (sc, ix) { return (10 + ix * 31) + "," + (96 - sc * 0.82); }).join(" ");
     var yearSvg = '<svg viewBox="0 0 300 110" role="img" aria-label="年運の推移グラフ"><line x1="8" y1="96" x2="292" y2="96" stroke="#9aa7bd" stroke-width="1"/><polyline points="' + pts + '" fill="none" stroke="#0e7c86" stroke-width="2.5"/><circle cx="' + (10 + peakI * 31) + '" cy="' + (96 - years[peakI] * 0.82) + '" r="4" fill="#0e7c86"/><text x="10" y="108" font-size="9" fill="#7c879e">2027</text><text x="262" y="108" font-size="9" fill="#7c879e">2036</text></svg>';
+    var YEAR_LINE = function (sc) { return sc >= 75 ? "大きく伸びる年。挑戦が実を結びやすい配置です。" : sc >= 60 ? "追い風の年。積み重ねが評価に変わりやすいでしょう。" : sc >= 45 ? "整える年。足場固めが後の飛躍につながります。" : "充電の年。無理に動かず力を蓄えるのが得策です。"; };
 
     /* 月別確率（今月から12か月） */
     var now = new Date(), months = [], labels = [];
@@ -1188,38 +1204,71 @@
     var bars = months.map(function (sc, ix) { var h = Math.round(sc * 0.8); return '<rect x="' + (12 + ix * 24) + '" y="' + (96 - h) + '" width="16" height="' + h + '"/><text x="' + (13 + ix * 24) + '" y="108" font-size="8" fill="#7c879e">' + labels[ix].replace("月","") + '</text>'; }).join("");
     var monthSvg = '<svg viewBox="0 0 300 112" role="img" aria-label="月別の運勢確率"><g fill="#0e7c86">' + bars + '</g><line x1="8" y1="96" x2="292" y2="96" stroke="#9aa7bd" stroke-width="1"/></svg>';
 
-    /* 開運アクション */
+    /* 開運要素 */
     var COLORS = ["深紅","群青","山吹色","若草色","藤色","生成り","墨色","珊瑚色"];
-    var ACTS = ["朝いちばんに窓を開けて深呼吸する","財布の中身を整える","机の上を5分だけ片づける","新しい道を通って帰る","感謝を言葉にして伝える","温かい飲み物をゆっくり飲む","寝る前に明日やることを1つだけ決める","久しぶりの人に短い連絡を入れる"];
+    var DIRS = ["東","南東","南","南西","西","北西","北","北東"];
+    var ITEMS = ["革の小物","金属のアクセサリー","木製の文具","ガラスの器","布のハンカチ","石の置物"];
+    var ACTS = ["朝いちばんに窓を開けて深呼吸する","財布の中身を整える","机の上を5分だけ片づける","新しい道を通って帰る","感謝を言葉にして伝える","温かい飲み物をゆっくり飲む","寝る前に明日やることを1つだけ決める","久しぶりの人に短い連絡を入れる","靴を磨く","観葉植物に水をやる"];
     var color = COLORS[Math.floor(rnd() * COLORS.length)];
+    var dir = DIRS[Math.floor(rnd() * DIRS.length)];
+    var item = ITEMS[Math.floor(rnd() * ITEMS.length)];
     var luckyNum = 1 + Math.floor(rnd() * 9);
+    var luckyWd = WD[Math.floor(rnd() * 7)];
     var acts = [];
-    for (i = 0; i < 3; i++) acts.push(ACTS[Math.floor(rnd() * ACTS.length)]);
+    for (i = 0; i < 4; i++) acts.push(ACTS[Math.floor(rnd() * ACTS.length)]);
     acts = acts.filter(function (x, ix, a) { return a.indexOf(x) === ix; });
 
-    /* 相性（ライフパス別） */
+    /* 相性（ライフパス別・詳細） */
     var comp = [];
     for (i = 1; i <= 9; i++) { if (i === lp) continue; var r2 = rngFor("comp:" + ds + ":" + i); comp.push({ lp: i, pct: clamp(46 + r2() * 52) }); }
     comp.sort(function (a, b) { return b.pct - a.pct; });
-    var compText = comp.slice(0, 2).map(function (c) { return "ライフパス" + c.lp + "（" + c.pct + "%）"; }).join("、");
+    var weak = comp[comp.length - 1];
 
-    /* 転機年齢 */
+    /* 仕事・金運サブ指標 */
+    function sub(baseV) { return clamp(baseV + (rnd() - 0.5) * 24); }
+    var barRow = function (name, v) { return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0;"><span style="width:88px;font-size:13.5px;">' + name + '</span><span style="flex:1;background:#e6ebf5;border-radius:6px;height:12px;overflow:hidden;"><span style="display:block;height:100%;width:' + v + '%;background:#0e7c86;"></span></span><span style="width:44px;text-align:right;font-weight:700;">' + v + '%</span></div>'; };
+
+    /* 転機 */
     var ageNow = now.getFullYear() - y;
     var t1 = ageNow + 1 + Math.floor(rnd() * 4), t2 = t1 + 3 + Math.floor(rnd() * 5);
+    var TURN = ["仕事の方向性が定まる","住環境や拠点が変わる","大きな出会いが訪れる","学び直しが実を結ぶ","蓄えが形になり始める","役割や立場が一段上がる"];
+    var turn1 = TURN[Math.floor(rnd() * TURN.length)], turn2 = TURN[Math.floor(rnd() * TURN.length)];
 
-    var html = '<div style="padding:26px;">'
+    var html = '<div style="padding:26px;line-height:1.9;">'
       + '<div style="display:inline-block;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:2px 10px;font-size:12px;letter-spacing:.08em;">詳細レポート（解放済み）</div>'
-      + '<h3 style="margin:16px 0 8px;">鑑定文の続き — あなたの本質と転機</h3>'
-      + '<p style="line-height:1.9;">あなたの本質は、ライフパスナンバー' + lp + 'のテーマ「' + (LP_CORE[lp] || "") + '」と、' + eto + '年生まれの気質が重なるところにあります。表に出る顔と内に秘めた顔のあいだに少し温度差があり、その差こそが人を引きつける余白になりやすい配置です。</p>'
-      + '<p style="line-height:1.9;">転機は ' + t1 + '歳前後と ' + t2 + '歳前後に訪れやすい傾向が示されています。いずれも「環境の変化」が引き金になりやすく、変化を避けるより、小さく先取りするほうが流れに乗りやすいでしょう。</p>'
-      + '<h3 style="margin:20px 0 8px;">年運の推移（確率スコア）</h3>' + yearSvg
-      + '<p style="line-height:1.9;">ピークは ' + (2027 + peakI) + ' 年（' + years[peakI] + '%）に集中する見込みです。</p>'
-      + '<h3 style="margin:20px 0 8px;">月別の運勢確率（直近12か月）</h3>' + monthSvg
-      + '<p style="line-height:1.9;">最も確率が高いのは ' + labels[bestI] + '（' + months[bestI] + '%）、注意期は ' + labels[worstI] + '（' + months[worstI] + '%）です。</p>'
-      + '<h3 style="margin:20px 0 8px;">開運アクション</h3>'
-      + '<p style="line-height:1.9;">・' + acts.join('<br/>・') + '<br/>・ラッキーカラーは「' + color + '」、ラッキーナンバーは ' + luckyNum + ' です</p>'
-      + '<h3 style="margin:20px 0 8px;">相性傾向</h3>'
-      + '<p style="line-height:1.9;">相性確率が高いのは ' + compText + '。とくに ' + comp[0].lp + ' とは価値観の噛み合い方が近く、補完関係になりやすい傾向が示されています。</p>'
+
+      + '<h3 style="margin:18px 0 8px;">鑑定文の続き — あなたの本質と転機</h3>'
+      + '<p>あなたの本質は、ライフパスナンバー' + lp + 'のテーマ「' + (LP_CORE[lp] || "") + '」と、' + eto + '年生まれの気質が重なるところにあります。' + zodiac + '（' + element + 'の星座）の「' + EL_TRAIT[element] + '」性質がその核にあり、表に出る顔と内に秘めた顔のあいだに少し温度差がある——その差こそが、人を引きつける余白になりやすい配置です。</p>'
+      + '<p>' + season + '生まれのあなたは、季節の巡りに運の波が同調しやすい傾向があります。とくに自分の季節が近づくと判断が冴えやすく、逆に季節の変わり目は体調と気分の波が出やすい時期。波の在りかを知っているだけで、無理をする時期と攻める時期の見極めがぐっと楽になるでしょう。' + weekday + '生まれの気質も加わり、週のリズムの中では' + weekday + 'に縁起の良い巡りが来やすい配置です。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">あなたの強みと落とし穴</h3>'
+      + '<p>強みとして際立つのは「' + EL_STRONG[element].join('」「') + '」。この3つは、あなたの生年月日の配置が最も後押しする領域です。意識して使うほど運の流れが太くなる、いわばあなたの「勝ち筋」です。</p>'
+      + '<p>一方で落とし穴は2つ。' + EL_PIT[element][0] + 'こと、そして' + EL_PIT[element][1] + 'こと。どちらも強みの裏返しです。弱点を消そうとするより、「出やすい場面」を知って先回りするほうが、あなたの配置には合っています。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">対人・恋愛の詳細鑑定</h3>'
+      + '<p>恋愛では「' + (LP_LOVE[lp] || "") + '」があなたの基本形です。相性確率が最も高いのはライフパス' + comp[0].lp + '（' + comp[0].pct + '%）で、価値観の噛み合い方が近く、言葉にしなくても意図が伝わりやすい相手。次いでライフパス' + comp[1].lp + '（' + comp[1].pct + '%）とは、違いが刺激になり合い、退屈しない関係になりやすいでしょう。</p>'
+      + '<p>反対にライフパス' + weak.lp + '（' + weak.pct + '%）とは、悪いのではなく「翻訳が必要な関係」。ペースの違いを欠点と捉えず、役割分担を言葉で決めておくことで、補完関係に変わりやすい配置です。人間関係全般では、広さより深さを選んだときに運が安定する傾向が強く出ています。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">仕事・金運の詳細ブレイクダウン</h3>'
+      + '<p>仕事では「' + JOBS[element].join('」「') + '」の領域に適性の星が出ています。現在の仕事がこの領域から遠い場合でも、進め方や役割にこれらの要素を取り入れることで、評価のされ方が変わりやすいでしょう。</p>'
+      + barRow("仕事・適性", sub(62)) + barRow("仕事・評価運", sub(55)) + barRow("仕事・転機運", sub(58))
+      + barRow("金運・収入", sub(57)) + barRow("金運・貯蓄", sub(52)) + barRow("金運・投資", sub(50))
+      + '<p>金運は「大きく当てる」より「漏れを塞ぐ」ほうが実入りにつながりやすい配置です。固定費とサブスクリプションの見直しが、あなたの金運における最も再現性の高い開運行動と言えます。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">人生の転機</h3>'
+      + '<p>転機は <strong>' + t1 + '歳前後</strong> と <strong>' + t2 + '歳前後</strong> に訪れやすい傾向が示されています。' + t1 + '歳前後は「' + turn1 + '」がテーマになりやすく、' + t2 + '歳前後は「' + turn2 + '」の気配。いずれも環境の変化が引き金になりやすく、変化を避けるより小さく先取りするほうが、流れに乗りやすいでしょう。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">年運の推移（確率スコア）</h3>' + yearSvg
+      + '<p>ピークは ' + (2027 + peakI) + ' 年（' + years[peakI] + '%）に集中する見込みです。直近3年の読み解きは次のとおりです。<br/>・2027年（' + years[0] + '%）：' + YEAR_LINE(years[0]) + '<br/>・2028年（' + years[1] + '%）：' + YEAR_LINE(years[1]) + '<br/>・2029年（' + years[2] + '%）：' + YEAR_LINE(years[2]) + '</p>'
+
+      + '<h3 style="margin:22px 0 8px;">月別の運勢確率（直近12か月）</h3>' + monthSvg
+      + '<p>最も確率が高いのは ' + labels[bestI] + '（' + months[bestI] + '%）。大事な決断や申し込みは、この月に寄せると追い風を受けやすい配置です。注意期は ' + labels[worstI] + '（' + months[worstI] + '%）で、大きな契約や衝動的な出費は少し寝かせると、判断の精度が上がりやすいでしょう。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">開運アクション</h3>'
+      + '<p>・ラッキーカラー：「' + color + '」／ラッキーナンバー：' + luckyNum + '／縁起の良い曜日：' + luckyWd + '／吉方位：' + dir + '<br/>・ラッキーアイテムは「' + item + '」。身近に置くことで集中のスイッチが入りやすい配置です。<br/>・実践アクション：' + acts.join('／') + '</p>'
+
+      + '<h3 style="margin:22px 0 8px;">締めの鑑定</h3>'
+      + '<p>数字は「決まった未来」ではなく「追い風の吹く方向」を示しています。あなたの配置で最も大切なのは、波が来たときに乗れる準備を、凪の時期に済ませておくこと。このレポートの確率が、あなたの次の一歩の参考になれば幸いです。</p>'
       + '</div>';
     wrap.innerHTML = html;
     var note = document.querySelector(".trial-note");
