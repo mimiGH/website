@@ -167,6 +167,24 @@
   .tip p{margin:6px 0 0; color:var(--muted); font-size:.9rem}
   .note{font-size:.82rem; color:var(--faint); margin-top:14px}
 
+  /* ---------- route map ---------- */
+  .routemap{margin:34px 0 6px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px 20px 16px}
+  .routemap h3{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.22rem; margin:0}
+  .routemap .rm-sub{color:var(--muted); font-size:.9rem; margin:6px 0 0}
+  .rm-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:14px; border:1px solid var(--line); border-radius:14px; background:var(--surface2)}
+  .rm-scroll svg{display:block; width:100%; min-width:700px; height:auto}
+  .rm-scroll text{fill:var(--ink); font-family:"Noto Sans JP",sans-serif}
+  .rm-scroll .lbl{font-size:16px; font-weight:700}
+  .rm-scroll .lbl-sm{font-size:13.5px; font-weight:700}
+  .rm-scroll .dest{font-size:14px; font-weight:900}
+  .rm-scroll .st{fill:var(--surface); stroke-width:3}
+  .rm-scroll .st-core{fill:var(--ink)}
+  .rm-legend{display:flex; flex-wrap:wrap; gap:6px 8px; margin-top:14px; list-style:none; padding:0}
+  .rm-legend li{display:inline-flex; align-items:center; gap:7px; font-size:.8rem; font-weight:700; color:var(--muted); background:var(--surface2); border:1px solid var(--line); padding:5px 11px; border-radius:999px}
+  .rm-legend .sw{width:22px; height:6px; border-radius:3px; flex:none}
+  .rm-legend .sw-thick{height:10px}
+  @media (max-width:560px){ .routemap{padding:16px 14px 12px} }
+
   /* ---------- future ---------- */
   .future-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:18px}
   .future-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); position:relative}
@@ -469,6 +487,162 @@
       <div class="rail-card reveal"><div class="rail-name"><span class="dot" style="background:var(--rail-keihan)"></span>京阪電鉄</div><p>淀屋橋・中之島から京都方面へ。出町柳まで特急で約55分。大阪城の最寄り・天満橋駅も京阪です。</p></div>
       <div class="rail-card reveal"><div class="rail-name"><span class="dot" style="background:#8a6d3b"></span>阪堺電車（路面電車）</div><p>恵美須町・天王寺駅前から住吉大社・堺方面へ走る、大阪に残る路面電車。のんびりした下町観光に。</p></div>
     </div>
+
+    <figure class="routemap" style="margin-left:0;margin-right:0">
+      <h3>簡易路線図（概念図）</h3>
+      <p class="rm-sub">大阪市内と空港アクセスの全体像をつかむための模式図です。主要駅だけに絞って描いています。</p>
+      <div class="rm-scroll">
+      <svg viewBox="0 0 1000 800" role="img" aria-label="大阪の簡易路線図（概念図）。JR大阪環状線のループ、Osaka Metro御堂筋線・中央線などの主要路線、私鉄の放射路線と、関西空港・伊丹空港へのアクセスを示した模式図" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#71584a"/></marker>
+        </defs>
+
+        <!-- ===== 空港アクセス強調の下地（太線・金色） ===== -->
+        <path d="M470,445 L470,565 L452,672" fill="none" stroke="#ffb020" stroke-width="15" stroke-linecap="round" opacity=".5"/>
+        <path d="M488,438 L432,565 L428,672" fill="none" stroke="#ffb020" stroke-width="15" stroke-linecap="round" opacity=".5"/>
+
+        <!-- ===== 私鉄・放射路線（細め） ===== -->
+        <!-- 阪急：京都／神戸／宝塚 -->
+        <path d="M560,250 L798,152" fill="none" stroke="#8e1e5a" stroke-width="4.5" marker-end="url(#arw)"/>
+        <path d="M560,250 L338,182" fill="none" stroke="#8e1e5a" stroke-width="4.5" marker-end="url(#arw)"/>
+        <path d="M560,250 L392,158" fill="none" stroke="#8e1e5a" stroke-width="4.5" marker-end="url(#arw)"/>
+        <!-- 阪神：神戸 -->
+        <path d="M548,262 L300,292" fill="none" stroke="#0f4c9c" stroke-width="4.5" marker-end="url(#arw)"/>
+        <path d="M478,442 L298,428" fill="none" stroke="#0f4c9c" stroke-width="4.5" marker-end="url(#arw)"/>
+        <!-- 京阪：京都 -->
+        <path d="M578,296 L806,232" fill="none" stroke="#009a5c" stroke-width="4.5" marker-end="url(#arw)"/>
+        <!-- 近鉄：奈良 -->
+        <path d="M650,445 L828,468" fill="none" stroke="#b02a30" stroke-width="4.5" marker-end="url(#arw)"/>
+        <path d="M500,448 L650,445" fill="none" stroke="#b02a30" stroke-width="4.5"/>
+        <!-- 南海：和歌山 -->
+        <path d="M492,452 L606,618 L668,684" fill="none" stroke="#ed6d00" stroke-width="4.5" marker-end="url(#arw)"/>
+
+        <!-- ===== 大阪モノレール（伊丹空港） ===== -->
+        <path d="M238,58 L342,88 L462,60" fill="none" stroke="#7a4fa3" stroke-width="5"/>
+        <!-- ===== JRゆめ咲線（USJ） ===== -->
+        <path d="M425,365 L308,330 L228,322" fill="none" stroke="#1a7ac2" stroke-width="5.5"/>
+
+        <!-- ===== JR大阪環状線（ループ） ===== -->
+        <ellipse cx="560" cy="365" rx="135" ry="115" fill="none" stroke="#1a7ac2" stroke-width="7"/>
+
+        <!-- ===== Osaka Metro ===== -->
+        <!-- 中央線（横軸） -->
+        <path d="M138,365 L505,365 L628,365 L650,438" fill="none" stroke="#00913a" stroke-width="6"/>
+        <!-- 御堂筋線（縦軸） -->
+        <path d="M560,118 L560,250 L560,385 L522,432 L560,472" fill="none" stroke="#e60012" stroke-width="7"/>
+        <!-- 谷町線 -->
+        <path d="M622,252 L622,398 L566,472" fill="none" stroke="#522886" stroke-width="5.5"/>
+        <!-- 四つ橋線 -->
+        <path d="M496,252 L496,342 L490,428" fill="none" stroke="#0078c8" stroke-width="5.5"/>
+        <!-- 千日前線 -->
+        <path d="M382,412 L488,432 L650,442" fill="none" stroke="#e44d93" stroke-width="5.5"/>
+
+        <!-- ===== 空港アクセス（太線） ===== -->
+        <!-- JR関空快速・はるか：天王寺・新今宮→関空 -->
+        <path d="M470,445 L470,565 L452,672" fill="none" stroke="#1a7ac2" stroke-width="8"/>
+        <!-- 南海ラピート・空港急行：なんば→関空 -->
+        <path d="M488,438 L432,565 L428,672" fill="none" stroke="#ed6d00" stroke-width="8"/>
+
+        <!-- ===== 駅ドット ===== -->
+        <!-- モノレール -->
+        <circle class="st" cx="342" cy="88" r="8" stroke="#7a4fa3"/><circle class="st" cx="462" cy="60" r="8" stroke="#7a4fa3"/>
+        <!-- USJ・夢洲 -->
+        <circle class="st" cx="228" cy="322" r="9" stroke="#1a7ac2"/>
+        <circle class="st" cx="138" cy="365" r="9" stroke="#00913a"/>
+        <!-- 環状線・主要駅 -->
+        <circle class="st" cx="560" cy="250" r="11" stroke="#1a7ac2"/>
+        <circle class="st" cx="650" cy="285" r="8" stroke="#1a7ac2"/>
+        <circle class="st" cx="695" cy="365" r="8" stroke="#1a7ac2"/>
+        <circle class="st" cx="650" cy="445" r="10" stroke="#1a7ac2"/>
+        <circle class="st" cx="560" cy="480" r="11" stroke="#1a7ac2"/>
+        <circle class="st" cx="470" cy="445" r="9" stroke="#1a7ac2"/>
+        <circle class="st" cx="425" cy="365" r="8" stroke="#1a7ac2"/>
+        <!-- 御堂筋線 -->
+        <circle class="st" cx="560" cy="110" r="11" stroke="#e60012"/>
+        <circle class="st" cx="560" cy="385" r="9" stroke="#e60012"/>
+        <circle class="st" cx="488" cy="435" r="11" stroke="#e60012"/>
+        <circle class="st" cx="575" cy="298" r="7" stroke="#e60012"/>
+        <!-- 中央線 -->
+        <circle class="st" cx="505" cy="365" r="8" stroke="#00913a"/>
+        <circle class="st" cx="628" cy="365" r="8" stroke="#00913a"/>
+
+        <!-- ===== 空港ボックス ===== -->
+        <g>
+          <rect x="28" y="32" width="212" height="52" rx="12" fill="#fff3e4" stroke="#ed6d00" stroke-width="3"/>
+          <text x="134" y="56" text-anchor="middle" style="font-size:17px;font-weight:900;fill:#332216">✈ 大阪空港（伊丹）</text>
+          <text x="134" y="76" text-anchor="middle" class="lbl-sm" style="fill:#71584a">ITM</text>
+        </g>
+        <g>
+          <rect x="292" y="676" width="300" height="60" rx="14" fill="#fff3e4" stroke="#ed6d00" stroke-width="4"/>
+          <text x="442" y="703" text-anchor="middle" style="font-size:20px;font-weight:900;fill:#332216">✈ 関西空港駅</text>
+          <text x="442" y="726" text-anchor="middle" class="lbl-sm" style="fill:#71584a">KANSAI AIRPORT (KIX)</text>
+        </g>
+        <!-- 新幹線バッジ -->
+        <g>
+          <rect x="428" y="90" width="86" height="30" rx="15" fill="#1a7ac2"/>
+          <text x="471" y="111" text-anchor="middle" style="font-size:14px;font-weight:900;fill:#ffffff">新幹線</text>
+        </g>
+
+        <!-- ===== 駅名ラベル ===== -->
+        <text class="lbl" x="578" y="104">新大阪</text>
+        <text class="lbl-sm" x="330" y="72">蛍池</text>
+        <text class="lbl-sm" x="442" y="42">千里中央</text>
+        <text class="lbl-sm" x="252" y="112" style="fill:var(--muted)">大阪モノレール</text>
+        <text class="lbl-sm" x="330" y="140" style="fill:var(--muted)">阪急接続</text>
+
+        <text class="lbl" x="578" y="244">大阪・梅田</text>
+        <text class="lbl" x="662" y="280">天満</text>
+        <text class="lbl" x="706" y="360">京橋</text>
+        <text class="lbl" x="662" y="440">鶴橋</text>
+        <text class="lbl" x="578" y="492">天王寺</text>
+        <text class="lbl" x="368" y="440">新今宮</text>
+        <text class="lbl-sm" x="330" y="360">西九条・弁天町</text>
+
+        <text class="lbl" x="572" y="380">心斎橋</text>
+        <text class="lbl" x="428" y="424">なんば</text>
+        <text class="lbl-sm" x="584" y="292">淀屋橋</text>
+        <text class="lbl-sm" x="458" y="360">本町</text>
+        <text class="lbl" x="596" y="352">森ノ宮</text>
+        <text class="lbl-sm" x="630" y="244">東梅田・谷町線</text>
+
+        <text class="lbl" x="96" y="306">ユニバーサルシティ</text>
+        <text class="lbl-sm" x="150" y="330" style="fill:var(--muted)">USJ最寄り</text>
+        <text class="lbl" x="86" y="352">夢洲</text>
+        <text class="lbl-sm" x="60" y="392" style="fill:var(--muted)">中央線 終点</text>
+
+        <!-- 方面ラベル -->
+        <text class="dest" x="806" y="140" style="fill:#8e1e5a">京都方面（阪急）</text>
+        <text class="dest" x="196" y="168" style="fill:#8e1e5a">神戸方面（阪急）</text>
+        <text class="dest" x="300" y="150" style="fill:#8e1e5a">宝塚方面</text>
+        <text class="dest" x="168" y="286" style="fill:#0f4c9c">神戸方面（阪神）</text>
+        <text class="dest" x="814" y="224" style="fill:#009a5c">京都方面（京阪）</text>
+        <text class="dest" x="836" y="462" style="fill:#b02a30">奈良方面（近鉄）</text>
+        <text class="dest" x="676" y="700" style="fill:#ed6d00">和歌山方面（南海）</text>
+
+        <!-- 空港アクセス注記 -->
+        <text class="lbl-sm" x="486" y="560" style="fill:var(--accent-deep)">JR関空快速・はるか</text>
+        <text class="lbl-sm" x="486" y="580" style="fill:var(--muted)">天王寺・新今宮から</text>
+        <text class="lbl-sm" x="238" y="560" text-anchor="end" style="fill:#ed6d00">南海ラピート・空港急行</text>
+        <text class="lbl-sm" x="238" y="580" text-anchor="end" style="fill:var(--muted)">なんばから</text>
+      </svg>
+      </div>
+      <ul class="rm-legend" aria-label="路線図の凡例">
+        <li><span class="sw" style="background:#1a7ac2"></span>JR（環状線ほか）</li>
+        <li><span class="sw" style="background:#e60012"></span>御堂筋線</li>
+        <li><span class="sw" style="background:#00913a"></span>中央線</li>
+        <li><span class="sw" style="background:#522886"></span>谷町線</li>
+        <li><span class="sw" style="background:#e44d93"></span>千日前線</li>
+        <li><span class="sw" style="background:#0078c8"></span>四つ橋線</li>
+        <li><span class="sw" style="background:#8e1e5a"></span>阪急</li>
+        <li><span class="sw" style="background:#0f4c9c"></span>阪神</li>
+        <li><span class="sw" style="background:#009a5c"></span>京阪</li>
+        <li><span class="sw" style="background:#b02a30"></span>近鉄</li>
+        <li><span class="sw" style="background:#ed6d00"></span>南海</li>
+        <li><span class="sw" style="background:#7a4fa3"></span>大阪モノレール</li>
+        <li><span class="sw sw-thick" style="background:#ffb020"></span>空港アクセス（強調）</li>
+      </ul>
+      <p class="note">※ この図は簡易路線図（概念図）です。実際の地理・縮尺・駅の位置関係とは異なり、分かりやすさを優先して模式化しています。路線・駅は主要なものだけに絞っています。正確な乗換え・所要時間は各社の公式サイトや駅の案内でご確認ください。</p>
+    </figure>
 
     <h3 class="subhead">主要ターミナル駅</h3>
     <div class="term-grid">
