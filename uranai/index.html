@@ -1234,6 +1234,20 @@
     var TURN = ["仕事の方向性が定まる","住環境や拠点が変わる","大きな出会いが訪れる","学び直しが実を結ぶ","蓄えが形になり始める","役割や立場が一段上がる"];
     var turn1 = TURN[Math.floor(rnd() * TURN.length)], turn2 = TURN[Math.floor(rnd() * TURN.length)];
 
+    /* 恋愛・金銭の今後（専用シリーズ） */
+    var loveRnd = rngFor("love:" + ds), moneyRnd = rngFor("money:" + ds);
+    var loveM = [], moneyM = [], li, mi;
+    for (li = 0; li < 12; li++) loveM.push(clamp(50 + (loveRnd() - 0.5) * 58));
+    for (mi = 0; mi < 12; mi++) moneyM.push(clamp(50 + (moneyRnd() - 0.5) * 58));
+    var loveBest = loveM.indexOf(Math.max.apply(null, loveM));
+    var loveLow = loveM.indexOf(Math.min.apply(null, loveM));
+    var moneyBest = moneyM.indexOf(Math.max.apply(null, moneyM));
+    var moneyLow = moneyM.indexOf(Math.min.apply(null, moneyM));
+    function quarterAvg(arr, q) { return Math.round((arr[q * 3] + arr[q * 3 + 1] + arr[q * 3 + 2]) / 3); }
+    var QLINE = function (sc) { return sc >= 72 ? "大きく動く時期" : sc >= 58 ? "追い風の時期" : sc >= 44 ? "穏やかな時期" : "守りの時期"; };
+    var MONEY_PIT = {"火":"衝動買いと「今しかない」という言葉に注意。勢いで決めた大きな買い物が、後から重くなりやすい配置です","風":"情報に振り回されやすい時期は要注意。SNSや口コミ発の出費が積み重なりやすい傾向です","土":"慎重な反面、「損をしたくない」気持ちが好機を逃すことも。守りと攻めの配分を先に決めておくのが鍵です","水":"情に流される貸し借り・ご馳走のしすぎに注意。人のための出費が増えやすい配置です"};
+    var LOVE_TYPE = {"火":"情熱的でまっすぐな相手","風":"会話が弾み、知的な刺激をくれる相手","土":"誠実で生活感覚の合う相手","水":"感受性が近く、静かに寄り添える相手"};
+
     var html = '<div style="padding:26px;line-height:1.9;">'
       + '<div style="display:inline-block;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:2px 10px;font-size:12px;letter-spacing:.08em;">詳細レポート（解放済み）</div>'
 
@@ -1254,6 +1268,16 @@
       + barRow("仕事・適性", sub(62)) + barRow("仕事・評価運", sub(55)) + barRow("仕事・転機運", sub(58))
       + barRow("金運・収入", sub(57)) + barRow("金運・貯蓄", sub(52)) + barRow("金運・投資", sub(50))
       + '<p>金運は「大きく当てる」より「漏れを塞ぐ」ほうが実入りにつながりやすい配置です。固定費とサブスクリプションの見直しが、あなたの金運における最も再現性の高い開運行動と言えます。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">恋愛の今後 — 12か月の流れ</h3>'
+      + '<p>直近12か月の恋愛運を四半期ごとに見ると、' + labels[0] + '〜（' + quarterAvg(loveM, 0) + '%・' + QLINE(quarterAvg(loveM, 0)) + '）、' + labels[3] + '〜（' + quarterAvg(loveM, 1) + '%・' + QLINE(quarterAvg(loveM, 1)) + '）、' + labels[6] + '〜（' + quarterAvg(loveM, 2) + '%・' + QLINE(quarterAvg(loveM, 2)) + '）、' + labels[9] + '〜（' + quarterAvg(loveM, 3) + '%・' + QLINE(quarterAvg(loveM, 3)) + '）という波になっています。</p>'
+      + '<p>出会いの確率が最も高まるのは <strong>' + labels[loveBest] + '（' + loveM[loveBest] + '%）</strong>。この月は「' + LOVE_TYPE[element] + '」との縁が動きやすく、誘いを断らないことがそのまま確率を上げる行動になります。既に相手がいる場合は、同じ月に短い旅行や新しい体験を共有すると、関係が一段深まりやすい配置です。</p>'
+      + '<p>反対に ' + labels[loveLow] + '（' + loveM[loveLow] + '%）はすれ違いが出やすい注意期。気持ちを言葉にせず察してもらおうとすると、行き違いが大きくなりやすい時期です。大事な話し合いはこの月を避け、日常の小さな確認を増やすのが得策でしょう。あなたの恋愛は「' + (LP_LOVE[lp] || "") + '」が基本形なので、波の高い月に素直さ、低い月に丁寧さ——この使い分けが鍵になります。</p>'
+
+      + '<h3 style="margin:22px 0 8px;">金銭の今後 — 12か月の流れ</h3>'
+      + '<p>金運の四半期推移は、' + labels[0] + '〜（' + quarterAvg(moneyM, 0) + '%・' + QLINE(quarterAvg(moneyM, 0)) + '）、' + labels[3] + '〜（' + quarterAvg(moneyM, 1) + '%・' + QLINE(quarterAvg(moneyM, 1)) + '）、' + labels[6] + '〜（' + quarterAvg(moneyM, 2) + '%・' + QLINE(quarterAvg(moneyM, 2)) + '）、' + labels[9] + '〜（' + quarterAvg(moneyM, 3) + '%・' + QLINE(quarterAvg(moneyM, 3)) + '）。収入の追い風が最も強いのは <strong>' + labels[moneyBest] + '（' + moneyM[moneyBest] + '%）</strong> で、副収入の話や単価交渉、眠っていた資産の見直しが実を結びやすい月です。</p>'
+      + barRow("貯蓄の傾向", sub(56)) + barRow("投資の傾向", sub(50)) + barRow("消費の傾向", sub(53))
+      + '<p>出費が膨らみやすいのは ' + labels[moneyLow] + '（' + moneyM[moneyLow] + '%）。この月は大きな買い物と新規の固定費契約を避けるのが無難です。あなたの金銭の落とし穴は、' + MONEY_PIT[element] + '。逆に言えば、そこさえ押さえれば金運の波は素直に味方します。年単位では ' + (2027 + peakI) + ' 年が金運のピーク（' + years[peakI] + '%）と重なっており、それまでに「増やす仕組み」を1つ作っておくことが、最も確率の高い資産形成の道筋です。</p>'
 
       + '<h3 style="margin:22px 0 8px;">人生の転機</h3>'
       + '<p>転機は <strong>' + t1 + '歳前後</strong> と <strong>' + t2 + '歳前後</strong> に訪れやすい傾向が示されています。' + t1 + '歳前後は「' + turn1 + '」がテーマになりやすく、' + t2 + '歳前後は「' + turn2 + '」の気配。いずれも環境の変化が引き金になりやすく、変化を避けるより小さく先取りするほうが、流れに乗りやすいでしょう。</p>'
