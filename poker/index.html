@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>ポーカーGTOシミュレーター</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --felt-0: #04150e;
+        --felt-1: #07271a;
+        --felt-2: #0b3a26;
+        --felt-3: #10523330;
+        --panel: #0a2418;
+        --panel-2: #0d2f1f;
+        --line: #1d5c3d;
+        --line-soft: #17452e;
+        --gold: #d4af37;
+        --gold-2: #f0d47a;
+        --gold-dim: #9a7f2c;
+        --ink: #f2efe4;
+        --ink-2: #c9cdbd;
+        --ink-3: #8fa393;
+        --raise: #c9971f;
+        --raise-hi: #e9bc45;
+        --fold: #0e2c1e;
+        --good: #4cc38a;
+        --bad: #e05d5d;
+        --red-suit: #ff7d7d;
+        --card-bg: #f7f3e8;
+        --card-ink: #17241c;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        background:
+          radial-gradient(1200px 500px at 50% -120px, #14603c 0%, transparent 60%),
+          radial-gradient(closest-side at 50% 0%, var(--felt-2), var(--felt-1) 55%, var(--felt-0));
+        background-color: var(--felt-0);
+        min-height: 100vh;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 56px; }
+      .num { font-variant-numeric: tabular-nums; }
+
+      /* ---------- header ---------- */
+      header.hero { text-align: center; padding: 26px 8px 8px; }
+      .hero .suits { color: var(--gold); letter-spacing: .55em; font-size: 15px; text-indent: .55em; }
+      h1 {
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-weight: 800; font-size: clamp(26px, 6vw, 40px);
+        margin: 8px 0 4px; color: var(--ink); letter-spacing: .04em;
+      }
+      h1 .gold { color: var(--gold-2); }
+      .hero p.lead { margin: 6px auto 0; max-width: 640px; color: var(--ink-2); font-size: 14.5px; }
+      .badge-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      .badge {
+        font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+        border: 1px solid var(--line); color: var(--ink-2); background: #00000033;
+      }
+      .badge.premium-on { border-color: var(--gold); color: var(--gold-2); background: #d4af3718; }
+      .badge .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); margin-right: 6px; vertical-align: 1px; }
+      .badge.premium-on .dot { background: var(--gold); }
+
+      /* ---------- sections ---------- */
+      section.tool {
+        margin-top: 26px; background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line-soft); border-radius: var(--radius);
+        padding: 20px 18px 22px; box-shadow: 0 14px 34px #00000055;
+        position: relative;
+      }
+      .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      h2 {
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+        font-size: clamp(19px, 4.4vw, 24px); font-weight: 800; margin: 0; letter-spacing: .03em;
+      }
+      h2::before { content: "◆"; color: var(--gold); font-size: .62em; margin-right: 8px; vertical-align: 3px; }
+      .sec-tag { font-size: 11.5px; font-weight: 900; padding: 3px 9px; border-radius: 999px; letter-spacing: .06em; }
+      .sec-tag.free { background: #1d5c3d; color: #bff0d4; }
+      .sec-tag.prem { background: #d4af37; color: #241a02; }
+      .sec-desc { color: var(--ink-2); font-size: 13.5px; margin: 2px 0 14px; }
+      .note { color: var(--ink-3); font-size: 12.5px; margin-top: 12px; }
+
+      /* ---------- lock ---------- */
+      .lock-wrap { position: relative; }
+      .lock-content { transition: filter .3s; }
+      body:not(.is-premium) .lock-content { filter: blur(7px) saturate(.75); pointer-events: none; user-select: none; }
+      .lock-overlay {
+        position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+        text-align: center; padding: 18px; z-index: 3;
+      }
+      body:not(.is-premium) .lock-overlay { display: flex; }
+      .lock-card {
+        background: #04150ecc; border: 1px solid var(--gold-dim); border-radius: 12px;
+        padding: 20px 22px; max-width: 420px; backdrop-filter: blur(2px);
+      }
+      .lock-card .lock-ic { font-size: 30px; line-height: 1; }
+      .lock-card h3 { margin: 8px 0 4px; font-size: 16.5px; }
+      .lock-card p { margin: 0 0 14px; color: var(--ink-2); font-size: 13px; }
+
+      .btn-gold {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 48px; padding: 10px 22px; border-radius: 10px; border: 1px solid #f0d47a;
+        background: linear-gradient(180deg, #eec95c, #c9971f); color: #241a02;
+        font-weight: 900; font-size: 15px; text-decoration: none; cursor: pointer;
+        box-shadow: 0 6px 18px #00000066; font-family: inherit;
+      }
+      .btn-gold:active { transform: translateY(1px); }
+      .btn {
+        min-height: 44px; padding: 8px 16px; border-radius: 9px; cursor: pointer; font-family: inherit;
+        border: 1px solid var(--line); background: #0f3524; color: var(--ink); font-weight: 700; font-size: 14px;
+      }
+      .btn:hover { border-color: var(--gold-dim); }
+      .btn.primary { background: linear-gradient(180deg, #eec95c, #c9971f); border-color: #f0d47a; color: #241a02; font-weight: 900; }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn.small { min-height: 38px; padding: 5px 12px; font-size: 13px; }
+
+      /* ---------- range grid ---------- */
+      .pos-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+      .pos-tab {
+        min-height: 44px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line);
+        background: #0a2418; color: var(--ink-2); font-weight: 900; font-size: 14.5px; cursor: pointer; font-family: inherit;
+      }
+      .pos-tab.active { background: linear-gradient(180deg, #eec95c, #c9971f); color: #241a02; border-color: #f0d47a; }
+      .pos-tab.locked { color: var(--ink-3); }
+      .pos-tab.locked.shake { animation: shake .35s; }
+      @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+      .pos-meta { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; margin-bottom: 10px; }
+      .pos-meta .open-rate { font-size: 22px; font-weight: 900; color: var(--gold-2); }
+      .pos-meta .pos-note { color: var(--ink-2); font-size: 13px; }
+      .grid13 {
+        display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px;
+        background: #04150e; padding: 4px; border-radius: 10px; border: 1px solid var(--line-soft);
+      }
+      .cell {
+        aspect-ratio: 1 / 1.08; border-radius: 3px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; line-height: 1.15; overflow: hidden;
+        font-weight: 700; color: #e9e4cf;
+      }
+      .cell .h { font-size: clamp(8px, 2.35vw, 12.5px); letter-spacing: -.02em; }
+      .cell .f { font-size: clamp(6.5px, 1.8vw, 10px); font-weight: 900; }
+      .cell.fold { background: var(--fold); color: #5f7a68; font-weight: 500; }
+      .cell.pair { box-shadow: inset 0 0 0 1px #ffffff2e; }
+      .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+      .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+
+      /* ---------- cards & picker ---------- */
+      .slot-group { margin-bottom: 14px; }
+      .slot-label { font-size: 13px; font-weight: 900; color: var(--ink-2); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+      .slot-label button { min-height: 36px; }
+      .slots { display: flex; gap: 8px; flex-wrap: wrap; }
+      .slot {
+        width: 62px; height: 84px; border-radius: 9px; border: 2px dashed #2c6b47; background: #07271a;
+        color: var(--ink-3); font-family: inherit; cursor: pointer; font-size: 12px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px;
+      }
+      .slot.filled { border-style: solid; border-color: #d8d2ba; background: var(--card-bg); color: var(--card-ink); }
+      .slot .rk { font-size: 21px; font-weight: 900; line-height: 1; }
+      .slot .st { font-size: 19px; line-height: 1; }
+      .slot .cap { font-size: 10px; color: var(--ink-3); font-weight: 700; }
+      .slot.filled .cap { color: #6a725f; }
+      .suit-r { color: #c62f2f !important; }
+      .slot.filled .suit-r { color: #c62f2f; }
+      .picker {
+        display: none; margin-top: 10px; background: #04150e; border: 1px solid var(--line);
+        border-radius: 10px; padding: 10px;
+      }
+      .picker.open { display: block; }
+      .picker .p-row { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; margin-bottom: 3px; }
+      .picker button {
+        min-height: 40px; border-radius: 5px; border: 1px solid #20513a; background: #0d2f1f;
+        color: var(--ink); font-weight: 700; font-size: clamp(10px, 2.6vw, 13px); cursor: pointer; font-family: inherit; padding: 0;
+      }
+      .picker button:hover:not(:disabled) { border-color: var(--gold); }
+      .picker button:disabled { opacity: .22; cursor: not-allowed; }
+      .picker button.red { color: var(--red-suit); }
+      .picker .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 900; }
+      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+      .seg button {
+        min-height: 42px; padding: 6px 14px; border: 0; background: #0a2418; color: var(--ink-2);
+        font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit;
+      }
+      .seg button.active { background: #1d5c3d; color: #eafff2; }
+      input[type="range"] { width: 100%; accent-color: var(--gold); height: 36px; }
+      .range-out { font-size: 14px; color: var(--ink-2); }
+      .range-out b { color: var(--gold-2); font-size: 17px; }
+
+      .eq-result { margin-top: 16px; display: none; }
+      .eq-result.show { display: block; }
+      .eq-big { font-size: clamp(40px, 10vw, 58px); font-weight: 900; color: var(--gold-2); line-height: 1; }
+      .eq-big small { font-size: .45em; color: var(--ink-2); font-weight: 700; }
+      .bar3 { display: flex; height: 20px; border-radius: 6px; overflow: hidden; margin: 12px 0 8px; border: 1px solid #00000088; }
+      .bar3 .w { background: #2f9e63; } .bar3 .t { background: #8a8f7d; } .bar3 .l { background: #7a2e2e; }
+      .eq-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+      .eq-legend b { color: var(--ink); }
+      progress { width: 100%; height: 10px; accent-color: var(--gold); }
+      .err { color: var(--bad); font-size: 13.5px; font-weight: 700; min-height: 1.4em; margin-top: 8px; }
+
+      /* ---------- pot odds ---------- */
+      .po-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 560px) { .po-grid { grid-template-columns: 1fr; } }
+      .field label { display: block; font-size: 13px; font-weight: 900; color: var(--ink-2); margin-bottom: 5px; }
+      .field input {
+        width: 100%; min-height: 48px; border-radius: 9px; border: 1px solid var(--line);
+        background: #04150e; color: var(--ink); font-size: 18px; font-weight: 700; padding: 8px 12px; font-family: inherit;
+      }
+      .field input:focus { outline: 2px solid var(--gold-dim); }
+      .po-result { margin-top: 16px; background: #04150e; border: 1px solid var(--line-soft); border-radius: 10px; padding: 16px; display: none; }
+      .po-result.show { display: block; }
+      .po-result .req { font-size: clamp(30px, 8vw, 42px); font-weight: 900; color: var(--gold-2); line-height: 1.1; }
+      .verdict { margin-top: 10px; font-size: 16px; font-weight: 900; padding: 10px 14px; border-radius: 9px; display: none; }
+      .verdict.show { display: block; }
+      .verdict.go { background: #14402a; color: #8df0b6; border: 1px solid #2f9e63; }
+      .verdict.stop { background: #402020; color: #f0a3a3; border: 1px solid #8a3a3a; }
+
+      /* ---------- trainer ---------- */
+      .spot-card { background: #04150e; border: 1px solid var(--line-soft); border-radius: 10px; padding: 16px; }
+      .spot-title { font-weight: 900; font-size: 16px; margin: 0 0 6px; }
+      .spot-desc { color: var(--ink-2); font-size: 13.5px; margin: 0 0 12px; white-space: pre-line; }
+      .mini-cards { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0 12px; align-items: center; }
+      .mini {
+        min-width: 40px; height: 52px; padding: 2px 4px; border-radius: 6px; background: var(--card-bg); color: var(--card-ink);
+        display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
+        font-weight: 900; font-size: 15px; border: 1px solid #d8d2ba;
+      }
+      .mini .st { font-size: 14px; }
+      .mini.red { color: #c62f2f; }
+      .mini-group-label { font-size: 12px; font-weight: 900; color: var(--ink-3); width: 100%; }
+      .choices { display: grid; gap: 8px; }
+      @media (min-width: 640px) { .choices { grid-template-columns: repeat(3, 1fr); } }
+      .choice {
+        min-height: 52px; border-radius: 9px; border: 1px solid var(--line); background: #0f3524; color: var(--ink);
+        font-weight: 900; font-size: 15px; cursor: pointer; font-family: inherit; padding: 8px;
+      }
+      .choice:hover:not(:disabled) { border-color: var(--gold); }
+      .choice.picked-best { border-color: var(--good); background: #14402a; }
+      .choice.picked-miss { border-color: var(--bad); background: #402020; }
+      .freq-area { margin-top: 14px; display: none; }
+      .freq-area.show { display: block; }
+      .freq-row { display: grid; grid-template-columns: 118px 1fr 52px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 13px; }
+      .freq-row .nm { font-weight: 700; color: var(--ink-2); }
+      .freq-row .track { height: 16px; background: #0a2418; border-radius: 4px; overflow: hidden; border: 1px solid var(--line-soft); }
+      .freq-row .fill { height: 100%; background: linear-gradient(90deg, #c9971f, #e9bc45); }
+      .freq-row .pc { text-align: right; font-weight: 900; }
+      .explain { background: #0d2f1f; border: 1px solid var(--line-soft); border-radius: 9px; padding: 12px 14px; font-size: 13.5px; margin-top: 10px; }
+      .explain .judge { font-weight: 900; font-size: 15px; display: block; margin-bottom: 4px; }
+      .judge.ok { color: var(--good); } .judge.ng { color: var(--bad); }
+      .trainer-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); margin-bottom: 12px; }
+      .trainer-meta b { color: var(--gold-2); font-size: 16px; }
+
+      /* ---------- premium cta / footer ---------- */
+      section.cta {
+        margin-top: 26px; border: 1px solid var(--gold-dim); border-radius: var(--radius);
+        background: linear-gradient(180deg, #2a2103, #171204); padding: 24px 20px; text-align: center;
+      }
+      section.cta h2::before { content: ""; margin: 0; }
+      .price { font-size: clamp(32px, 8vw, 44px); font-weight: 900; color: var(--gold-2); line-height: 1.15; }
+      .price small { font-size: .42em; color: var(--ink-2); font-weight: 700; }
+      .cta ul { list-style: none; padding: 0; margin: 14px auto 18px; max-width: 460px; text-align: left; font-size: 14px; color: var(--ink-2); }
+      .cta ul li { padding: 4px 0 4px 26px; position: relative; }
+      .cta ul li::before { content: "♠"; position: absolute; left: 4px; color: var(--gold); }
+      footer { margin-top: 34px; border-top: 1px solid var(--line-soft); padding-top: 20px; color: var(--ink-3); font-size: 12.5px; }
+      footer h3 { color: var(--ink-2); font-size: 14px; margin: 18px 0 8px; }
+      footer dl { display: grid; grid-template-columns: 118px 1fr; gap: 4px 12px; margin: 0; }
+      footer dt { font-weight: 700; color: var(--ink-2); }
+      footer dd { margin: 0; }
+      footer a { color: var(--gold-2); }
+      .cols2 { display: grid; gap: 0 26px; }
+      @media (min-width: 760px) { .cols2 { grid-template-columns: 1fr 1fr; } }
+      .mt { margin-top: 14px; }
+      .hidden { display: none !important; }
+    </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+</head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="suits">♠ ♥ ♦ ♣</div>
+        <h1>ポーカー<span class="gold">GTO</span>シミュレーター</h1>
+        <p class="lead">本格ソルバーではなく、GTOの考え方を学ぶための簡易版入門ツールです。プリフロップレンジ、エクイティ、ポットオッズ、実戦スポットの推奨頻度を、数字で確認しながら練習できます。</p>
+        <div class="badge-row">
+          <span class="badge" id="planBadge"><span class="dot"></span><span id="planBadgeText">無料プラン</span></span>
+          <span class="badge">モンテカルロ 10,000回試行</span>
+          <span class="badge">計算はすべてこの端末内</span>
+        </div>
+      </header>
+
+      <!-- ============ 1. Range chart ============ -->
+      <section class="tool" id="sec-range">
+        <div class="sec-head">
+          <h2>プリフロップ・レンジ表</h2>
+          <span class="sec-tag free" id="rangeTag">BTNは無料</span>
+        </div>
+        <p class="sec-desc">6-max・100bb想定のオープン（RFI）レンジです。金色がレイズ、濃緑がフォールド、グラデーションと％表示は「その頻度でレイズする」混合戦略のハンドです。</p>
+        <div class="pos-tabs" id="posTabs" role="tablist" aria-label="ポジション"></div>
+        <div class="pos-meta">
+          <span class="open-rate num" id="openRate">—</span>
+          <span class="pos-note" id="posNote"></span>
+        </div>
+        <div class="grid13" id="rangeGrid" aria-label="レンジチャート"></div>
+        <div class="legend">
+          <span><span class="sw" style="background:linear-gradient(180deg,#e9bc45,#c9971f)"></span>レイズ 100%</span>
+          <span><span class="sw" style="background:linear-gradient(90deg,#c9971f 50%,#0e2c1e 50%)"></span>混合（頻度つき）</span>
+          <span><span class="sw" style="background:#0e2c1e;border:1px solid #1d5c3d"></span>フォールド</span>
+          <span>枠つきセル＝ポケットペア</span>
+        </div>
+        <p class="note">※ レンジは一般的なGTOソルバーの傾向をもとにした参考値です。スタック、レーキ、アンティ、相手の傾向によって最適レンジは変わります。</p>
+      </section>
+
+      <!-- ============ 2. Equity calculator ============ -->
+      <section class="tool" id="sec-equity">
+        <div class="sec-head">
+          <h2>エクイティ計算機</h2>
+          <span class="sec-tag prem">プレミアム</span>
+        </div>
+        <p class="sec-desc">自分の2枚と、相手のハンド（または「上位◯％レンジ」）を選ぶと、モンテカルロ法10,000回で勝率（エクイティ）を計算します。フロップ以降はボードも指定できます。</p>
+        <div class="lock-wrap">
+          <div class="lock-content" id="equityBody">
+            <div class="cols2">
+              <div>
+                <div class="slot-group">
+                  <div class="slot-label"><span>自分のハンド（必須）</span></div>
+                  <div class="slots" id="heroSlots"></div>
+                </div>
+                <div class="slot-group">
+                  <div class="slot-label"><span>相手</span></div>
+                  <div class="seg" role="tablist" aria-label="相手の指定方法">
+                    <button type="button" id="modeHand" class="active">特定のハンド</button>
+                    <button type="button" id="modeRange">上位◯％レンジ</button>
+                  </div>
+                  <div id="villainHandBox" class="mt">
+                    <div class="slots" id="villainSlots"></div>
+                  </div>
+                  <div id="villainRangeBox" class="mt hidden">
+                    <input type="range" id="rangeSlider" min="1" max="100" step="1" value="20" aria-label="相手レンジ上位パーセント" />
+                    <div class="range-out">相手は上位 <b class="num" id="rangePctOut">20%</b> レンジ（<span class="num" id="rangeComboOut">—</span>）</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="slot-group">
+                  <div class="slot-label"><span>ボード（任意：0枚／フロップ3枚／ターン4枚／リバー5枚）</span></div>
+                  <div class="slots" id="boardSlots"></div>
+                </div>
+                <div class="picker" id="picker" aria-label="カード選択"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn primary" id="calcBtn" style="min-width:170px">エクイティを計算</button>
+              <button type="button" class="btn" id="clearCardsBtn">カードをクリア</button>
+            </div>
+            <div class="err" id="eqErr" role="alert"></div>
+            <div id="eqProgress" class="hidden"><progress id="eqProgBar" max="10000" value="0"></progress></div>
+            <div class="eq-result" id="eqResult">
+              <div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
+                <div class="eq-big num"><span id="eqPct">—</span><small> % エクイティ</small></div>
+                <div class="range-out" id="eqContext"></div>
+              </div>
+              <div class="bar3"><div class="w" id="barW"></div><div class="t" id="barT"></div><div class="l" id="barL"></div></div>
+              <div class="eq-legend">
+                <span>勝ち <b class="num" id="eqWin">—</b></span>
+                <span>引き分け <b class="num" id="eqTie">—</b></span>
+                <span>負け <b class="num" id="eqLose">—</b></span>
+                <span style="margin-left:auto"><button type="button" class="btn small" id="toPotOddsBtn">この勝率をポットオッズ計算へ</button></span>
+              </div>
+            </div>
+          </div>
+          <div class="lock-overlay">
+            <div class="lock-card">
+              <div class="lock-ic">🔒</div>
+              <h3>エクイティ計算機はプレミアム機能です</h3>
+              <p>相手レンジ指定つきモンテカルロ計算（10,000回）は月額¥250のプレミアムで解放されます。</p>
+              <a class="btn-gold pay-link" href="#">月額¥250でプレミアムに登録</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. Pot odds ============ -->
+      <section class="tool" id="sec-potodds">
+        <div class="sec-head">
+          <h2>ポットオッズ計算</h2>
+          <span class="sec-tag free">無料</span>
+        </div>
+        <p class="sec-desc">相手のベットにコールするために必要な勝率（要求エクイティ）を計算します。自分のエクイティも入れると、コールすべきかの判定まで出ます。</p>
+        <div class="po-grid">
+          <div class="field"><label for="potInput">現在のポット額</label><input type="number" id="potInput" inputmode="decimal" min="0" placeholder="例：100" /></div>
+          <div class="field"><label for="betInput">相手のベット額（コールに必要な額）</label><input type="number" id="betInput" inputmode="decimal" min="0" placeholder="例：50" /></div>
+          <div class="field"><label for="myEqInput">自分のエクイティ %（任意・判定用）</label><input type="number" id="myEqInput" inputmode="decimal" min="0" max="100" placeholder="例：35" /></div>
+          <div class="field" style="display:flex;align-items:flex-end"><button type="button" class="btn primary" id="poCalcBtn" style="width:100%">計算する</button></div>
+        </div>
+        <div class="err" id="poErr" role="alert"></div>
+        <div class="po-result" id="poResult">
+          <div style="font-size:13px;font-weight:900;color:var(--ink-2)">コールに必要な勝率（要求エクイティ）</div>
+          <div class="req num" id="poReq">—</div>
+          <div class="range-out" id="poDetail"></div>
+          <div class="verdict" id="poVerdict"></div>
+        </div>
+        <p class="note">要求エクイティ ＝ ベット額 ÷（ポット額 ＋ ベット額×2）。実際の判断では、ドローの実現率やインプライドオッズ、相手のブラフ頻度も加味してください。</p>
+      </section>
+
+      <!-- ============ 4. Spot trainer ============ -->
+      <section class="tool" id="sec-trainer">
+        <div class="sec-head">
+          <h2>スポットトレーナー</h2>
+          <span class="sec-tag prem">プレミアム</span>
+        </div>
+        <p class="sec-desc">よくあるポストフロップの局面、全10問。アクションを選ぶと、ソルバー知見に基づく推奨頻度（混合戦略）と解説が表示されます。</p>
+        <div class="lock-wrap">
+          <div class="lock-content" id="trainerBody">
+            <div class="trainer-meta">
+              <span>問題 <b class="num" id="trProgress">1 / 10</b></span>
+              <span>正解 <b class="num" id="trScore">0</b></span>
+              <span>正解率 <b class="num" id="trRate">—</b></span>
+            </div>
+            <div class="spot-card" id="spotCard"></div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <button type="button" class="btn primary hidden" id="trNextBtn">次の問題へ</button>
+              <button type="button" class="btn hidden" id="trRestartBtn">最初からやり直す</button>
+            </div>
+            <div class="explain hidden" id="trFinal"></div>
+          </div>
+          <div class="lock-overlay">
+            <div class="lock-card">
+              <div class="lock-ic">🔒</div>
+              <h3>スポットトレーナーはプレミアム機能です</h3>
+              <p>全10問の実戦スポット＋推奨頻度＋解説は、月額¥250のプレミアムで解放されます。</p>
+              <a class="btn-gold pay-link" href="#">月額¥250でプレミアムに登録</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Premium CTA ============ -->
+      <section class="cta" id="premiumCta">
+        <h2 style="font-size:22px">プレミアムプラン</h2>
+        <div class="price num">¥250<small> /月（税込）・自動更新</small></div>
+        <ul>
+          <li>プリフロップレンジ表：全ポジション（UTG／MP／CO／BTN／SB）</li>
+          <li>エクイティ計算機：相手の特定ハンド＆上位◯％レンジ対応、ボード指定可</li>
+          <li>スポットトレーナー：全10問＋推奨頻度＋解説</li>
+          <li>無料範囲（BTNレンジ表・ポットオッズ計算）もそのまま使えます</li>
+        </ul>
+        <a class="btn-gold pay-link" href="#" id="ctaPayBtn">月額¥250でプレミアムに登録</a>
+        <p class="note" style="max-width:520px;margin:14px auto 0">お支払いはStripeの安全な決済ページで行います。解約は、Stripeから届く領収書メール内の管理リンク、または下記の問い合わせ先からいつでも可能です（解約後は次回更新から課金されません）。</p>
+      </section>
+
+      <footer>
+        <p>本ツールは簡易版の学習用であり、本格的なソルバーの結果とは異なる場合があります。表示されるレンジ・頻度・エクイティは一般的なGTOの知見に基づく参考値で、実際の収支を保証するものではありません。計算はすべてお使いの端末内で完結し、入力内容が外部に送信されることはありません。</p>
+        <h3>特定商取引法に基づく表記</h3>
+        <dl>
+          <dt>販売事業者</dt><dd>mimitabu（みみたぶラボ）</dd>
+          <dt>販売価格</dt><dd>プレミアムプラン 月額¥250（税込）</dd>
+          <dt>支払方法</dt><dd>クレジットカード（Stripe）</dd>
+          <dt>支払時期</dt><dd>申込時に初回分を決済し、以後は毎月自動更新・自動決済されます</dd>
+          <dt>提供時期</dt><dd>決済完了後、ただちにプレミアム機能が利用可能になります</dd>
+          <dt>解約方法</dt><dd>Stripeから送信される領収書メール内の管理リンクから解約できます。または問い合わせ先（mimitabu.lobe@gmail.com）までご連絡ください。解約は次回更新分から有効です</dd>
+          <dt>返金について</dt><dd>デジタルコンテンツの性質上、決済後の返金はお受けできません</dd>
+          <dt>問い合わせ</dt><dd>mimitabu.lobe@gmail.com</dd>
+        </dl>
+        <p style="margin-top:16px">ポーカーGTOシミュレーター（簡易版）／ みみたぶラボ</p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* Stripe Payment Link（サブスクリプション）のURL。発行後にこの定数を差し替える */
+      const PAYMENT_LINK = "https://buy.stripe.com/cNi6oz6kMa8z3MJfEvabK01";
+
+      /* ================= プレミアム状態 ================= */
+      let isPremium = false;
+      try {
+        const params = new URLSearchParams(location.search);
+        if (params.get("paid") === "1") {
+          localStorage.setItem("poker_gto_premium", "1");
+        }
+        isPremium = localStorage.getItem("poker_gto_premium") === "1";
+      } catch (e) { /* localStorageが使えない環境では無料表示のまま */ }
+
+      function applyPremium() {
+        document.body.classList.toggle("is-premium", isPremium);
+        const badge = document.getElementById("planBadge");
+        const badgeText = document.getElementById("planBadgeText");
+        if (isPremium) {
+          badge.classList.add("premium-on");
+          badgeText.textContent = "プレミアム解放済み";
+          document.getElementById("premiumCta").classList.add("hidden");
+          document.getElementById("rangeTag").textContent = "全ポジション解放中";
+        }
+        document.querySelectorAll(".pay-link").forEach(function (a) {
+          a.setAttribute("href", PAYMENT_LINK);
+          a.setAttribute("target", "_blank");
+          a.setAttribute("rel", "noopener");
+        });
+      }
+
+      /* ================= レンジ表 ================= */
+      const RANKS = ["A", "K", "Q", "J", "T", "9", "8", "7", "6", "5", "4", "3", "2"];
+      /* 値＝レイズ頻度(%)。記載のないハンドはフォールド。一般的なGTOレンジに基づく参考値 */
+      const RANGES = {
+        UTG: { note: "最初にアクションする最もタイトなポジション。後ろに5人いるため強いハンドだけを開く。", map: {
+          "AA":100,"KK":100,"QQ":100,"JJ":100,"TT":100,"99":100,"88":100,"77":100,"66":50,
+          "AKs":100,"AQs":100,"AJs":100,"ATs":100,"A9s":100,"A8s":50,"A5s":100,"A4s":100,"A3s":50,"A2s":50,
+          "KQs":100,"KJs":100,"KTs":100,"K9s":50,"QJs":100,"QTs":100,"Q9s":50,"JTs":100,"T9s":100,"98s":100,"87s":50,"76s":50,
+          "AKo":100,"AQo":100,"AJo":100,"ATo":50,"KQo":100,"KJo":50 } },
+        MP: { note: "UTGより少し広く。スーテッドコネクターや中ポケットも混ざり始める。", map: {
+          "AA":100,"KK":100,"QQ":100,"JJ":100,"TT":100,"99":100,"88":100,"77":100,"66":100,"55":50,
+          "AKs":100,"AQs":100,"AJs":100,"ATs":100,"A9s":100,"A8s":100,"A5s":100,"A4s":100,"A3s":100,"A2s":50,
+          "KQs":100,"KJs":100,"KTs":100,"K9s":100,"K8s":50,"QJs":100,"QTs":100,"Q9s":100,"JTs":100,"J9s":100,
+          "T9s":100,"T8s":100,"98s":100,"97s":100,"87s":100,"76s":100,"65s":50,
+          "AKo":100,"AQo":100,"AJo":100,"ATo":100,"A9o":50,"KQo":100,"KJo":100,"KTo":100,"QJo":50 } },
+        CO: { note: "ボタン手前。スティールが効き始めるため、BTNに次いで広く開く。", map: {
+          "AA":100,"KK":100,"QQ":100,"JJ":100,"TT":100,"99":100,"88":100,"77":100,"66":100,"55":100,"44":50,
+          "AKs":100,"AQs":100,"AJs":100,"ATs":100,"A9s":100,"A8s":100,"A7s":100,"A6s":100,"A5s":100,"A4s":100,"A3s":100,"A2s":100,
+          "KQs":100,"KJs":100,"KTs":100,"K9s":100,"K8s":100,"K7s":100,"K6s":100,"K5s":100,"K4s":50,
+          "QJs":100,"QTs":100,"Q9s":100,"Q8s":100,"JTs":100,"J9s":100,"J8s":100,
+          "T9s":100,"T8s":100,"T7s":100,"98s":100,"97s":100,"96s":100,"87s":100,"86s":100,"76s":100,"75s":100,"65s":100,"64s":50,"54s":100,
+          "AKo":100,"AQo":100,"AJo":100,"ATo":100,"A9o":100,"KQo":100,"KJo":100,"KTo":100,"QJo":100,"QTo":100,"JTo":100 } },
+        BTN: { note: "最も有利なポジション。後ろはブラインド2人だけなので、約44%と最も広くオープンできる。", map: {
+          "AA":100,"KK":100,"QQ":100,"JJ":100,"TT":100,"99":100,"88":100,"77":100,"66":100,"55":100,"44":100,"33":100,"22":100,
+          "AKs":100,"AQs":100,"AJs":100,"ATs":100,"A9s":100,"A8s":100,"A7s":100,"A6s":100,"A5s":100,"A4s":100,"A3s":100,"A2s":100,
+          "KQs":100,"KJs":100,"KTs":100,"K9s":100,"K8s":100,"K7s":100,"K6s":100,"K5s":100,"K4s":50,"K3s":50,"K2s":50,
+          "QJs":100,"QTs":100,"Q9s":100,"Q8s":100,"Q7s":100,"Q6s":100,"Q5s":100,"Q4s":50,"Q3s":50,
+          "JTs":100,"J9s":100,"J8s":100,"J7s":100,"J6s":50,"T9s":100,"T8s":100,"T7s":100,"T6s":50,
+          "98s":100,"97s":100,"96s":50,"87s":100,"86s":100,"85s":50,"76s":100,"75s":100,"74s":50,
+          "65s":100,"64s":100,"54s":100,"53s":50,"43s":50,
+          "AKo":100,"AQo":100,"AJo":100,"ATo":100,"A9o":100,"A8o":100,"A7o":100,"A6o":100,"A5o":100,"A4o":100,"A3o":100,"A2o":100,
+          "KQo":100,"KJo":100,"KTo":100,"K9o":100,"K8o":100,"K7o":50,"QJo":100,"QTo":100,"Q9o":100,"Q8o":50,
+          "JTo":100,"J9o":100,"J8o":50,"T9o":100,"T8o":50,"98o":50,"87o":50 } },
+        SB: { note: "BBだけが後ろだが、フロップ以降は常にアウトオブポジション。レイズかフォールドの二択で約36%を開く。", map: {
+          "AA":100,"KK":100,"QQ":100,"JJ":100,"TT":100,"99":100,"88":100,"77":100,"66":100,"55":100,"44":100,"33":100,"22":100,
+          "AKs":100,"AQs":100,"AJs":100,"ATs":100,"A9s":100,"A8s":100,"A7s":100,"A6s":100,"A5s":100,"A4s":100,"A3s":100,"A2s":100,
+          "KQs":100,"KJs":100,"KTs":100,"K9s":100,"K8s":100,"K7s":100,"K6s":100,"K5s":100,"K4s":100,"K3s":50,"K2s":50,
+          "QJs":100,"QTs":100,"Q9s":100,"Q8s":100,"Q7s":100,"Q6s":100,"Q5s":50,
+          "JTs":100,"J9s":100,"J8s":100,"J7s":100,"J6s":50,"T9s":100,"T8s":100,"T7s":100,
+          "98s":100,"97s":100,"87s":100,"86s":100,"76s":100,"75s":100,"65s":100,"54s":100,"43s":50,
+          "AKo":100,"AQo":100,"AJo":100,"ATo":100,"A9o":100,"A8o":100,"A7o":100,"A6o":100,"A5o":100,
+          "A4o":50,"A3o":50,"A2o":50,"KQo":100,"KJo":100,"KTo":100,"K9o":100,"K8o":50,
+          "QJo":100,"QTo":100,"Q9o":50,"JTo":100,"J9o":50,"T9o":50,"98o":50 } }
+      };
+      const POSITIONS = ["UTG", "MP", "CO", "BTN", "SB"];
+      const FREE_POSITION = "BTN";
+      let currentPos = FREE_POSITION;
+
+      function handAt(r, c) {
+        if (r === c) return RANKS[r] + RANKS[c];
+        if (r < c) return RANKS[r] + RANKS[c] + "s";
+        return RANKS[c] + RANKS[r] + "o";
+      }
+      function combosOf(hand) {
+        if (hand.length === 2) return 6;
+        return hand.endsWith("s") ? 4 : 12;
+      }
+      function openRate(pos) {
+        const map = RANGES[pos].map;
+        let total = 0;
+        Object.keys(map).forEach(function (h) { total += combosOf(h) * map[h] / 100; });
+        return total / 1326 * 100;
+      }
+      function renderTabs() {
+        const box = document.getElementById("posTabs");
+        box.innerHTML = "";
+        POSITIONS.forEach(function (pos) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pos-tab" + (pos === currentPos ? " active" : "");
+          const locked = !isPremium && pos !== FREE_POSITION;
+          if (locked) b.classList.add("locked");
+          b.textContent = locked ? "🔒 " + pos : pos;
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", pos === currentPos ? "true" : "false");
+          b.addEventListener("click", function () {
+            if (locked) {
+              b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+              document.getElementById("premiumCta").scrollIntoView({ behavior: "smooth", block: "center" });
+              return;
+            }
+            currentPos = pos;
+            renderTabs(); renderGrid();
+          });
+          box.appendChild(b);
+        });
+      }
+      function renderGrid() {
+        const grid = document.getElementById("rangeGrid");
+        grid.innerHTML = "";
+        const map = RANGES[currentPos].map;
+        for (let r = 0; r < 13; r++) {
+          for (let c = 0; c < 13; c++) {
+            const hand = handAt(r, c);
+            const f = map[hand] || 0;
+            const cell = document.createElement("div");
+            cell.className = "cell" + (r === c ? " pair" : "") + (f === 0 ? " fold" : "");
+            if (f > 0 && f < 100) {
+              cell.style.background = "linear-gradient(90deg, var(--raise) " + f + "%, var(--fold) " + f + "%)";
+              cell.style.color = "#f3ecd2";
+            } else if (f === 100) {
+              cell.style.background = "linear-gradient(180deg, var(--raise-hi), var(--raise))";
+              cell.style.color = "#241a02";
+            }
+            const h = document.createElement("span"); h.className = "h"; h.textContent = hand;
+            cell.appendChild(h);
+            if (f > 0 && f < 100) {
+              const fs = document.createElement("span"); fs.className = "f num"; fs.textContent = f + "%";
+              cell.appendChild(fs);
+            }
+            cell.title = hand + (f === 0 ? "：フォールド" : "：レイズ " + f + "%");
+            grid.appendChild(cell);
+          }
+        }
+        document.getElementById("openRate").textContent = "オープン率 約" + openRate(currentPos).toFixed(1) + "%";
+        document.getElementById("posNote").textContent = currentPos + " — " + RANGES[currentPos].note;
+      }
+</script>
+
+    <script>
+      "use strict";
+      /* ================= カードモデル ================= */
+      /* id 0..51 : suit = id/13 (0=♠ 1=♥ 2=♦ 3=♣), rankIdx = id%13 (0=2 .. 12=A) */
+      const SUIT_CH = ["♠", "♥", "♦", "♣"];
+      const RANK_CH = ["2", "3", "4", "5", "6", "7", "8", "9", "T", "J", "Q", "K", "A"];
+      function cardRank(id) { return (id % 13) + 2; } /* 2..14 */
+      function cardSuit(id) { return Math.floor(id / 13); }
+      function isRed(id) { const s = cardSuit(id); return s === 1 || s === 2; }
+      function cardLabel(id) { return RANK_CH[id % 13] + SUIT_CH[cardSuit(id)]; }
+
+      /* ================= ハンド評価（5〜7枚→最強5枚） ================= */
+      function eval5(cs) {
+        const ranks = cs.map(cardRank).sort(function (a, b) { return b - a; });
+        const s0 = cardSuit(cs[0]);
+        const flush = cs.every(function (id) { return cardSuit(id) === s0; });
+        const uniq = [];
+        ranks.forEach(function (r) { if (uniq.indexOf(r) === -1) uniq.push(r); });
+        let straightHigh = 0;
+        if (uniq.length === 5) {
+          if (uniq[0] - uniq[4] === 4) straightHigh = uniq[0];
+          else if (uniq[0] === 14 && uniq[1] === 5 && uniq[4] === 2) straightHigh = 5;
+        }
+        const counts = {};
+        ranks.forEach(function (r) { counts[r] = (counts[r] || 0) + 1; });
+        const groups = Object.keys(counts).map(function (r) { return { r: +r, n: counts[r] }; })
+          .sort(function (a, b) { return b.n - a.n || b.r - a.r; });
+        let cat, tb;
+        if (straightHigh && flush) { cat = 8; tb = [straightHigh]; }
+        else if (groups[0].n === 4) { cat = 7; tb = [groups[0].r, groups[1].r]; }
+        else if (groups[0].n === 3 && groups[1].n === 2) { cat = 6; tb = [groups[0].r, groups[1].r]; }
+        else if (flush) { cat = 5; tb = ranks.slice(); }
+        else if (straightHigh) { cat = 4; tb = [straightHigh]; }
+        else if (groups[0].n === 3) { cat = 3; tb = [groups[0].r].concat(groups.slice(1).map(function (g) { return g.r; }).sort(function (a, b) { return b - a; })); }
+        else if (groups[0].n === 2 && groups[1].n === 2) {
+          const ps = groups.slice(0, 2).map(function (g) { return g.r; }).sort(function (a, b) { return b - a; });
+          cat = 2; tb = ps.concat([groups[2].r]);
+        }
+        else if (groups[0].n === 2) { cat = 1; tb = [groups[0].r].concat(groups.slice(1).map(function (g) { return g.r; }).sort(function (a, b) { return b - a; })); }
+        else { cat = 0; tb = ranks.slice(); }
+        let score = cat;
+        for (let i = 0; i < 5; i++) score = score * 15 + (tb[i] || 0);
+        return score;
+      }
+      function evalHand(cs) {
+        if (cs.length === 5) return eval5(cs);
+        let best = -1;
+        const n = cs.length;
+        const idx = [0, 1, 2, 3, 4];
+        function rec(start, picked) {
+          if (picked.length === 5) {
+            const s = eval5(picked.map(function (i) { return cs[i]; }));
+            if (s > best) best = s;
+            return;
+          }
+          for (let i = start; i < n; i++) { picked.push(i); rec(i + 1, picked); picked.pop(); }
+        }
+        rec(0, []);
+        return best;
+      }
+
+      /* ================= 上位◯％レンジ ================= */
+      /* ハンドの強さ順（対ランダムエクイティの一般的な序列・参考値） */
+      const HAND_ORDER = ("AA KK QQ JJ AKs TT AQs AJs AKo 99 ATs KQs AQo 88 KJs QJs AJo KTs 77 A9s QTs KQo 66 A8s KJo A5s A7s JTs ATo QJo 55 " +
+        "A6s K9s A4s Q9s J9s KTo A3s T9s QTo 44 A2s K8s J8s Q8s A9o K7s T8s 98s JTo 33 A8o K6s Q7s 87s K9o T7s A7o K5s 22 Q6s 97s J7s K4s 76s " +
+        "A5o Q5s K3s 96s T9o Q4s J6s A6o K2s 86s T6s 75s 98o Q3s A4o J5s Q2s 65s A3o K8o 85s T5s J4s 87o A2o Q9o J9o 64s T4s J3s 54s Q8o 95s K7o J8o T8o T3s J2s " +
+        "74s 97o K6o T2s 53s 84s Q7o 86o J7o K5o T7o 94s 63s 76o Q6o 43s J6o 93s T6o K4o 75o 52s 92s Q5o 65o J5o 83s T5o K3o 73s 42s Q4o 96o J4o 64o T4o K2o 82s 54o Q3o 62s J3o 72s T3o 94o 85o Q2o 32s J2o 93o T2o " +
+        "74o 84o 92o 63o 95o 52o 53o 73o 42o 83o 62o 82o 72o 43o 32o").split(" ");
+      function handCombos(hand) {
+        /* ハンド文字列→全コンボ（カードidペア） */
+        const out = [];
+        const r1 = RANKS.indexOf(hand[0]); /* 0=A */
+        const r2 = RANKS.indexOf(hand[1]);
+        const ri1 = 12 - r1, ri2 = 12 - r2; /* rankIdx(0=2..12=A) */
+        if (hand.length === 2) {
+          for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) out.push([a * 13 + ri1, b * 13 + ri1]);
+        } else if (hand[2] === "s") {
+          for (let s = 0; s < 4; s++) out.push([s * 13 + ri1, s * 13 + ri2]);
+        } else {
+          for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { if (a !== b) out.push([a * 13 + ri1, b * 13 + ri2]); }
+        }
+        return out;
+      }
+      function topRangeCombos(pct) {
+        const target = 1326 * pct / 100;
+        const out = [];
+        let acc = 0;
+        for (let i = 0; i < HAND_ORDER.length; i++) {
+          const cs = handCombos(HAND_ORDER[i]);
+          out.push.apply(out, cs);
+          acc += cs.length;
+          if (acc >= target) break;
+        }
+        return out;
+      }
+
+      /* ================= カード選択UI ================= */
+      const sel = {
+        hero: [null, null],
+        villain: [null, null],
+        board: [null, null, null, null, null],
+        mode: "hand", /* hand | range */
+        rangePct: 20
+      };
+      let pickerTarget = null; /* {group, index} */
+      const BOARD_CAPS = ["フロップ", "フロップ", "フロップ", "ターン", "リバー"];
+
+      function usedCards(exceptGroup, exceptIndex) {
+        const used = new Set();
+        ["hero", "villain", "board"].forEach(function (g) {
+          sel[g].forEach(function (id, i) {
+            if (id !== null && !(g === exceptGroup && i === exceptIndex)) used.add(id);
+          });
+        });
+        return used;
+      }
+      function slotHTML(group, i) {
+        const id = sel[group][i];
+        const cap = group === "board" ? BOARD_CAPS[i] : (i === 0 ? "1枚目" : "2枚目");
+        if (id === null) return '<span class="cap">' + cap + '</span><span>＋</span><span class="cap">タップで選択</span>';
+        return '<span class="cap">' + cap + '</span><span class="rk' + (isRed(id) ? " suit-r" : "") + '">' + RANK_CH[id % 13] + '</span><span class="st' + (isRed(id) ? " suit-r" : "") + '">' + SUIT_CH[cardSuit(id)] + '</span>';
+      }
+      function renderSlots() {
+        [["heroSlots", "hero", 2], ["villainSlots", "villain", 2], ["boardSlots", "board", 5]].forEach(function (cfg) {
+          const box = document.getElementById(cfg[0]);
+          box.innerHTML = "";
+          for (let i = 0; i < cfg[2]; i++) {
+            (function (group, idx) {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "slot" + (sel[group][idx] !== null ? " filled" : "");
+              b.innerHTML = slotHTML(group, idx);
+              b.setAttribute("aria-label", "カードを選択");
+              b.addEventListener("click", function () { openPicker(group, idx); });
+              box.appendChild(b);
+            })(cfg[1], i);
+          }
+        });
+      }
+      function openPicker(group, idx) {
+        if (pickerTarget && pickerTarget.group === group && pickerTarget.index === idx) {
+          pickerTarget = null;
+          document.getElementById("picker").classList.remove("open");
+          return;
+        }
+        pickerTarget = { group: group, index: idx };
+        renderPicker();
+        const p = document.getElementById("picker");
+        p.classList.add("open");
+        p.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      function renderPicker() {
+        const p = document.getElementById("picker");
+        const used = usedCards(pickerTarget.group, pickerTarget.index);
+        const names = { hero: "自分のハンド", villain: "相手のハンド", board: "ボード" };
+        let html = '<div class="p-head"><span>' + names[pickerTarget.group] + " " + (pickerTarget.index + 1) + '枚目を選択</span>' +
+          '<span><button type="button" class="btn small" id="pickerClear">この枠を空にする</button> ' +
+          '<button type="button" class="btn small" id="pickerClose">閉じる</button></span></div>';
+        for (let s = 0; s < 4; s++) {
+          html += '<div class="p-row">';
+          for (let r = 12; r >= 0; r--) {
+            const id = s * 13 + r;
+            const dis = used.has(id) ? " disabled" : "";
+            html += '<button type="button" data-card="' + id + '"' + dis + (isRed(id) ? ' class="red"' : "") + ">" + RANK_CH[r] + SUIT_CH[s] + "</button>";
+          }
+          html += "</div>";
+        }
+        p.innerHTML = html;
+        p.querySelectorAll("button[data-card]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            sel[pickerTarget.group][pickerTarget.index] = +b.getAttribute("data-card");
+            pickerTarget = null;
+            p.classList.remove("open");
+            renderSlots();
+          });
+        });
+        document.getElementById("pickerClear").addEventListener("click", function () {
+          sel[pickerTarget.group][pickerTarget.index] = null;
+          pickerTarget = null;
+          p.classList.remove("open");
+          renderSlots();
+        });
+        document.getElementById("pickerClose").addEventListener("click", function () {
+          pickerTarget = null;
+          p.classList.remove("open");
+        });
+      }
+</script>
+
+    <script>
+      "use strict";
+      /* ================= エクイティ計算 ================= */
+      let lastEquity = null;
+      const ITER = 10000;
+
+      function updateRangeOut() {
+        document.getElementById("rangePctOut").textContent = sel.rangePct + "%";
+        const combos = topRangeCombos(sel.rangePct);
+        document.getElementById("rangeComboOut").textContent = "全" + combos.length + "コンボ";
+      }
+      document.getElementById("rangeSlider").addEventListener("input", function () {
+        sel.rangePct = +this.value;
+        updateRangeOut();
+      });
+      document.getElementById("modeHand").addEventListener("click", function () { setMode("hand"); });
+      document.getElementById("modeRange").addEventListener("click", function () { setMode("range"); });
+      function setMode(m) {
+        sel.mode = m;
+        document.getElementById("modeHand").classList.toggle("active", m === "hand");
+        document.getElementById("modeRange").classList.toggle("active", m === "range");
+        document.getElementById("villainHandBox").classList.toggle("hidden", m !== "hand");
+        document.getElementById("villainRangeBox").classList.toggle("hidden", m !== "range");
+        if (m === "range") updateRangeOut();
+      }
+      document.getElementById("clearCardsBtn").addEventListener("click", function () {
+        sel.hero = [null, null]; sel.villain = [null, null]; sel.board = [null, null, null, null, null];
+        pickerTarget = null;
+        document.getElementById("picker").classList.remove("open");
+        document.getElementById("eqResult").classList.remove("show");
+        document.getElementById("eqErr").textContent = "";
+        renderSlots();
+      });
+
+      document.getElementById("calcBtn").addEventListener("click", function () {
+        const err = document.getElementById("eqErr");
+        err.textContent = "";
+        if (sel.hero[0] === null || sel.hero[1] === null) { err.textContent = "自分のハンド2枚を選んでください。"; return; }
+        if (sel.mode === "hand" && (sel.villain[0] === null || sel.villain[1] === null)) {
+          err.textContent = "相手のハンド2枚を選ぶか、「上位◯％レンジ」に切り替えてください。"; return;
+        }
+        const boardPicked = sel.board.filter(function (x) { return x !== null; });
+        if ([0, 3, 4, 5].indexOf(boardPicked.length) === -1) {
+          err.textContent = "ボードは0枚・3枚（フロップ）・4枚（ターン）・5枚（リバー）のいずれかで指定してください。"; return;
+        }
+        runMonteCarlo(boardPicked);
+      });
+
+      function runMonteCarlo(boardPicked) {
+        const btn = document.getElementById("calcBtn");
+        btn.disabled = true;
+        document.getElementById("eqResult").classList.remove("show");
+        const progBox = document.getElementById("eqProgress");
+        const prog = document.getElementById("eqProgBar");
+        progBox.classList.remove("hidden");
+        prog.value = 0;
+
+        const hero = sel.hero.slice();
+        const fixedVillain = sel.mode === "hand" ? sel.villain.slice() : null;
+        const rangeCombos = sel.mode === "range" ? topRangeCombos(sel.rangePct) : null;
+        const usedFixed = new Set(hero.concat(boardPicked));
+        if (fixedVillain) fixedVillain.forEach(function (id) { usedFixed.add(id); });
+        const needBoard = 5 - boardPicked.length;
+
+        let done = 0, win = 0, tie = 0;
+        const CHUNK = 700;
+
+        function step() {
+          const t0 = performance.now();
+          while (done < ITER && performance.now() - t0 < 24) {
+            /* 相手ハンドの決定 */
+            let vil = null;
+            if (fixedVillain) { vil = fixedVillain; }
+            else {
+              for (let tries = 0; tries < 60 && !vil; tries++) {
+                const cand = rangeCombos[(Math.random() * rangeCombos.length) | 0];
+                if (!usedFixed.has(cand[0]) && !usedFixed.has(cand[1])) vil = cand;
+              }
+              if (!vil) continue;
+            }
+            /* 残りデッキからボードを補充 */
+            const used = new Set(usedFixed);
+            used.add(vil[0]); used.add(vil[1]);
+            const deck = [];
+            for (let id = 0; id < 52; id++) if (!used.has(id)) deck.push(id);
+            const board = boardPicked.slice();
+            for (let k = 0; k < needBoard; k++) {
+              const j = (Math.random() * deck.length) | 0;
+              board.push(deck[j]);
+              deck.splice(j, 1);
+            }
+            const hs = evalHand(hero.concat(board));
+            const vs = evalHand([vil[0], vil[1]].concat(board));
+            if (hs > vs) win++; else if (hs === vs) tie++;
+            done++;
+          }
+          prog.value = done;
+          if (done < ITER) { setTimeout(step, 0); return; }
+          /* 完了 */
+          progBox.classList.add("hidden");
+          btn.disabled = false;
+          const lose = done - win - tie;
+          const eq = (win + tie / 2) / done * 100;
+          lastEquity = eq;
+          document.getElementById("eqPct").textContent = eq.toFixed(1);
+          document.getElementById("eqWin").textContent = (win / done * 100).toFixed(1) + "%";
+          document.getElementById("eqTie").textContent = (tie / done * 100).toFixed(1) + "%";
+          document.getElementById("eqLose").textContent = (lose / done * 100).toFixed(1) + "%";
+          document.getElementById("barW").style.width = (win / done * 100) + "%";
+          document.getElementById("barT").style.width = (tie / done * 100) + "%";
+          document.getElementById("barL").style.width = (lose / done * 100) + "%";
+          const street = ["プリフロップ", "", "", "フロップ", "ターン", "リバー"][boardPicked.length];
+          const vsTxt = fixedVillain
+            ? "相手 " + cardLabel(fixedVillain[0]) + " " + cardLabel(fixedVillain[1])
+            : "相手 上位" + sel.rangePct + "%レンジ";
+          document.getElementById("eqContext").textContent =
+            "自分 " + cardLabel(hero[0]) + " " + cardLabel(hero[1]) + " ／ " + vsTxt + " ／ " + street + " ／ " + done.toLocaleString() + "回試行";
+          document.getElementById("eqResult").classList.add("show");
+          document.getElementById("eqResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        step();
+      }
+      document.getElementById("toPotOddsBtn").addEventListener("click", function () {
+        if (lastEquity === null) return;
+        document.getElementById("myEqInput").value = lastEquity.toFixed(1);
+        document.getElementById("sec-potodds").scrollIntoView({ behavior: "smooth" });
+      });
+
+      /* ================= ポットオッズ ================= */
+      document.getElementById("poCalcBtn").addEventListener("click", function () {
+        const err = document.getElementById("poErr");
+        const res = document.getElementById("poResult");
+        const verdict = document.getElementById("poVerdict");
+        err.textContent = ""; res.classList.remove("show"); verdict.classList.remove("show");
+        const pot = parseFloat(document.getElementById("potInput").value);
+        const bet = parseFloat(document.getElementById("betInput").value);
+        const myEqRaw = document.getElementById("myEqInput").value;
+        const myEq = myEqRaw === "" ? null : parseFloat(myEqRaw);
+        if (isNaN(pot) || isNaN(bet) || pot < 0 || bet <= 0) {
+          err.textContent = "ポット額とベット額（ベット額は0より大きい値）を入力してください。"; return;
+        }
+        if (myEq !== null && (isNaN(myEq) || myEq < 0 || myEq > 100)) {
+          err.textContent = "自分のエクイティは0〜100の数値で入力してください。"; return;
+        }
+        const req = bet / (pot + bet * 2) * 100;
+        const ratio = (pot + bet) / bet;
+        document.getElementById("poReq").textContent = req.toFixed(1) + " %";
+        document.getElementById("poDetail").textContent =
+          "ポットオッズは約 " + ratio.toFixed(1) + " : 1（コール後のポット " + (pot + bet * 2).toLocaleString() + " に対してベット " + bet.toLocaleString() + "）";
+        if (myEq !== null) {
+          verdict.classList.add("show");
+          if (myEq >= req) {
+            verdict.className = "verdict show go";
+            verdict.textContent = "判定：コール推奨 — あなたのエクイティ " + myEq.toFixed(1) + "% は要求エクイティ " + req.toFixed(1) + "% を上回っています（差 +" + (myEq - req).toFixed(1) + "pt）。";
+          } else {
+            verdict.className = "verdict show stop";
+            verdict.textContent = "判定：フォールド推奨 — あなたのエクイティ " + myEq.toFixed(1) + "% は要求エクイティ " + req.toFixed(1) + "% に届いていません（差 " + (myEq - req).toFixed(1) + "pt）。インプライドオッズが見込める場合は例外です。";
+          }
+        }
+        res.classList.add("show");
+      });
+</script>
+
+    <script>
+      "use strict";
+      /* ================= スポットトレーナー ================= */
+      /* カードid: suit*13+rankIdx（♠0 ♥1 ♦2 ♣3 / rankIdx 0=2..12=A） */
+      const SPOTS = [
+        { title: "ドライなKハイボード／トップペア",
+          desc: "BTNオープンにBBがコール。フロップは K♠ 7♦ 2♣ のドライなボード。\nあなたはBTNで A♠ K♦（トップペア・トップキッカー）。ポット100。",
+          hero: [12, 37], board: [11, 31, 39],
+          choices: ["ベット33%ポット", "ベット75%ポット", "チェック"],
+          freq: { "ベット33%ポット": 65, "チェック": 35, "ベット75%ポット": 0 },
+          explain: "ドライなボードではBTNのレンジ優位が大きく、トップペアは小さいベットで広くバリューを取れます。大きなベットは相手の弱いハンドを降ろしてしまうため頻度は低めです。" },
+        { title: "ウェットボード／強力なドロー",
+          desc: "COオープンにBBがコール。フロップは 9♥ 8♥ 6♦ の非常にウェットなボード。\nあなたはCOで J♠ T♠（両面ストレートドロー＋オーバーカード）。ポット100。",
+          hero: [9, 8], board: [20, 19, 30],
+          choices: ["ベット75%ポット", "ベット33%ポット", "チェック"],
+          freq: { "ベット75%ポット": 55, "チェック": 30, "ベット33%ポット": 15 },
+          explain: "多くのアウツを持つ強いドローは、大きいベットでポットを膨らませつつフォールドエクイティも取るのが基本線。チェックで安く見に行く混合も残ります。" },
+        { title: "ペアボード／バックドアのみ",
+          desc: "BTNオープンにBBがコール。フロップは A♦ 5♣ 5♠。\nあなたはBTNで K♠ Q♠（Aハイ、バックドアフラッシュのみ）。ポット100。",
+          hero: [11, 10], board: [38, 42, 3],
+          choices: ["チェック", "ベット33%ポット", "ベット75%ポット"],
+          freq: { "チェック": 60, "ベット33%ポット": 40, "ベット75%ポット": 0 },
+          explain: "AとペアのあるボードはBB側にもAや5が多く、BTNのレンジ優位は小さい局面。無理に打ち続けず、チェックでショーダウンバリューのあるAハイを守る頻度が高くなります。" },
+        { title: "リバー／トップペアへの大きなベット",
+          desc: "BTNオープンにBBがコールし、リバーまで進行。ボードは K♠ 9♦ 4♣ 2♠ 7♦。\nあなたはBBで A♥ K♥（トップペア・トップキッカー）。ポット200、BTNが75%ポット（150）をベット。",
+          hero: [25, 24], board: [11, 33, 41, 0, 31],
+          choices: ["コール", "フォールド", "レイズ"],
+          freq: { "コール": 55, "フォールド": 45, "レイズ": 0 },
+          explain: "要求エクイティは約30%。トップペア・トップキッカーは相手のブラフレンジを十分に上回るためコールがやや優勢ですが、相手のバリューベットが厚い読みならフォールド寄りにも傾きます。" },
+        { title: "BBのチェックレイズ候補／コンボドロー",
+          desc: "BTNオープンにあなた（BB）がコール。フロップは 8♠ 5♠ 2♦。\nあなたは 7♠ 6♠（フラッシュドロー＋ストレートドロー）。BTNが33%ポットをベット。ポット100→相手ベット33。",
+          hero: [5, 4], board: [6, 3, 26],
+          choices: ["レイズ（チェックレイズ）", "コール", "フォールド"],
+          freq: { "レイズ（チェックレイズ）": 55, "コール": 45, "フォールド": 0 },
+          explain: "フラッシュ＋ストレートのコンボドローはエクイティが高く、レイズで圧力をかける代表格。ただしコールで安く実現させる選択もほぼ互角に混ざります。" },
+        { title: "ターン／ナッツフラッシュ完成",
+          desc: "BTNオープンにBBがコール。フロップ K♠ 9♦ 3♣ であなたのベットにコール。\nターン Q♠ が落ち、あなたは A♠ 5♠ でナッツフラッシュ完成。BBがチェック。ポット160。",
+          hero: [12, 3], board: [11, 33, 40, 10],
+          choices: ["ベット75%ポット", "チェック", "ベット33%ポット"],
+          freq: { "ベット75%ポット": 70, "チェック": 30, "ベット33%ポット": 0 },
+          explain: "ナッツ級のハンドは、相手の強いワンペアやセットから大きくバリューを取るサイズが中心。時々チェックを混ぜてターンのチェックレンジを守ります。" },
+        { title: "3ベットポット／オーバーペア",
+          desc: "BTNオープンにSBのあなたが3ベット、BTNがコールした3ベットポット。\nフロップは J♠ 8♦ 3♣。あなたは Q♥ Q♦（オーバーペア）。ポット220。",
+          hero: [23, 36], board: [9, 32, 40],
+          choices: ["ベット33%ポット", "チェック", "ベット75%ポット"],
+          freq: { "ベット33%ポット": 60, "チェック": 40, "ベット75%ポット": 0 },
+          explain: "3ベットポットはSPRが低く、小さいベットでも十分に圧力をかけられます。オーバーペアは33%で広く打ち、チェックも混ぜてレンジを守るのが標準的です。" },
+        { title: "リバー／Aハイのブラフキャッチ",
+          desc: "COオープンにBTNのあなたがコールし、リバーまで進行。ボードは K♣ Q♦ 7♠ 2♥ 3♦。\nあなたは A♠ J♦（Aハイ）。ポット180、COがポットベット（180）。",
+          hero: [12, 35], board: [50, 36, 5, 13, 27],
+          choices: ["フォールド", "コール", "レイズ"],
+          freq: { "フォールド": 60, "コール": 40, "レイズ": 0 },
+          explain: "ポットベットに対する要求エクイティは33%。Aハイは相手のバリューレンジにほぼ勝てず、ブラフ頻度が高くない相手にはフォールド優勢。読みによってはコールも混ざります。" },
+        { title: "ドライなボード／セットのスロープレイ",
+          desc: "MPオープンにBTNのあなたがコール。フロップは 8♣ K♦ 4♠ のドライなボード。\nあなたは 8♠ 8♦ でミドルセット。MPがチェック。ポット110。",
+          hero: [6, 32], board: [45, 37, 2],
+          choices: ["チェック", "ベット33%ポット", "ベット75%ポット"],
+          freq: { "チェック": 50, "ベット33%ポット": 30, "ベット75%ポット": 20 },
+          explain: "ドローが少なく相手のハンドが弱いボードでは、チェックで相手に改善やブラフの機会を与えるスロープレイが有効。小さいベットで少しずつ取る混合も入ります。" },
+        { title: "ターン／コンボドローでチェックかベットか",
+          desc: "BTNのあなたのオープンにBBがコール。フロップ J♠ 8♦ 2♣ でベット→コール。\nターン 3♥、BBがチェック。あなたは T♠ 9♠（フラッシュドロー＋両面ストレートドロー）。ポット150。",
+          hero: [8, 7], board: [9, 32, 39, 14],
+          choices: ["チェック", "ベット75%ポット", "ベット33%ポット"],
+          freq: { "チェック": 60, "ベット75%ポット": 40, "ベット33%ポット": 0 },
+          explain: "ターンではドローのエクイティが下がるため、無料でリバーを見るチェックが優勢。ただし大きいベットでプレッシャーをかけるセミブラフも4割ほど混ざる、典型的な混合戦略スポットです。" }
+      ];
+      let trIdx = 0, trAnswered = false, trCorrect = 0, trDone = 0;
+
+      function miniCard(id) {
+        return '<span class="mini' + (isRed(id) ? " red" : "") + '"><span>' + RANK_CH[id % 13] + '</span><span class="st">' + SUIT_CH[cardSuit(id)] + "</span></span>";
+      }
+      function renderSpot() {
+        const s = SPOTS[trIdx];
+        trAnswered = false;
+        document.getElementById("trProgress").textContent = (trIdx + 1) + " / " + SPOTS.length;
+        const card = document.getElementById("spotCard");
+        let html = '<p class="spot-title">Q' + (trIdx + 1) + "．" + s.title + "</p>" +
+          '<p class="spot-desc">' + s.desc + "</p>" +
+          '<div class="mini-cards"><span class="mini-group-label">ボード</span>' + s.board.map(miniCard).join("") + "</div>" +
+          '<div class="mini-cards"><span class="mini-group-label">あなたのハンド</span>' + s.hero.map(miniCard).join("") + "</div>" +
+          '<div class="choices" id="choiceBox">';
+        s.choices.forEach(function (ch) {
+          html += '<button type="button" class="choice" data-choice="' + ch + '">' + ch + "</button>";
+        });
+        html += '</div><div class="freq-area" id="freqArea"></div>';
+        card.innerHTML = html;
+        document.getElementById("trNextBtn").classList.add("hidden");
+        card.querySelectorAll(".choice").forEach(function (b) {
+          b.addEventListener("click", function () { answerSpot(b.getAttribute("data-choice")); });
+        });
+      }
+      function updateScore() {
+        document.getElementById("trScore").textContent = trCorrect + " / " + trDone;
+        document.getElementById("trRate").textContent = trDone === 0 ? "—" : Math.round(trCorrect / trDone * 100) + "%";
+      }
+      function answerSpot(choice) {
+        if (trAnswered) return;
+        trAnswered = true;
+        const s = SPOTS[trIdx];
+        const maxF = Math.max.apply(null, s.choices.map(function (c) { return s.freq[c] || 0; }));
+        const correct = (s.freq[choice] || 0) >= maxF;
+        trDone++;
+        if (correct) trCorrect++;
+        document.querySelectorAll("#choiceBox .choice").forEach(function (b) {
+          b.disabled = true;
+          const c = b.getAttribute("data-choice");
+          if (c === choice) b.classList.add(correct ? "picked-best" : "picked-miss");
+          else if ((s.freq[c] || 0) >= maxF) b.classList.add("picked-best");
+        });
+        const area = document.getElementById("freqArea");
+        let html = "";
+        s.choices.slice().sort(function (a, b) { return (s.freq[b] || 0) - (s.freq[a] || 0); }).forEach(function (c) {
+          const f = s.freq[c] || 0;
+          html += '<div class="freq-row"><span class="nm">' + c + '</span><span class="track"><span class="fill" style="display:block;width:' + f + '%"></span></span><span class="pc num">' + f + "%</span></div>";
+        });
+        html += '<div class="explain"><span class="judge ' + (correct ? "ok" : "ng") + '">' +
+          (correct ? "◎ 推奨頻度が最も高いアクションです" : "△ 最も推奨されるのは「" + s.choices.filter(function (c) { return (s.freq[c] || 0) >= maxF; })[0] + "」でした") +
+          "</span>" + s.explain + "</div>";
+        area.innerHTML = html;
+        area.classList.add("show");
+        updateScore();
+        if (trIdx < SPOTS.length - 1) {
+          document.getElementById("trNextBtn").classList.remove("hidden");
+        } else {
+          const fin = document.getElementById("trFinal");
+          fin.classList.remove("hidden");
+          fin.innerHTML = '<span class="judge ' + (trCorrect >= 7 ? "ok" : "") + '">全10問終了：' + trCorrect + "問正解（正解率 " + Math.round(trCorrect / SPOTS.length * 100) + "%）</span>" +
+            (trCorrect >= 9 ? "ソルバー的なバランス感覚がかなり身についています。この調子で実戦でも頻度を意識してみてください。" :
+             trCorrect >= 7 ? "良い線です。外した問題の解説を読み直すと、混合戦略の考え方がさらに固まります。" :
+             trCorrect >= 4 ? "まずは「ドライなボードは小さく、ウェットなボードは大きく」「強いドローは攻める」の2原則から復習してみましょう。" :
+             "まずはレンジ表とポットオッズから。頻度の感覚は、局面ごとの「なぜそうするか」を読むことで養われます。");
+          document.getElementById("trRestartBtn").classList.remove("hidden");
+        }
+      }
+      document.getElementById("trNextBtn").addEventListener("click", function () {
+        if (trIdx < SPOTS.length - 1) { trIdx++; renderSpot(); }
+      });
+      document.getElementById("trRestartBtn").addEventListener("click", function () {
+        trIdx = 0; trCorrect = 0; trDone = 0;
+        document.getElementById("trFinal").classList.add("hidden");
+        document.getElementById("trRestartBtn").classList.add("hidden");
+        updateScore(); renderSpot();
+      });
+
+      /* ================= 初期化 ================= */
+      applyPremium();
+      renderTabs();
+      renderGrid();
+      renderSlots();
+      updateRangeOut();
+      updateScore();
+      renderSpot();
+    </script>
+  </body>
+</html>
