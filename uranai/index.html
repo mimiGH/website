@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>運命の確率分布</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #f4f6fa;
+        --surface: #ffffff;
+        --surface-2: #eef1f7;
+        --ink: #16213a;
+        --ink-soft: #45536e;
+        --ink-faint: #7c879e;
+        --line: #d8dee9;
+        --navy: #14264d;
+        --navy-ink: #ffffff;
+        --accent: #0e7c86;
+        --accent-soft: #e0f2f3;
+        --accent-ink: #0a5c64;
+        --neg: #b3261e;
+        --warn-bg: #fdf3e3;
+        --warn-line: #e8cf9e;
+        --warn-ink: #7a5a14;
+        --shadow: 0 1px 3px rgba(20, 38, 77, .08), 0 8px 24px rgba(20, 38, 77, .06);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1120;
+          --surface: #131c31;
+          --surface-2: #1a2742;
+          --ink: #e8edf6;
+          --ink-soft: #b3bdd1;
+          --ink-faint: #8593ab;
+          --line: #2a3857;
+          --navy: #0d1830;
+          --navy-ink: #e8edf6;
+          --accent: #2bb3bf;
+          --accent-soft: #12333a;
+          --accent-ink: #7fd8de;
+          --neg: #f2a49e;
+          --warn-bg: #2c2410;
+          --warn-line: #5c4a1e;
+          --warn-ink: #e6c876;
+          --shadow: 0 1px 3px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .num, .stat-value, input, select, .pct {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum";
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        background: var(--navy);
+        color: var(--navy-ink);
+        padding: 40px 0 34px;
+        margin-bottom: 28px;
+      }
+      .hero .wrap { padding-bottom: 0; }
+      .hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(28px, 6vw, 40px);
+        font-weight: 800;
+        letter-spacing: .04em;
+        line-height: 1.25;
+      }
+      .hero p {
+        margin: 0;
+        max-width: 620px;
+        color: rgba(232, 237, 246, .82);
+        font-size: 15px;
+      }
+      .hero .method {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;
+      }
+      .hero .method span {
+        border: 1px solid rgba(232, 237, 246, .35);
+        border-radius: 999px;
+        padding: 3px 12px;
+        font-size: 12.5px;
+        letter-spacing: .03em;
+        color: rgba(232, 237, 246, .9);
+      }
+
+      /* ---------- Cards & sections ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 22px 20px;
+        margin-bottom: 20px;
+      }
+      .section-head {
+        display: flex; align-items: baseline; gap: 10px;
+        margin: 0 0 14px;
+      }
+      .section-head h2 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: .02em;
+      }
+      .section-head .tag {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        color: var(--accent-ink);
+        background: var(--accent-soft);
+        border-radius: 4px;
+        padding: 2px 8px;
+        white-space: nowrap;
+      }
+      .section-note { margin: -6px 0 14px; font-size: 13px; color: var(--ink-faint); }
+
+      /* ---------- Form ---------- */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 640px) {
+        .form-grid { grid-template-columns: 1fr; }
+      }
+      label.field { display: block; }
+      label.field .flabel {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      label.field .flabel .opt {
+        font-weight: 400;
+        color: var(--ink-faint);
+        font-size: 12px;
+        margin-left: 6px;
+      }
+      input[type="date"], input[type="time"], select {
+        width: 100%;
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        min-height: 44px;
+      }
+      input[type="date"]:focus, input[type="time"]:focus, select:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .form-error {
+        display: none;
+        margin: 12px 0 0;
+        color: #b3261e;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      @media (prefers-color-scheme: dark) { .form-error { color: #f2a49e; } }
+      .analyze-btn {
+        margin-top: 18px;
+        width: 100%;
+        min-height: 52px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        cursor: pointer;
+      }
+      .analyze-btn:hover { filter: brightness(1.08); }
+      .analyze-btn:active { filter: brightness(.94); }
+      .form-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-faint); text-align: center; }
+
+      /* ---------- Results ---------- */
+      #results { display: none; }
+      #results.show { display: block; }
+
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+      }
+      .profile-item {
+        background: var(--surface-2);
+        border-radius: 8px;
+        padding: 12px 14px;
+      }
+      .profile-item .k { font-size: 12px; color: var(--ink-faint); letter-spacing: .05em; }
+      .profile-item .v { font-size: 19px; font-weight: 700; margin-top: 2px; }
+      .profile-item .v small { font-size: 12.5px; font-weight: 400; color: var(--ink-soft); }
+
+      .summary-box {
+        border-left: 4px solid var(--accent);
+        background: var(--accent-soft);
+        border-radius: 0 8px 8px 0;
+        padding: 14px 16px;
+        font-size: 15.5px;
+      }
+      .summary-box .who { font-size: 12.5px; color: var(--accent-ink); font-weight: 700; letter-spacing: .05em; margin-bottom: 4px; }
+      .summary-theme { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+
+      .reading-box {
+        border-left: 4px solid var(--accent);
+        background: var(--surface-2);
+        border-radius: 0 8px 8px 0;
+        padding: 16px 18px;
+        font-size: 16px;
+        line-height: 1.95;
+      }
+      .fortune-comment { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; }
+
+      .fortune-list { display: grid; gap: 18px; }
+      .fortune {
+        display: grid;
+        grid-template-columns: 92px 1fr 76px;
+        gap: 14px;
+        align-items: center;
+      }
+      @media (max-width: 560px) {
+        .fortune { grid-template-columns: 72px 1fr 62px; gap: 10px; }
+      }
+      .fortune .fname { font-weight: 700; font-size: 15.5px; }
+      .fortune .fname small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-faint); }
+      .fortune .pct { font-size: 26px; font-weight: 800; text-align: right; line-height: 1.1; }
+      .fortune .pct small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-faint); }
+      .fortune svg { width: 100%; height: auto; display: block; }
+      .curve-area { fill: var(--accent-soft); }
+      .curve-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+      .curve-axis { stroke: var(--line); stroke-width: 1; }
+      .curve-marker { stroke: var(--navy); stroke-width: 2; }
+      @media (prefers-color-scheme: dark) { .curve-marker { stroke: #e8edf6; } }
+      .curve-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+
+      .trait-list { display: grid; gap: 14px; }
+      .trait {
+        display: grid;
+        grid-template-columns: 76px 1fr 92px;
+        gap: 12px;
+        align-items: center;
+      }
+      @media (max-width: 560px) {
+        .trait { grid-template-columns: 64px 1fr 84px; gap: 8px; }
+      }
+      .trait .tname { font-weight: 700; font-size: 15px; }
+      .trait .bar {
+        height: 12px;
+        background: var(--surface-2);
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+      }
+      .trait .bar i {
+        display: block; height: 100%;
+        background: var(--accent);
+        border-radius: 999px;
+      }
+      .trait .bar .median {
+        position: absolute; top: -2px; bottom: -2px; left: 50%;
+        width: 2px; background: var(--ink-faint); opacity: .55;
+      }
+      .trait .tval { text-align: right; font-size: 14px; }
+      .trait .tval b { font-size: 17px; }
+      .trait .tval span { display: block; font-size: 11px; color: var(--ink-faint); }
+      .trait .tmain { min-width: 0; }
+      .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+      .chip {
+        font-size: 11px; line-height: 1.6;
+        background: var(--surface-2); color: var(--ink-soft);
+        border-radius: 4px; padding: 1px 7px; white-space: nowrap;
+      }
+      .chip b { color: var(--accent-ink); font-weight: 700; }
+      .chip b.neg { color: var(--neg); }
+
+      /* ---------- Premium / locked ---------- */
+      .premium-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px;
+        margin-bottom: 6px;
+      }
+      .premium-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
+      .price { font-size: 22px; font-weight: 800; color: var(--accent-ink); }
+      .premium-list {
+        margin: 10px 0 0; padding: 0; list-style: none;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px;
+        font-size: 14.5px;
+      }
+      @media (max-width: 560px) { .premium-list { grid-template-columns: 1fr; } }
+      .premium-list li::before { content: "▸ "; color: var(--accent); font-weight: 700; }
+
+      .locked-wrap { position: relative; margin-top: 18px; }
+      .locked-content {
+        filter: blur(7px);
+        -webkit-filter: blur(7px);
+        pointer-events: none;
+        user-select: none;
+        opacity: .85;
+      }
+      .locked-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 640px) { .locked-grid { grid-template-columns: 1fr; } }
+      .locked-panel {
+        background: var(--surface-2);
+        border-radius: 8px;
+        padding: 14px;
+      }
+      .locked-panel h3 { margin: 0 0 8px; font-size: 14px; }
+      .locked-panel svg { width: 100%; height: auto; display: block; }
+      .locked-panel p { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+      .locked-overlay {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 10px; text-align: center; padding: 20px;
+      }
+      .lock-badge {
+        width: 54px; height: 54px;
+        border-radius: 50%;
+        background: var(--navy);
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: var(--shadow);
+      }
+      .lock-badge svg { width: 26px; height: 26px; }
+      .locked-overlay .lt { font-weight: 700; font-size: 16px; }
+      .locked-overlay .ls { font-size: 13px; color: var(--ink-soft); max-width: 380px; }
+      .unlock-btn {
+        min-height: 50px;
+        border: 0; border-radius: 8px;
+        background: var(--accent); color: #fff;
+        font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .04em;
+        padding: 10px 30px; cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .unlock-btn:hover { filter: brightness(1.08); }
+      .trial-note {
+        margin-top: 14px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-line);
+        color: var(--warn-ink);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      /* ---------- Modal ---------- */
+      .modal-backdrop {
+        display: none;
+        position: fixed; inset: 0;
+        background: rgba(10, 18, 38, .55);
+        z-index: 50;
+        align-items: center; justify-content: center;
+        padding: 20px;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal {
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 12px;
+        max-width: 420px; width: 100%;
+        padding: 26px 24px 22px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      }
+      .modal h3 { margin: 0 0 10px; font-size: 18px; }
+      .modal p { margin: 0 0 18px; font-size: 14.5px; color: var(--ink-soft); }
+      .modal .close-btn {
+        width: 100%; min-height: 46px;
+        border: 1px solid var(--line); border-radius: 8px;
+        background: var(--surface-2); color: var(--ink);
+        font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+      }
+
+      footer {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--ink-faint);
+        line-height: 1.7;
+      }
+      footer .disc {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+    </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+</head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <h1>運命の確率分布</h1>
+        <p>生年月日から導き出す、統計的傾向のレポートです。運勢を断定するのではなく、あなたの特性が「分布のどのあたりに位置するか」を確率とパーセンタイルで提示します。</p>
+        <div class="method">
+          <span>数秘術指標（ライフパスナンバー）</span>
+          <span>暦・季節データ</span>
+          <span>要素の重み付け合算による算出</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- 入力 -->
+      <section class="card" aria-labelledby="input-h">
+        <div class="section-head">
+          <h2 id="input-h">生年月日を入力</h2>
+          <span class="tag">STEP 1</span>
+        </div>
+        <form id="birth-form" novalidate>
+          <div class="form-grid">
+            <label class="field">
+              <span class="flabel">生年月日<span class="opt">必須</span></span>
+              <input type="date" id="birthdate" min="1900-01-01" max="2100-12-31" required />
+            </label>
+            <label class="field">
+              <span class="flabel">出生時刻<span class="opt">任意・精度が上がります</span></span>
+              <input type="time" id="birthtime" />
+            </label>
+            <label class="field">
+              <span class="flabel">性別<span class="opt">任意</span></span>
+              <select id="gender">
+                <option value="">選択しない</option>
+                <option value="f">女性</option>
+                <option value="m">男性</option>
+                <option value="x">その他</option>
+              </select>
+            </label>
+          </div>
+          <p class="form-error" id="form-error">生年月日を入力してください。</p>
+          <button type="submit" class="analyze-btn">確率分布を算出する</button>
+          <p class="form-hint">同じ生年月日では、常に同じ結果が算出されます（決定的アルゴリズム）。入力内容はこのページ内でのみ処理され、送信されません。</p>
+        </form>
+      </section>
+
+      <!-- 結果 -->
+      <div id="results">
+        <!-- 基礎プロファイル -->
+        <section class="card" aria-labelledby="profile-h">
+          <div class="section-head">
+            <h2 id="profile-h">基礎プロファイル</h2>
+            <span class="tag">無料</span>
+          </div>
+          <div class="profile-grid" id="profile-grid"></div>
+        </section>
+
+        <!-- 性格の総合鑑定文 -->
+        <section class="card" aria-labelledby="reading-h">
+          <div class="section-head">
+            <h2 id="reading-h">性格の総合鑑定</h2>
+            <span class="tag">無料</span>
+          </div>
+          <div class="reading-box" id="reading-text"></div>
+        </section>
+
+        <!-- 一言サマリー -->
+        <section class="card" aria-labelledby="summary-h">
+          <div class="section-head">
+            <h2 id="summary-h">総合サマリー</h2>
+            <span class="tag">無料</span>
+          </div>
+          <div class="summary-box">
+            <div class="who">AI統計モデルによる傾向提示</div>
+            <div class="summary-theme" id="summary-theme"></div>
+            <div id="summary-text"></div>
+          </div>
+        </section>
+
+        <!-- 運勢の確率分布 -->
+        <section class="card" aria-labelledby="fortune-h">
+          <div class="section-head">
+            <h2 id="fortune-h">運勢の確率分布</h2>
+            <span class="tag">無料</span>
+          </div>
+          <p class="section-note">各指標は、同条件の母集団における分布（正規分布）の中であなたが位置するパーセンタイルです。50%が中央値にあたります。基礎点の約6割は性格特性など生年月日の要素から、約4割は決定的シードによる変動から算出しています。</p>
+          <div class="fortune-list" id="fortune-list"></div>
+        </section>
+
+        <!-- 性格特性 -->
+        <section class="card" aria-labelledby="trait-h">
+          <div class="section-head">
+            <h2 id="trait-h">性格特性パーセンタイル</h2>
+            <span class="tag">無料</span>
+          </div>
+          <p class="section-note">各特性はベース50点に、星座の元素・生まれ季節・誕生曜日の支配星・ライフパスナンバー・干支の重み付けを加減点して算出しています。バーの下に内訳（根拠）を表示します。バー中央の線は中央値（50）です。</p>
+          <div class="trait-list" id="trait-list"></div>
+        </section>
+
+        <!-- 詳細レポート（課金・試作ではUIのみ） -->
+        <section class="card" aria-labelledby="premium-h">
+          <div class="premium-head">
+            <h2 id="premium-h">詳細レポート</h2>
+            <span class="price">¥250</span>
+            <span class="tag" style="font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:2px 8px;">有料</span>
+          </div>
+          <p class="section-note" style="margin-top:0;">無料レポートの先にある、年単位・月単位の確率推移と具体的なアクション提案です。</p>
+          <ul class="premium-list">
+            <li>鑑定文の続き（本質・転機・相性の詳細鑑定）</li>
+            <li>年運の推移グラフ（向こう10年）</li>
+            <li>月別の運勢確率カレンダー</li>
+            <li>開運アクション（統計的に効きやすい行動）</li>
+            <li>相性傾向（ライフパスナンバー別）</li>
+            <li>転機が訪れやすい時期の確率</li>
+            <li>仕事・金運の詳細ブレイクダウン</li>
+          </ul>
+
+          <div class="locked-wrap">
+            <div class="locked-content" aria-hidden="true">
+              <div class="locked-grid">
+                <div class="locked-panel">
+                  <h3>鑑定文の続き — あなたの本質と転機</h3>
+                  <p>性格鑑定の核心は◯◯にあり、人生の転機は◯◯歳前後に訪れやすい配置です。相性の鍵を握るのは◯◯タイプで、開運の鍵は◯◯にあります。無料鑑定では触れなかった、あなたの本質とこれからの流れを詳しく読み解きます…</p>
+                </div>
+                <div class="locked-panel">
+                  <h3>年運の推移（確率スコア）</h3>
+                  <svg viewBox="0 0 300 110" role="img" aria-label="">
+                    <line x1="8" y1="96" x2="292" y2="96" stroke="#9aa7bd" stroke-width="1"/>
+                    <polyline points="10,78 40,64 70,70 100,44 130,52 160,30 190,40 220,22 250,34 280,18" fill="none" stroke="#0e7c86" stroke-width="2.5"/>
+                    <circle cx="160" cy="30" r="4" fill="#0e7c86"/>
+                    <text x="10" y="108" font-size="9" fill="#7c879e">2027</text>
+                    <text x="262" y="108" font-size="9" fill="#7c879e">2036</text>
+                  </svg>
+                  <p>ピークは◯◯年に集中し、確率は◯◯%まで上昇する見込みです。</p>
+                </div>
+                <div class="locked-panel">
+                  <h3>月別の運勢確率（直近12か月）</h3>
+                  <svg viewBox="0 0 300 110" role="img" aria-label="">
+                    <g fill="#0e7c86">
+                      <rect x="12" y="52" width="16" height="44"/><rect x="36" y="40" width="16" height="56"/>
+                      <rect x="60" y="60" width="16" height="36"/><rect x="84" y="30" width="16" height="66"/>
+                      <rect x="108" y="46" width="16" height="50"/><rect x="132" y="24" width="16" height="72"/>
+                      <rect x="156" y="56" width="16" height="40"/><rect x="180" y="36" width="16" height="60"/>
+                      <rect x="204" y="48" width="16" height="48"/><rect x="228" y="28" width="16" height="68"/>
+                      <rect x="252" y="58" width="16" height="38"/><rect x="276" y="42" width="14" height="54"/>
+                    </g>
+                    <line x1="8" y1="96" x2="292" y2="96" stroke="#9aa7bd" stroke-width="1"/>
+                  </svg>
+                  <p>最も確率が高いのは◯月（◯◯%）、注意期は◯月です。</p>
+                </div>
+                <div class="locked-panel">
+                  <h3>開運アクション</h3>
+                  <p>・◯◯な行動を◯曜日に行うと成功確率が上がる傾向<br/>・◯◯色のアイテムが集中力を補助<br/>・◯◯の習慣が金運の分散を安定させる</p>
+                </div>
+                <div class="locked-panel">
+                  <h3>相性傾向</h3>
+                  <p>ライフパスナンバー◯との相性確率が最も高く（◯◯%）、◯とは補完関係になりやすい傾向が示されています。</p>
+                </div>
+              </div>
+            </div>
+            <div class="locked-overlay">
+              <div class="lock-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <div class="lt">詳細レポートはロックされています</div>
+              <div class="ls">鑑定文の続き（本質・転機・相性の詳細鑑定）をはじめ、年運の推移・月別確率・開運アクションのすべてを、あなたの生年月日専用に算出して表示します。</div>
+              <button type="button" class="unlock-btn" id="unlock-btn">¥250で全て見る</button>
+            </div>
+          </div>
+          <p class="trial-note">お支払いは Stripe の安全な決済ページで行われます。入力した生年月日はこのページ内でのみ処理され、外部に送信されません。決済完了後、このブラウザで詳細レポートが解放されます。</p>
+        </section>
+      </div>
+
+      <footer>
+        <p class="disc">本サービスは統計的傾向をモチーフにしたエンターテインメントです。結果は確率的な傾向の提示であり、将来を保証するものではありません。</p>
+      </footer>
+    </main>
+
+    <!-- 決済モーダル -->
+    <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal">
+        <h3 id="modal-title">決済について</h3>
+        <p>決済ページへ移動します。</p>
+        <button type="button" class="close-btn" id="modal-close">閉じる</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- 決定的シード付き疑似乱数 ---------- */
+        function xmur3(str) {
+          var h = 1779033703 ^ str.length;
+          for (var i = 0; i < str.length; i++) {
+            h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+            h = (h << 13) | (h >>> 19);
+          }
+          return function () {
+            h = Math.imul(h ^ (h >>> 16), 2246822507);
+            h = Math.imul(h ^ (h >>> 13), 3266489909);
+            return (h ^= h >>> 16) >>> 0;
+          };
+        }
+        function mulberry32(a) {
+          return function () {
+            a |= 0; a = (a + 0x6D2B79F5) | 0;
+            var t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        function makeRng(seedStr) {
+          var seedFn = xmur3(seedStr);
+          return mulberry32(seedFn());
+        }
+        // 正規分布サンプル（Box–Muller）
+        function randn(rng) {
+          var u = 0, v = 0;
+          while (u === 0) u = rng();
+          while (v === 0) v = rng();
+          return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        }
+        function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        // 標準正規CDF（誤差関数近似）
+        function normCdf(z) {
+          var t = 1 / (1 + 0.2316419 * Math.abs(z));
+          var d = 0.3989423 * Math.exp(-z * z / 2);
+          var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+          return z > 0 ? 1 - p : p;
+        }
+        // パーセンタイル → zスコア（Acklam近似の簡易版：二分探索）
+        function pctToZ(p) {
+          var lo = -4, hi = 4;
+          for (var i = 0; i < 40; i++) {
+            var mid = (lo + hi) / 2;
+            if (normCdf(mid) < p) lo = mid; else hi = mid;
+          }
+          return (lo + hi) / 2;
+        }
+
+        /* ---------- 暦・数秘術 ---------- */
+        var ZODIAC = [
+          ["山羊座", 1, 19], ["水瓶座", 2, 18], ["魚座", 3, 20], ["牡羊座", 4, 19],
+          ["牡牛座", 5, 20], ["双子座", 6, 21], ["蟹座", 7, 22], ["獅子座", 8, 22],
+          ["乙女座", 9, 22], ["天秤座", 10, 23], ["蠍座", 11, 22], ["射手座", 12, 21],
+          ["山羊座", 12, 31]
+        ];
+        function zodiac(m, d) {
+          for (var i = 0; i < ZODIAC.length; i++) {
+            if (m === ZODIAC[i][1] && d <= ZODIAC[i][2]) return ZODIAC[i][0];
+            if (m < ZODIAC[i][1]) return ZODIAC[i][0];
+          }
+          return "山羊座";
+        }
+        var ETO = ["申", "酉", "戌", "亥", "子", "丑", "寅", "卯", "辰", "巳", "午", "未"];
+        function eto(year) { return ETO[year % 12] + "年"; }
+        var WEEKDAYS = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
+        function seasonType(m) {
+          if (m >= 3 && m <= 5) return { name: "春型", desc: "始動・適応の傾向" };
+          if (m >= 6 && m <= 8) return { name: "夏型", desc: "外向・拡大の傾向" };
+          if (m >= 9 && m <= 11) return { name: "秋型", desc: "収穫・洗練の傾向" };
+          return { name: "冬型", desc: "蓄積・内省の傾向" };
+        }
+        function digitSum(n) {
+          var s = 0;
+          while (n > 0) { s += n % 10; n = Math.floor(n / 10); }
+          return s;
+        }
+        function lifePath(y, m, d) {
+          var total = digitSum(y) + digitSum(m) + digitSum(d);
+          while (total > 9 && total !== 11 && total !== 22 && total !== 33) {
+            total = digitSum(total);
+          }
+          return total;
+        }
+        var LP_MEANING = {
+          1: "独立と主導", 2: "協調と感受", 3: "表現と創造", 4: "構築と安定",
+          5: "変化と自由", 6: "責任と調和", 7: "探究と分析", 8: "達成と物質",
+          9: "完成と博愛", 11: "直感と霊感", 22: "大規模な構築", 33: "奉仕と教育"
+        };
+
+        /* ---------- 要素（星座の元素・季節・支配星） ---------- */
+        var ELEMENT_OF = {
+          "牡羊座": "火", "獅子座": "火", "射手座": "火",
+          "双子座": "風", "天秤座": "風", "水瓶座": "風",
+          "牡牛座": "土", "乙女座": "土", "山羊座": "土",
+          "蟹座": "水", "蠍座": "水", "魚座": "水"
+        };
+        // 曜日の支配星（getDay(): 0=日曜 … 6=土曜）
+        var RULERS = ["太陽", "月", "火星", "水星", "木星", "金星", "土星"];
+        function seasonChar(m) {
+          if (m >= 3 && m <= 5) return "春";
+          if (m >= 6 && m <= 8) return "夏";
+          if (m >= 9 && m <= 11) return "秋";
+          return "冬";
+        }
+
+        /* ---------- 特性の重み付けテーブル ----------
+           ベース50点に、星座の元素／生まれ季節／誕生曜日の支配星／
+           ライフパスナンバー／干支 の加減点を合算する（ジャンルの伝統的な特性づけに沿った設計） */
+        /* 社交性と行動力は別特性として分離する。火の元素は社交性には控えめに、
+           行動力・冒険心に強く効かせ、冬生まれと水・土の星座は社交性を強く引き下げる。
+           支配星は特性ごとに使い分ける（金星→感受性、水星→計画性、火星→行動力・冒険心、
+           土星→堅実さ・計画性、木星・太陽→行動力、月→感受性）。 */
+        var W_ELEMENT = {
+          social: { "火": 5, "風": 9, "土": -9, "水": -11 },
+          action: { "火": 16, "風": 6, "土": -6, "水": -8 },
+          plan:  { "火": -6, "風": -4, "土": 14, "水": 4 },
+          sens:  { "火": -2, "風": 4, "土": -4, "水": 16 },
+          adv:   { "火": 14, "風": 8, "土": -12, "水": -6 },
+          stab:  { "火": -8, "風": -6, "土": 16, "水": 2 }
+        };
+        var W_SEASON = {
+          social: { "春": 2, "夏": 7, "秋": -3, "冬": -14 },
+          action: { "春": 4, "夏": 6, "秋": 0, "冬": -3 },
+          plan:  { "春": -2, "夏": -4, "秋": 4, "冬": 8 },
+          sens:  { "春": 4, "夏": 2, "秋": 6, "冬": 3 },
+          adv:   { "春": 4, "夏": 8, "秋": -2, "冬": -4 },
+          stab:  { "春": -2, "夏": -6, "秋": 4, "冬": 6 }
+        };
+        // 支配星の並びは RULERS と同じ（太陽, 月, 火星, 水星, 木星, 金星, 土星）
+        var W_RULER = {
+          social: [5, -3, 1, 2, 3, 1, -5],
+          action: [10, -2, 12, 2, 10, 0, -6],
+          plan:  [-2, 0, -4, 12, 0, 0, 10],
+          sens:  [0, 12, -4, 2, 2, 12, -6],
+          adv:   [6, -4, 10, 2, 8, 0, -8],
+          stab:  [-2, 2, -6, 0, -2, 2, 12]
+        };
+        var W_LP = {
+          social: { 1: 1, 2: 3, 3: 7, 4: -5, 5: 5, 6: 1, 7: -7, 8: 0, 9: 1, 11: -2, 22: -3, 33: 1 },
+          action: { 1: 12, 2: -6, 3: 6, 4: -4, 5: 10, 6: -4, 7: -2, 8: 8, 9: 0, 11: 2, 22: 6, 33: 0 },
+          plan:  { 1: 4, 2: 2, 3: -6, 4: 12, 5: -8, 6: 4, 7: 6, 8: 6, 9: -2, 11: -2, 22: 10, 33: 2 },
+          sens:  { 1: 0, 2: 12, 3: 4, 4: -4, 5: 0, 6: 8, 7: 2, 8: -6, 9: 8, 11: 10, 22: 0, 33: 8 },
+          adv:   { 1: 8, 2: -8, 3: 4, 4: -10, 5: 14, 6: -6, 7: -2, 8: 2, 9: 2, 11: 2, 22: -4, 33: -2 },
+          stab:  { 1: 0, 2: 4, 3: -6, 4: 12, 5: -12, 6: 8, 7: 2, 8: 10, 9: 0, 11: -2, 22: 8, 33: 6 }
+        };
+        var W_ETO = {
+          social: { "子": 2, "丑": -5, "寅": -6, "卯": -1, "辰": 2, "巳": -5, "午": 4, "未": -2, "申": 4, "酉": -3, "戌": 0, "亥": -2 },
+          action: { "子": 2, "丑": -4, "寅": 6, "卯": -2, "辰": 6, "巳": 2, "午": 10, "未": -4, "申": 6, "酉": 0, "戌": 2, "亥": 0 },
+          plan:  { "子": 2, "丑": 6, "寅": 0, "卯": 0, "辰": 2, "巳": 4, "午": -4, "未": 2, "申": -2, "酉": 4, "戌": 2, "亥": -2 },
+          sens:  { "子": 2, "丑": -2, "寅": 2, "卯": 6, "辰": 0, "巳": 2, "午": -2, "未": 4, "申": -2, "酉": 0, "戌": 2, "亥": 6 },
+          adv:   { "子": 2, "丑": -6, "寅": 8, "卯": -4, "辰": 4, "巳": 0, "午": 8, "未": -6, "申": 4, "酉": -2, "戌": -2, "亥": 0 },
+          stab:  { "子": 0, "丑": 8, "寅": -2, "卯": -2, "辰": 2, "巳": 2, "午": -6, "未": 4, "申": -4, "酉": 2, "戌": 4, "亥": 0 }
+        };
+
+        // 特性スコア：要素の重み付け合算（＋決定的シードによる小さな個体差調整）
+        function traitScore(key, ctx, rng) {
+          var parts = [];
+          var total = 50;
+          function add(label, v) {
+            total += v;
+            if (v !== 0) parts.push({ label: label, v: v });
+          }
+          add(ctx.sign + "（" + ctx.element + "）", W_ELEMENT[key][ctx.element]);
+          add(ctx.seasonName + "生まれ", W_SEASON[key][ctx.seasonName]);
+          add(ctx.weekdayName + "（" + ctx.ruler + "）", W_RULER[key][ctx.weekdayIdx]);
+          add("ライフパス" + ctx.lp, W_LP[key][ctx.lp] || 0);
+          add(ctx.etoChar + "年", W_ETO[key][ctx.etoChar]);
+          var jitter = Math.round((rng() - 0.5) * 6); // ±3：同じ要素の組み合わせでも生年月日ごとに少しだけ個体差
+          if (jitter !== 0) {
+            total += jitter;
+            parts.push({ label: "個体差の微調整", v: jitter });
+          }
+          parts.sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); });
+          return { pct: clamp(Math.round(total), 3, 97), parts: parts };
+        }
+
+        // 運勢の基礎点：性格特性（＝生年月日の要素由来）から導く
+        function fortuneBase(key, tv) {
+          switch (key) {
+            case "total": return (tv.social + tv.action + tv.plan + tv.sens + tv.adv + tv.stab) / 6;
+            case "love": return 0.6 * tv.sens + 0.4 * tv.social;
+            case "work": return 0.5 * tv.plan + 0.25 * tv.stab + 0.25 * tv.action;
+            case "money": return 0.6 * tv.stab + 0.4 * tv.adv;
+            case "health": return 0.6 * tv.stab + 0.4 * (100 - tv.adv);
+          }
+          return 50;
+        }
+
+        /* ---------- 正規分布カーブSVG ---------- */
+        function curveSVG(pct) {
+          var W = 300, H = 92, base = 78, mu = 150, sigma = 46;
+          var pts = [];
+          for (var x = 6; x <= W - 6; x += 4) {
+            var z = (x - mu) / sigma;
+            var y = base - 62 * Math.exp(-z * z / 2);
+            pts.push(x.toFixed(1) + "," + y.toFixed(1));
+          }
+          var path = "M" + pts.join(" L") + " L" + (W - 6) + "," + base + " L6," + base + " Z";
+          var line = "M" + pts.join(" L");
+          var zPos = pctToZ(clamp(pct, 1, 99) / 100);
+          var mx = clamp(mu + zPos * sigma, 10, W - 10);
+          var my = base - 62 * Math.exp(-zPos * zPos / 2);
+          return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="正規分布カーブ上のあなたの位置">' +
+            '<path class="curve-area" d="' + path + '"/>' +
+            '<path class="curve-line" d="' + line + '"/>' +
+            '<line class="curve-axis" x1="6" y1="' + base + '" x2="' + (W - 6) + '" y2="' + base + '"/>' +
+            '<line class="curve-marker" x1="' + mx.toFixed(1) + '" y1="' + (my - 4).toFixed(1) + '" x2="' + mx.toFixed(1) + '" y2="' + base + '"/>' +
+            '<circle class="curve-dot" cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="5"/>' +
+            '<text x="' + mx.toFixed(1) + '" y="' + (my - 10).toFixed(1) + '" text-anchor="middle" font-size="10" fill="currentColor">あなた</text>' +
+            "</svg>";
+        }
+
+        /* ---------- 算出 ---------- */
+        var FORTUNES = [
+          { key: "total", name: "総合運", sub: "Overall" },
+          { key: "love", name: "恋愛運", sub: "Love" },
+          { key: "work", name: "仕事運", sub: "Work" },
+          { key: "money", name: "金運", sub: "Money" },
+          { key: "health", name: "健康運", sub: "Health" }
+        ];
+        var TRAITS = [
+          { key: "social", name: "社交性" },
+          { key: "action", name: "行動力" },
+          { key: "plan", name: "計画性" },
+          { key: "sens", name: "感受性" },
+          { key: "adv", name: "冒険心" },
+          { key: "stab", name: "堅実さ" }
+        ];
+
+        function analyze(dateStr, timeStr, gender) {
+          var parts = dateStr.split("-");
+          var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+          var seedStr = dateStr + "|" + (timeStr || "") + "|" + (gender || "");
+          var rng = makeRng(seedStr);
+          var lp = lifePath(y, m, d);
+          var date = new Date(y, m - 1, d);
+          var wdIdx = date.getDay();
+          var sign = zodiac(m, d);
+          var ctx = {
+            sign: sign,
+            element: ELEMENT_OF[sign],
+            seasonName: seasonChar(m),
+            weekdayIdx: wdIdx,
+            weekdayName: WEEKDAYS[wdIdx],
+            ruler: RULERS[wdIdx],
+            lp: lp,
+            etoChar: ETO[y % 12]
+          };
+
+          // 性格特性：生年月日の要素の重み付け合算
+          var traits = TRAITS.map(function (t) {
+            var res = traitScore(t.key, ctx, rng);
+            return { def: t, pct: res.pct, parts: res.parts };
+          });
+          var tv = {};
+          traits.forEach(function (t) { tv[t.def.key] = t.pct; });
+
+          // 運勢：要素由来の基礎点 約6割 ＋ 決定的シードの変動 約4割
+          var fortunes = FORTUNES.map(function (f) {
+            var base = fortuneBase(f.key, tv);
+            var seedScore = clamp(50 + randn(rng) * 16, 3, 97);
+            return { def: f, pct: clamp(Math.round(base * 0.6 + seedScore * 0.4), 3, 97) };
+          });
+
+          return {
+            y: y, m: m, d: d,
+            zodiac: sign,
+            etoChar: ctx.etoChar,
+            element: ctx.element,
+            ruler: ctx.ruler,
+            eto: eto(y),
+            weekday: WEEKDAYS[wdIdx],
+            lifePath: lp,
+            season: seasonType(m),
+            fortunes: fortunes,
+            traits: traits
+          };
+        }
+
+        function bandLabel(pct) {
+          if (pct >= 85) return "上位15%圏";
+          if (pct >= 65) return "平均より高め";
+          if (pct >= 35) return "中央値付近";
+          if (pct >= 15) return "平均より低め";
+          return "下位15%圏";
+        }
+
+        /* ---------- 鑑定文テンプレート（決定的：同じ生年月日では同じ文になる） ---------- */
+        var TOP_OPEN = {
+          social: "人とのつながりを大切にし、場の空気を自然と和らげる人",
+          action: "思い立ったらまず動ける、内に静かな情熱を秘めた人",
+          plan: "物事を順序立てて捉え、先を見通す力に長けた人",
+          sens: "人の気持ちの機微を敏感に感じ取れる、情の深い人",
+          adv: "未知の世界に心が躍る、好奇心の強い人",
+          stab: "地に足のついた落ち着きで、周囲に安心感を与える人"
+        };
+        var ELEMENT_NOTE = {
+          "火": "情熱と直感で道を切り開く",
+          "風": "知性と柔軟さで流れを読む",
+          "土": "着実さと忍耐で実を結ぶ",
+          "水": "共感と深い感受性で人を包む"
+        };
+        var LOW_NOTE = {
+          social: "広く浅くより、少数の人と深く付き合うスタイルがあなたには合いやすいようです。",
+          action: "動き出すまでに少し助走が要る分、一度決めたことを最後までやり抜く粘り強さにつながりやすい配置です。",
+          plan: "計画を細かく詰めるより、その場の流れに乗る柔軟さが持ち味になりやすい傾向です。",
+          sens: "感情に振り回されにくく、冷静な判断が求められる場面で力を発揮しやすい配置です。",
+          adv: "変化より安定を好む分、積み上げてきたものを守り育てる力に長けやすい傾向です。",
+          stab: "慎重さより勢いが先行しやすい分、思い切りの良さがチャンスを引き寄せることも多い配置です。"
+        };
+        var ETO_NOTE = {
+          "子": "機転の利く", "丑": "粘り強い", "寅": "大胆で情熱的な", "卯": "穏やかで繊細な",
+          "辰": "スケールの大きな", "巳": "洞察力の鋭い", "午": "明るく行動的な", "未": "思いやりの深い",
+          "申": "器用で機知に富む", "酉": "几帳面で美的感覚の鋭い", "戌": "誠実で義理堅い", "亥": "まっすぐで情に厚い"
+        };
+        var SEASON_NOTE = {
+          "春型": "新しい始まりに強い",
+          "夏型": "勢いに乗ると大きく伸びる",
+          "秋型": "積み重ねを実りに変える",
+          "冬型": "静かな蓄積がやがて大きな力になる"
+        };
+
+        function buildReading(r) {
+          var sorted = r.traits.slice().sort(function (a, b) { return b.pct - a.pct; });
+          var top = sorted[0], low = sorted[sorted.length - 1];
+          var s1 = "あなたは" + TOP_OPEN[top.def.key] + "。" +
+            r.zodiac + "（" + r.element + "の星座）の気質がその核にあり、" +
+            ELEMENT_NOTE[r.element] + "傾向が強く現れています。";
+          var s2 = "一方で、" + low.def.name + "は" + bandLabel(low.pct) + "に位置しています。" + LOW_NOTE[low.def.key];
+          var s3 = r.etoChar + "年生まれの" + (ETO_NOTE[r.etoChar] || "") + "気質と、ライフパスナンバー" + r.lifePath +
+            "の「" + (LP_MEANING[r.lifePath] || "") + "」というテーマが重なり、" + r.season.name + "らしい" +
+            SEASON_NOTE[r.season.name] + "一面が、人生の節々で顔を出しやすいでしょう。";
+          var s4 = "全体として、強みを活かす場面で最も輝くタイプ。弱点を無理に消そうとするより、強みの側に時間を使うほうが、運の流れに乗りやすい配置です。";
+          return [s1, s2, s3, s4].join("");
+        }
+
+        /* 運勢ごとの一言鑑定：スコア帯（高・中・低）で決定的に選ぶ */
+        var FORTUNE_COMMENTS = {
+          total: {
+            high: "総合運は上向きの配置。追い風を受けやすい時期で、迷っていたことに一歩踏み出すには良いタイミングです。",
+            mid: "総合運は穏やかな凪の時期。大きな波はない分、日々の積み重ねがそのまま実力になっていく配置です。",
+            low: "総合運はやや内向きの時期。無理に動くより足元を整えることに時間を使うと、次の上昇期に備えやすいでしょう。"
+          },
+          love: {
+            high: "恋愛運は華やぐ気配。出会いや距離が縮まる場面が増えやすく、素直な気持ちの表現が好循環を生みやすい配置です。",
+            mid: "恋愛運は穏やか。劇的な展開より、日常の小さなやり取りの中で信頼が育ちやすい時期です。",
+            low: "恋愛運は静かな時期。焦って距離を詰めるより自分の時間を充実させることが、結果的に良い縁を引き寄せやすい配置です。"
+          },
+          work: {
+            high: "仕事運は上昇気配。新しい役割や挑戦が舞い込みやすく、行動力がそのまま評価につながりやすい配置です。",
+            mid: "仕事運は安定圏。派手な成果より、着実な積み重ねと周囲との連携が評価されやすい時期です。",
+            low: "仕事運は調整の時期。抱え込みすぎず優先順位を絞ることで、負担が軽くなりやすい配置です。"
+          },
+          money: {
+            high: "金運は上昇気配。思い切った投資より、積み重ね型の動きが実を結びやすい配置です。",
+            mid: "金運は横ばいながら堅調。大きな出入りは少なく、計画的な管理がそのまま安心につながりやすい時期です。",
+            low: "金運は引き締めどき。衝動的な出費を控え、固定費の見直しから始めると流れが整いやすい配置です。"
+          },
+          health: {
+            high: "健康運は好調な配置。体力に余裕があり、新しい運動習慣を始めるのにも向いている時期です。",
+            mid: "健康運は平穏。大きな不調の気配は薄いものの、睡眠と休息のリズムを保つことが鍵になりやすい配置です。",
+            low: "健康運は養生の時期。頑張りが利く分疲れを溜め込みやすいので、早めの休息を心がけると整いやすいでしょう。"
+          }
+        };
+        function fortuneComment(key, pct) {
+          var band = pct >= 65 ? "high" : (pct < 35 ? "low" : "mid");
+          return FORTUNE_COMMENTS[key][band];
+        }
+
+        /* 今年のテーマ：ライフパスナンバーと干支の周期（年齢の12年周期）から決定的に選ぶ */
+        var YEAR_THEMES = [
+          { word: "種まき", note: "結果を急がず、新しい挑戦の種をまくことに時間を使うと、来年以降に芽が出やすい流れです。" },
+          { word: "芽吹き", note: "これまで温めてきたことが少しずつ形になり始める時期で、小さな変化を見逃さないことが鍵になります。" },
+          { word: "開花", note: "努力が表に現れやすい時期。周囲の目に留まる機会が増え、自分の強みを打ち出すほど運が開けやすい配置です。" },
+          { word: "実り", note: "積み重ねてきたことが成果として返ってきやすい時期で、受け取ることへの遠慮は要らない年回りです。" },
+          { word: "収穫", note: "得たものを整理し、次のステージへの準備を始めるのに向いた時期です。" },
+          { word: "手放し", note: "抱え込んできたものを手放すことで、新しい流れが入ってきやすい時期です。" },
+          { word: "充電", note: "外へ広げるより内側を満たす時期。学びや休息への投資が、後の飛躍の土台になりやすい配置です。" },
+          { word: "土台固め", note: "派手さはなくとも、基盤を固める動きが将来の安定につながりやすい時期です。" },
+          { word: "挑戦", note: "未知の領域に踏み出すことで運が動き始める時期。最初の一歩の小ささを気にする必要はない配置です。" },
+          { word: "転機", note: "流れが切り替わる節目の時期。変化を恐れるより、乗るタイミングを見極めることが大切になりやすいでしょう。" },
+          { word: "出会い", note: "人との縁が広がりやすい時期。新しいつながりの中に、次の展開の鍵が潜んでいることが多い配置です。" },
+          { word: "飛躍", note: "一段上のステージへ進みやすい時期。これまでの準備を信じて、思い切った選択が実を結びやすい年回りです。" }
+        ];
+        function yearTheme(r) {
+          var curYear = new Date().getFullYear();
+          var cycle = ((curYear - r.y) % 12 + 12) % 12;
+          return YEAR_THEMES[(r.lifePath + cycle) % YEAR_THEMES.length];
+        }
+
+        function buildSummary(r) {
+          var theme = yearTheme(r);
+          var topF = r.fortunes.slice().sort(function (a, b) { return b.pct - a.pct; })[0];
+          var topT = r.traits.slice().sort(function (a, b) { return b.pct - a.pct; })[0];
+          return {
+            theme: theme.word,
+            text: theme.note +
+              "ライフパスナンバー" + r.lifePath + "の「" + (LP_MEANING[r.lifePath] || "") + "」というテーマとも響き合い、" +
+              topT.def.name + "（" + topT.pct + "パーセンタイル）の強みを活かす一年になりやすい配置です。" +
+              "運勢面では" + topF.def.name + "（" + topF.pct + "%）が分布の上方に位置しており、この追い風をどう使うかが今年の鍵になりそうです。" +
+              "これは統計的な傾向の提示であり、個々の出来事を断定するものではありません。"
+          };
+        }
+
+        /* ---------- 描画 ---------- */
+        var form = document.getElementById("birth-form");
+        var errEl = document.getElementById("form-error");
+        var resultsEl = document.getElementById("results");
+
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var dateStr = document.getElementById("birthdate").value;
+          if (!dateStr) {
+            errEl.style.display = "block";
+            document.getElementById("birthdate").focus();
+            return;
+          }
+          errEl.style.display = "none";
+          var timeStr = document.getElementById("birthtime").value;
+          var gender = document.getElementById("gender").value;
+          var r = analyze(dateStr, timeStr, gender);
+
+          document.getElementById("profile-grid").innerHTML =
+            item("星座", r.zodiac, r.element + "の星座") +
+            item("干支", r.eto) +
+            item("生まれた曜日", r.weekday, "支配星：" + r.ruler) +
+            item("ライフパスナンバー", String(r.lifePath), LP_MEANING[r.lifePath] || "") +
+            item("生まれ季節タイプ", r.season.name, r.season.desc) +
+            item("生年月日", r.y + "年" + r.m + "月" + r.d + "日");
+
+          document.getElementById("reading-text").textContent = buildReading(r);
+
+          var summary = buildSummary(r);
+          document.getElementById("summary-theme").textContent = "今年のテーマは『" + summary.theme + "』";
+          document.getElementById("summary-text").textContent = summary.text;
+
+          document.getElementById("fortune-list").innerHTML = r.fortunes.map(function (f) {
+            return '<div class="fortune-wrap"><div class="fortune">' +
+              '<div class="fname">' + f.def.name + "<small>" + f.def.sub + "</small></div>" +
+              "<div>" + curveSVG(f.pct) + "</div>" +
+              '<div class="pct num">' + f.pct + '%<small>' + bandLabel(f.pct) + "</small></div>" +
+              "</div>" +
+              '<p class="fortune-comment">' + fortuneComment(f.def.key, f.pct) + "</p></div>";
+          }).join("");
+
+          document.getElementById("trait-list").innerHTML = r.traits.map(function (t) {
+            var chips = t.parts.map(function (p) {
+              return '<span class="chip">' + p.label + ' <b class="' + (p.v < 0 ? "neg" : "") + '">' + fmtDelta(p.v) + "</b></span>";
+            }).join("");
+            return '<div class="trait">' +
+              '<div class="tname">' + t.def.name + "</div>" +
+              '<div class="tmain"><div class="bar"><i style="width:' + t.pct + '%"></i><span class="median"></span></div>' +
+              '<div class="chips" aria-label="' + t.def.name + 'の算出根拠">' + chips + "</div></div>" +
+              '<div class="tval num"><b>' + t.pct + '</b> <span style="display:inline;font-size:12px;color:var(--ink-faint)">パーセンタイル</span><span>' + bandLabel(t.pct) + "</span></div>" +
+              "</div>";
+          }).join("");
+
+          resultsEl.classList.add("show");
+          resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        function fmtDelta(v) {
+          return v > 0 ? "+" + v : "−" + Math.abs(v);
+        }
+
+        function item(k, v, small) {
+          return '<div class="profile-item"><div class="k">' + k + '</div><div class="v">' + v +
+            (small ? " <small>" + small + "</small>" : "") + "</div></div>";
+        }
+
+        /* ---------- モーダル ---------- */
+        var backdrop = document.getElementById("modal-backdrop");
+        document.getElementById("unlock-btn").addEventListener("click", function () {
+          backdrop.classList.add("open");
+          document.getElementById("modal-close").focus();
+        });
+        document.getElementById("modal-close").addEventListener("click", function () {
+          backdrop.classList.remove("open");
+          document.getElementById("unlock-btn").focus();
+        });
+        backdrop.addEventListener("click", function (ev) {
+          if (ev.target === backdrop) backdrop.classList.remove("open");
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") backdrop.classList.remove("open");
+        });
+      })();
+    </script>
+  
+<section class="card" aria-labelledby="legal-h" style="max-width:860px;margin:24px auto;">
+  <h2 id="legal-h" style="font-size:16px;">特定商取引法に基づく表記</h2>
+  <table style="font-size:13.5px;line-height:1.8;border-collapse:collapse;">
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">販売事業者</th><td>mimitabu（みみたぶラボ）</td></tr>
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">所在地・電話番号</th><td>ご請求があった場合に遅滞なく開示いたします</td></tr>
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">お問い合わせ</th><td>mimitabu.lobe@gmail.com</td></tr>
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">販売価格</th><td>詳細レポート ¥250（税込）</td></tr>
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">商品代金以外の必要料金</th><td>なし（通信料はお客様のご負担です）</td></tr>
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">お支払い方法</th><td>クレジットカード等（Stripe の決済ページにて）</td></tr>
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">提供時期</th><td>決済完了後、ただちにブラウザ上で表示されます</td></tr>
+    <tr><th style="text-align:left;padding-right:16px;vertical-align:top;">返品・キャンセル</th><td>デジタルコンテンツの性質上、表示後の返金・キャンセルはお受けできません。表示されない等の不具合があった場合は上記メールまでご連絡ください</td></tr>
+  </table>
+</section>
+<script>
+(function () {
+  "use strict";
+  var PAID_URL = "https://buy.stripe.com/3cIcMXbF60xZ0AxdwnabK00";
+  var KEY = "uranai_unlocked_v1";
+
+  function isUnlocked() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+  function setUnlocked() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+
+  /* 決済完了リダイレクトの検出 */
+  if (/[?&]paid=1(&|$)/.test(location.search)) {
+    setUnlocked();
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  }
+
+  /* 解放ボタンの差し替え（キャプチャで既存モーダルより先に処理） */
+  var btn = document.getElementById("unlock-btn");
+  if (btn) {
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      if (isUnlocked()) { renderDetailed(); return; }
+      location.href = PAID_URL;
+    }, true);
+    if (isUnlocked()) btn.textContent = "詳細レポートを表示する";
+  }
+
+  /* ---------- 決定的PRNG（ページ本体と同じ方式） ---------- */
+  function xmur3(str) { var h = 1779033703 ^ str.length; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return (h ^= h >>> 16) >>> 0; }; }
+  function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function rngFor(seedStr) { var seed = xmur3(seedStr); return mulberry32(seed()); }
+  function clamp(v) { return Math.max(3, Math.min(97, Math.round(v))); }
+
+  function lifePath(ds) {
+    var sum = 0, s = ds.replace(/-/g, ""), i;
+    for (i = 0; i < s.length; i++) sum += +s[i];
+    while (sum > 9 && sum !== 11 && sum !== 22) { var t = 0, x = String(sum); for (i = 0; i < x.length; i++) t += +x[i]; sum = t; }
+    return sum;
+  }
+  var ETO = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  function etoOf(y) { return ETO[(y - 4) % 12]; }
+  var LP_CORE = {1:"自立と開拓",2:"調和と共感",3:"表現と創造",4:"基盤と誠実",5:"自由と変化",6:"愛情と責任",7:"探求と真理",8:"達成と豊かさ",9:"慈愛と完成",11:"直感と啓発",22:"大業の実現"};
+
+  function renderDetailed() {
+    var wrap = document.querySelector(".locked-wrap");
+    var dateEl = document.getElementById("birthdate");
+    if (!wrap || !dateEl || !dateEl.value) return;
+    var ds = dateEl.value;
+    var parts = ds.split("-"), y = +parts[0];
+    var lp = lifePath(ds), eto = etoOf(y);
+    var rnd = rngFor("detailed:" + ds);
+    var i, v;
+
+    /* 年運推移 2027-2036 */
+    var years = [], base = 52 + rnd() * 14;
+    for (i = 0; i < 10; i++) { base += (rnd() - 0.46) * 16; base = Math.max(18, Math.min(92, base)); years.push(Math.round(base)); }
+    var peakI = years.indexOf(Math.max.apply(null, years));
+    var pts = years.map(function (sc, ix) { return (10 + ix * 31) + "," + (96 - sc * 0.82); }).join(" ");
+    var yearSvg = '<svg viewBox="0 0 300 110" role="img" aria-label="年運の推移グラフ"><line x1="8" y1="96" x2="292" y2="96" stroke="#9aa7bd" stroke-width="1"/><polyline points="' + pts + '" fill="none" stroke="#0e7c86" stroke-width="2.5"/><circle cx="' + (10 + peakI * 31) + '" cy="' + (96 - years[peakI] * 0.82) + '" r="4" fill="#0e7c86"/><text x="10" y="108" font-size="9" fill="#7c879e">2027</text><text x="262" y="108" font-size="9" fill="#7c879e">2036</text></svg>';
+
+    /* 月別確率（今月から12か月） */
+    var now = new Date(), months = [], labels = [];
+    for (i = 0; i < 12; i++) { months.push(clamp(50 + (rnd() - 0.5) * 56)); var dt = new Date(now.getFullYear(), now.getMonth() + i, 1); labels.push((dt.getMonth() + 1) + "月"); }
+    var bestI = months.indexOf(Math.max.apply(null, months)), worstI = months.indexOf(Math.min.apply(null, months));
+    var bars = months.map(function (sc, ix) { var h = Math.round(sc * 0.8); return '<rect x="' + (12 + ix * 24) + '" y="' + (96 - h) + '" width="16" height="' + h + '"/><text x="' + (13 + ix * 24) + '" y="108" font-size="8" fill="#7c879e">' + labels[ix].replace("月","") + '</text>'; }).join("");
+    var monthSvg = '<svg viewBox="0 0 300 112" role="img" aria-label="月別の運勢確率"><g fill="#0e7c86">' + bars + '</g><line x1="8" y1="96" x2="292" y2="96" stroke="#9aa7bd" stroke-width="1"/></svg>';
+
+    /* 開運アクション */
+    var COLORS = ["深紅","群青","山吹色","若草色","藤色","生成り","墨色","珊瑚色"];
+    var ACTS = ["朝いちばんに窓を開けて深呼吸する","財布の中身を整える","机の上を5分だけ片づける","新しい道を通って帰る","感謝を言葉にして伝える","温かい飲み物をゆっくり飲む","寝る前に明日やることを1つだけ決める","久しぶりの人に短い連絡を入れる"];
+    var color = COLORS[Math.floor(rnd() * COLORS.length)];
+    var luckyNum = 1 + Math.floor(rnd() * 9);
+    var acts = [];
+    for (i = 0; i < 3; i++) acts.push(ACTS[Math.floor(rnd() * ACTS.length)]);
+    acts = acts.filter(function (x, ix, a) { return a.indexOf(x) === ix; });
+
+    /* 相性（ライフパス別） */
+    var comp = [];
+    for (i = 1; i <= 9; i++) { if (i === lp) continue; var r2 = rngFor("comp:" + ds + ":" + i); comp.push({ lp: i, pct: clamp(46 + r2() * 52) }); }
+    comp.sort(function (a, b) { return b.pct - a.pct; });
+    var compText = comp.slice(0, 2).map(function (c) { return "ライフパス" + c.lp + "（" + c.pct + "%）"; }).join("、");
+
+    /* 転機年齢 */
+    var ageNow = now.getFullYear() - y;
+    var t1 = ageNow + 1 + Math.floor(rnd() * 4), t2 = t1 + 3 + Math.floor(rnd() * 5);
+
+    var html = '<div style="padding:26px;">'
+      + '<div style="display:inline-block;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:2px 10px;font-size:12px;letter-spacing:.08em;">詳細レポート（解放済み）</div>'
+      + '<h3 style="margin:16px 0 8px;">鑑定文の続き — あなたの本質と転機</h3>'
+      + '<p style="line-height:1.9;">あなたの本質は、ライフパスナンバー' + lp + 'のテーマ「' + (LP_CORE[lp] || "") + '」と、' + eto + '年生まれの気質が重なるところにあります。表に出る顔と内に秘めた顔のあいだに少し温度差があり、その差こそが人を引きつける余白になりやすい配置です。</p>'
+      + '<p style="line-height:1.9;">転機は ' + t1 + '歳前後と ' + t2 + '歳前後に訪れやすい傾向が示されています。いずれも「環境の変化」が引き金になりやすく、変化を避けるより、小さく先取りするほうが流れに乗りやすいでしょう。</p>'
+      + '<h3 style="margin:20px 0 8px;">年運の推移（確率スコア）</h3>' + yearSvg
+      + '<p style="line-height:1.9;">ピークは ' + (2027 + peakI) + ' 年（' + years[peakI] + '%）に集中する見込みです。</p>'
+      + '<h3 style="margin:20px 0 8px;">月別の運勢確率（直近12か月）</h3>' + monthSvg
+      + '<p style="line-height:1.9;">最も確率が高いのは ' + labels[bestI] + '（' + months[bestI] + '%）、注意期は ' + labels[worstI] + '（' + months[worstI] + '%）です。</p>'
+      + '<h3 style="margin:20px 0 8px;">開運アクション</h3>'
+      + '<p style="line-height:1.9;">・' + acts.join('<br/>・') + '<br/>・ラッキーカラーは「' + color + '」、ラッキーナンバーは ' + luckyNum + ' です</p>'
+      + '<h3 style="margin:20px 0 8px;">相性傾向</h3>'
+      + '<p style="line-height:1.9;">相性確率が高いのは ' + compText + '。とくに ' + comp[0].lp + ' とは価値観の噛み合い方が近く、補完関係になりやすい傾向が示されています。</p>'
+      + '</div>';
+    wrap.innerHTML = html;
+    var note = document.querySelector(".trial-note");
+    if (note) note.textContent = "詳細レポートはこのブラウザで解放されています。同じ生年月日で再算出すると、いつでも表示されます。";
+  }
+
+  /* 結果が描画されたら（解放済みの場合）詳細を差し込む */
+  var fl = document.getElementById("fortune-list");
+  if (fl && window.MutationObserver) {
+    var mo = new MutationObserver(function () { if (isUnlocked() && fl.children.length) renderDetailed(); });
+    mo.observe(fl, { childList: true });
+  }
+  if (isUnlocked()) {
+    var st = document.createElement("p");
+    st.style.cssText = "text-align:center;font-size:13px;color:var(--accent-ink);font-weight:700;";
+    st.textContent = "✓ 詳細レポート解放済み — 生年月日を入力して算出すると詳細が表示されます";
+    var main = document.querySelector("main"); if (main) main.insertBefore(st, main.children[1] || null);
+  }
+})();
+</script>
+
+</body>
+</html>
