@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>LINEトーク分析</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+    <style>
+      :root {
+        --bg: #edf3ea;
+        --surface: #ffffff;
+        --surface-2: #f3f8f1;
+        --ink: #1d2b1f;
+        --muted: #5d7160;
+        --border: #d9e5d6;
+        --line-green: #06c755;
+        --line-green-dark: #049e43;
+        --accent-soft: #e2f7e9;
+        --danger: #cf3f38;
+        --danger-soft: #fdecea;
+        --grid: #dde8da;
+        --shadow: 0 2px 12px rgba(24, 68, 34, 0.08);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c120d;
+          --surface: #16211a;
+          --surface-2: #1b2a20;
+          --ink: #e9f3ea;
+          --muted: #9db4a2;
+          --border: #2b4030;
+          --accent-soft: #14301d;
+          --danger-soft: #3a1d1b;
+          --grid: #2b4030;
+          --shadow: none;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 18px 2px 6px; }
+      .hero h1 {
+        margin: 0 0 6px;
+        font-size: clamp(26px, 6vw, 36px);
+        letter-spacing: 0.02em;
+        display: flex; align-items: center; gap: 12px;
+      }
+      .hero h1 .bubble {
+        flex: none; width: 44px; height: 44px; border-radius: 14px;
+        background: var(--line-green); display: grid; place-items: center;
+      }
+      .hero p { margin: 0; color: var(--muted); font-size: 15px; max-width: 40em; }
+      .privacy-chip {
+        display: inline-flex; align-items: center; gap: 7px;
+        margin-top: 12px; padding: 6px 12px; border-radius: 999px;
+        background: var(--accent-soft); color: var(--line-green-dark);
+        font-size: 13px; font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) { .privacy-chip { color: #4fe38a; } }
+      .privacy-chip svg { flex: none; }
+
+      /* ---------- cards & sections ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 18px; box-shadow: var(--shadow);
+        padding: 20px; margin-top: 18px;
+      }
+      .card h2 { margin: 0 0 4px; font-size: 19px; }
+      .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+      h3.chart-title { margin: 22px 0 2px; font-size: 16px; }
+      h3.chart-title:first-of-type { margin-top: 6px; }
+      .chart-note { margin: 0 0 6px; color: var(--muted); font-size: 12.5px; }
+
+      /* ---------- input ---------- */
+      .drop {
+        border: 2px dashed #a9c8ab; border-radius: 14px;
+        background: var(--surface-2);
+        padding: 26px 16px; text-align: center; cursor: pointer;
+        transition: border-color .15s, background .15s;
+      }
+      .drop:hover, .drop:focus-visible { border-color: var(--line-green); outline: none; }
+      .drop.dragging { border-color: var(--line-green); background: var(--accent-soft); }
+      .drop .drop-title { margin: 8px 0 2px; font-weight: 700; font-size: 16px; }
+      .drop .drop-sub { margin: 0; color: var(--muted); font-size: 13px; }
+      .drop .fname { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--line-green-dark); word-break: break-all; }
+      @media (prefers-color-scheme: dark) { .drop .fname { color: #4fe38a; } }
+      .or { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; color: var(--muted); font-size: 13px; }
+      .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+      textarea {
+        width: 100%; min-height: 130px; resize: vertical;
+        border: 1px solid var(--border); border-radius: 12px;
+        background: var(--surface); color: var(--ink);
+        padding: 12px; font-size: 13px; line-height: 1.55;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      textarea:focus { outline: 2px solid var(--line-green); outline-offset: 1px; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      button {
+        min-height: 44px; padding: 10px 20px; border-radius: 999px;
+        font-size: 15px; font-weight: 700; cursor: pointer; border: 1px solid transparent;
+        font-family: inherit;
+      }
+      .btn-primary { background: var(--line-green); color: #fff; }
+      .btn-primary:hover { background: var(--line-green-dark); }
+      .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+      .btn-secondary:hover { border-color: var(--line-green); color: var(--line-green-dark); }
+      @media (prefers-color-scheme: dark) { .btn-secondary:hover { color: #4fe38a; } }
+      .btn-ghost { background: transparent; color: var(--muted); }
+      .btn-ghost:hover { color: var(--ink); }
+      .error {
+        display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+        background: var(--danger-soft); color: var(--danger); font-size: 14px; font-weight: 600;
+      }
+      .error.show { display: block; }
+
+      /* ---------- results ---------- */
+      #results { display: none; }
+      #results.show { display: block; }
+      .overview { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+      @media (min-width: 640px) { .overview { grid-template-columns: repeat(4, 1fr); } }
+      .ov {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 14px 16px;
+      }
+      .ov .ov-label { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+      .ov .ov-value { font-size: 24px; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+      .ov .ov-value small { font-size: 14px; font-weight: 700; }
+      .ov .ov-note { font-size: 12px; color: var(--muted); }
+
+      .member-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 700px) { .member-grid { grid-template-columns: 1fr 1fr; } }
+      .member {
+        border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+        background: var(--surface);
+      }
+      .member-head {
+        display: flex; align-items: center; gap: 9px;
+        padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      }
+      .member-head .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
+      .member-head .mname { font-weight: 800; font-size: 16.5px; word-break: break-all; }
+      .member-head .mshare { margin-left: auto; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+      .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .stat { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+      .stat:nth-last-child(-n+3) { border-bottom: none; }
+      .stat .s-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+      .stat .s-value { font-size: 17px; font-weight: 800; line-height: 1.3; }
+      .stat .s-value small { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+      table.words { width: 100%; border-collapse: collapse; font-size: 14px; }
+      table.words th, table.words td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--border); }
+      table.words th { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+      table.words td.name, table.words th.name { text-align: left; font-weight: 700; word-break: break-all; }
+      table.words td.num { font-variant-numeric: tabular-nums; font-weight: 700; }
+      table.words tr:last-child td { border-bottom: none; }
+      .name-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 2px; font-size: 13px; }
+      .legend .li { display: inline-flex; align-items: center; gap: 6px; }
+      .legend .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+      .chart-svg { width: 100%; height: auto; display: block; }
+      .chart-svg text { font-family: inherit; }
+
+      /* ---------- howto / footer ---------- */
+      .steps { margin: 0; padding-left: 1.4em; }
+      .steps li { margin: 6px 0; }
+      .steps .path { font-weight: 700; }
+      .note-box {
+        background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+        padding: 14px 16px; font-size: 14px;
+      }
+      .note-box p { margin: 0; }
+      footer { margin-top: 26px; text-align: center; color: var(--muted); font-size: 12.5px; }
+      footer p { margin: 4px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>
+          <span class="bubble" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 4.3 3.7 7.9 8.5 8.6-.2 1-.7 2.3-1.5 3.2 0 0 3.4-.6 5.5-2.4 3.9-.7 6.5-3.8 6.5-7.4C21 6.9 16.5 3 12 3Z" fill="#fff"/><circle cx="7.6" cy="11.6" r="1.3" fill="#06c755"/><circle cx="12" cy="11.6" r="1.3" fill="#06c755"/><circle cx="16.4" cy="11.6" r="1.3" fill="#06c755"/></svg>
+          </span>
+          LINEトーク分析
+        </h1>
+        <p>LINEアプリの「トーク履歴を送信」で書き出したテキストファイルを読み込んで、トーク数・文字数・応答時間・言葉の傾向などを集計します。2人のトークでもグループトークでもOK。</p>
+        <span class="privacy-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          分析はすべてこのブラウザ内で完結します
+        </span>
+      </header>
+
+      <!-- ============ 入力 ============ -->
+      <section class="card" aria-label="トーク履歴の入力">
+        <h2>トーク履歴を読み込む</h2>
+        <p class="sub">ファイルを選ぶ／ドラッグ＆ドロップ／テキストを貼り付ける、の3通りに対応しています。</p>
+
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="トーク履歴のファイルを選択">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke="#06c755" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3" stroke="#06c755" stroke-width="2" stroke-linecap="round"/></svg>
+          <p class="drop-title">ファイルをここにドロップ</p>
+          <p class="drop-sub">またはクリックして .txt ファイルを選択</p>
+          <p class="fname" id="fname" hidden></p>
+        </div>
+        <input type="file" id="fileInput" accept=".txt,text/plain" hidden />
+
+        <div class="or">または、テキストを貼り付け</div>
+        <textarea id="pasteBox" placeholder="[LINE] ○○とのトーク履歴&#10;保存日時：2024/1/15 12:34&#10;&#10;2024/1/15(月)&#10;09:00&#9;名前&#9;メッセージ…&#10;のように、書き出したトーク履歴のテキストをそのまま貼り付けてください"></textarea>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="analyzeBtn">分析する</button>
+          <button type="button" class="btn-secondary" id="sampleBtn">サンプルデータで試す</button>
+          <button type="button" class="btn-ghost" id="clearBtn">クリア</button>
+        </div>
+        <div class="error" id="errorBox" role="alert"></div>
+      </section>
+
+      <!-- ============ 結果 ============ -->
+      <div id="results">
+        <div class="overview" id="overview"></div>
+
+        <section class="card" aria-label="メンバー別の数値">
+          <h2>メンバー別の数値</h2>
+          <p class="sub">トーク数＝テキストメッセージの件数。コール数には通話・応答なし・キャンセル・不在着信を含みます。</p>
+          <div class="member-grid" id="memberGrid"></div>
+        </section>
+
+        <section class="card" aria-label="言葉の傾向">
+          <h2>言葉の傾向</h2>
+          <p class="sub">各カテゴリの言葉で「始まる」発言の件数です（元の集計仕様どおり、発言の先頭にマッチした場合に数えます）。</p>
+          <div id="wordTable"></div>
+        </section>
+
+        <section class="card" aria-label="グラフ">
+          <h2>グラフ</h2>
+          <p class="sub">メンバーごとに色分けしています。トーク数はテキストメッセージの件数です。</p>
+          <div id="charts"></div>
+        </section>
+      </div>
+
+      <!-- ============ 使い方 ============ -->
+      <section class="card" aria-label="使い方">
+        <h2>使い方</h2>
+        <p class="sub">まずLINEアプリからトーク履歴を書き出します。</p>
+        <ol class="steps">
+          <li>LINEアプリで、分析したいトークを開く</li>
+          <li>画面右上のメニュー（<span class="path">≡</span>）を開く</li>
+          <li><span class="path">「設定」</span>を選ぶ</li>
+          <li><span class="path">「トーク履歴を送信」</span>をタップし、テキストファイル（.txt）として保存・共有する</li>
+          <li>このページに戻って、ファイルを選ぶ（またはテキストを貼り付ける）</li>
+          <li>「分析する」を押すと、その場で集計結果が表示されます</li>
+        </ol>
+      </section>
+
+      <section class="card" aria-label="プライバシーについて">
+        <h2>プライバシーについて</h2>
+        <div class="note-box">
+          <p>分析はすべてこのブラウザ内で完結し、読み込んだトーク履歴のデータがサーバーに送信されることはありません。結果を保存する機能もないので、ページを閉じればデータは残りません。安心してご利用ください。</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>本ページは Python ライブラリ「lib_analyze.py」の集計仕様をベースに、Web 向けに移植したものです。</p>
+        <p>LINE は LINEヤフー株式会社の商標です。本ページは非公式の個人ツールです。</p>
+      </footer>
+    </div>
+
+    <script>
+      'use strict';
+
+      /* ================= ユーティリティ ================= */
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmtNum = (n) => Math.round(n).toLocaleString('ja-JP');
+
+      // 秒 → 「2時間3分」「45分12秒」「38秒」「1日2時間」
+      function fmtDur(sec) {
+        if (sec == null || !isFinite(sec)) return '—';
+        sec = Math.round(sec);
+        const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600),
+              m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        if (d > 0) return d + '日' + h + '時間';
+        if (h > 0) return h + '時間' + m + '分';
+        if (m > 0) return m + '分' + s + '秒';
+        return s + '秒';
+      }
+      // グラフ軸ラベル用の短い表記
+      function fmtDurShort(sec) {
+        if (sec >= 3600) { const v = sec / 3600; return (Math.round(v * 10) / 10) + '時間'; }
+        if (sec >= 60) return Math.round(sec / 60) + '分';
+        return Math.round(sec) + '秒';
+      }
+      function niceCeil(v) {
+        if (!(v > 0)) return 1;
+        const p = Math.pow(10, Math.floor(Math.log10(v)));
+        const n = v / p;
+        const s = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+        return s * p;
+      }
+
+      const PALETTE = ['#06c755', '#ff8a3d', '#1f9dd1', '#e5484d', '#f2b01e', '#14b8a6', '#ec6fae', '#84a50c', '#5b8def', '#a9713f'];
+      const memberColor = (i) => PALETTE[i % PALETTE.length];
+
+      /* ================= パース（lib_analyze.py の分類フラグを踏襲） ================= */
+      const FLAG = { MSG: 0, PHOTO: 2, VIDEO: 3, STAMP: 4, CALL: 10, MISSED: 11, CANCELED: 12, NOANSWER: 13, UNSENT: 50, FILE: 60, ALBUM: 70, ALBUM_RENAME: 71, ALBUM_DELETE: 72, PAY: 90 };
+
+      function parseCallSeconds(payload) {
+        const m = payload.match(/通話時間\s*(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?/);
+        if (!m) return 0;
+        if (m[3] !== undefined) return (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]);
+        return (+m[1]) * 60 + (+m[2]);
+      }
+
+      function parseLog(text) {
+        if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // BOM除去（utf-8_sig相当）
+        const lines = text.split(/\r\n|\r|\n/);
+        const records = [];
+        let cur = null; // 現在の日付 {y, m, d}
+
+        const dateRe = /^(\d{4})\/(\d{1,2})\/(\d{1,2})\([日月火水木金土]\)/;
+        const timeHeadRe = /^(\d{1,2}):(\d{1,2})\t/;
+
+        function push(hh, mm, person, payload, flag, info) {
+          const ts = new Date(cur.y, cur.m - 1, cur.d, hh, mm);
+          records.push({ ts, year: cur.y, month: cur.m, day: cur.d, weekday: ts.getDay(), hour: hh, person, payload, flag, info });
+        }
+
+        // 先頭3行はヘッダー（[LINE] ○○とのトーク履歴／保存日時／空行）
+        for (let i = 3; i < lines.length; i++) {
+          const log = lines[i];
+          if (log === '') continue;
+
+          const dm = log.match(dateRe);
+          if (dm) { cur = { y: +dm[1], m: +dm[2], d: +dm[3] }; continue; }
+          if (!cur) continue;
+
+          // システム行（タブ1つ）：送信取消・アルバム名変更・アルバム削除
+          let sm;
+          if ((sm = log.match(/^(\d{1,2}):(\d{1,2})\t(.+?) unsent a message\./))) {
+            push(+sm[1], +sm[2], sm[3], '送信取消', FLAG.UNSENT, 0); continue;
+          }
+          if ((sm = log.match(/^(\d{1,2}):(\d{1,2})\t(.+?) changed the name of the album/))) {
+            push(+sm[1], +sm[2], sm[3], 'アルバム名を変更', FLAG.ALBUM_RENAME, 0); continue;
+          }
+          if ((sm = log.match(/^(\d{1,2}):(\d{1,2})\t(.+?) delete the album/))) {
+            push(+sm[1], +sm[2], sm[3], 'アルバムを削除', FLAG.ALBUM_DELETE, 0); continue;
+          }
+
+          if (timeHeadRe.test(log)) {
+            const parts = log.split('\t');
+            if (parts.length >= 3) {
+              const hm = parts[0].split(':');
+              const person = parts[1];
+              const payload = parts.slice(2).join('\t');
+              let flag = FLAG.MSG, info = 0;
+              // 元コードの判定順：写真→動画→スタンプ→通話→応答なし→キャンセル→不在着信→ファイル→アルバム→Pay→通常
+              if (payload.startsWith('[写真]')) flag = FLAG.PHOTO;
+              else if (payload.startsWith('[動画]')) flag = FLAG.VIDEO;
+              else if (payload.startsWith('[スタンプ]')) flag = FLAG.STAMP;
+              else if (/^通話時間\s/.test(payload)) { flag = FLAG.CALL; info = parseCallSeconds(payload); }
+              else if (payload.startsWith('応答なし')) flag = FLAG.MISSED;
+              else if (payload.startsWith('通話をキャンセルしました')) flag = FLAG.CANCELED;
+              else if (payload.startsWith('不在着信')) flag = FLAG.NOANSWER;
+              else if (payload.startsWith('[ファイル]')) flag = FLAG.FILE;
+              else if (payload.startsWith('[アルバム]')) flag = FLAG.ALBUM;
+              else if (payload.startsWith('[LINE Pay]')) flag = FLAG.PAY;
+              else info = payload.length; // 通常メッセージは文字数を記録
+              push(+hm[0], +hm[1], person, payload, flag, info);
+              continue;
+            }
+          }
+
+          // 継続行（改行を含む長文メッセージ）：前の発言に結合
+          if (!log.includes('\t') && records.length > 0) {
+            const last = records[records.length - 1];
+            last.payload += log;
+            if (last.flag === FLAG.MSG) last.info += log.length;
+          }
+        }
+        return records;
+      }
+
+      /* ================= 言葉カテゴリ（発言の先頭にマッチした場合に数える） ================= */
+      const WORD_CATS = [
+        { key: 'aisatsu', label: '挨拶', re: /^(おはよ|お早う|こんにちは|こんばん)/ },
+        { key: 'kansya',  label: '感謝', re: /^(ありがと|有難う|サンキュー|さんきゅー|さんくす|サンクス)/ },
+        { key: 'syazai',  label: '謝罪', re: /^(ごめ|すまん|すみません)/ },
+        { key: 'ai',      label: '愛',   re: /^(すき|好き|愛してる|だきしめたい|抱きしめたい|一緒|あいたい|会いたい)/ },
+        { key: 'h',       label: 'エッチ', re: /^(キス|きす|抱きたい|だきたい|セックス|せっくす|sex|えっち|エッチ)/ },
+        { key: 'keno',    label: '嫌悪', re: /^(きらい|嫌|死ね|別れたい)/ },
+      ];
+      function classifyWord(payload) {
+        for (const c of WORD_CATS) if (c.re.test(payload)) return c.key; // 元コードどおり elif（最初にマッチした1カテゴリだけ）
+        return null;
+      }
+
+      /* ================= 集計 ================= */
+      function analyze(records) {
+        const persons = [];
+        const seen = new Set();
+        for (const r of records) if (!seen.has(r.person)) { seen.add(r.person); persons.push(r.person); }
+
+        const first = records[0], last = records[records.length - 1];
+        const passday = Math.floor((last.ts - first.ts) / 86400000);
+
+        const per = {};
+        for (const p of persons) {
+          per[p] = {
+            talk: 0, photo: 0, video: 0, stamp: 0, file: 0, call: 0, pay: 0,
+            totalChar: 0, totalCallSec: 0, callDone: 0,
+            resSum: 0, resCnt: 0,
+            words: { aisatsu: 0, kansya: 0, syazai: 0, ai: 0, h: 0, keno: 0 },
+          };
+        }
+        for (const r of records) {
+          const s = per[r.person];
+          switch (r.flag) {
+            case FLAG.MSG: s.talk++; s.totalChar += r.info; break;
+            case FLAG.PHOTO: s.photo++; break;
+            case FLAG.VIDEO: s.video++; break;
+            case FLAG.STAMP: s.stamp++; break;
+            case FLAG.FILE: s.file++; break;
+            case FLAG.CALL: s.call++; s.callDone++; s.totalCallSec += r.info; break;
+            case FLAG.MISSED: case FLAG.CANCELED: case FLAG.NOANSWER: s.call++; break;
+            case FLAG.PAY: s.pay++; break;
+          }
+          const w = classifyWord(r.payload);
+          if (w) s.words[w]++;
+        }
+
+        // 平均応答時間：同一人物の連続投稿を1つにまとめ、話者が交代したときの
+        // 時間差を「応答した側」の応答時間として数える
+        const monthlyRes = {};
+        for (const p of persons) monthlyRes[p] = {};
+        let runHead = null;
+        for (const r of records) {
+          if (runHead && runHead.person !== r.person) {
+            const diff = (r.ts - runHead.ts) / 1000;
+            const s = per[r.person];
+            s.resSum += diff; s.resCnt++;
+            const mk = r.year + '-' + r.month;
+            (monthlyRes[r.person][mk] = monthlyRes[r.person][mk] || { sum: 0, cnt: 0 });
+            monthlyRes[r.person][mk].sum += diff; monthlyRes[r.person][mk].cnt++;
+            runHead = r;
+          } else if (!runHead) {
+            runHead = r;
+          }
+        }
+
+        // 月リスト（最初〜最後の月をすべて）
+        const months = [];
+        {
+          let y = first.year, m = first.month;
+          while (y < last.year || (y === last.year && m <= last.month)) {
+            months.push({ y, m, key: y + '-' + m, label: y + '/' + m });
+            m++; if (m > 12) { m = 1; y++; }
+          }
+        }
+
+        // グラフ用集計（トーク数＝テキストメッセージ）
+        const monthlyTalk = {}, hourly = {}, weekday = {};
+        for (const p of persons) {
+          monthlyTalk[p] = months.map(() => 0);
+          hourly[p] = new Array(24).fill(0);
+          weekday[p] = new Array(7).fill(0); // 月火水木金土日
+        }
+        const monthIdx = {};
+        months.forEach((mo, i) => monthIdx[mo.key] = i);
+        for (const r of records) {
+          if (r.flag !== FLAG.MSG) continue;
+          monthlyTalk[r.person][monthIdx[r.year + '-' + r.month]]++;
+          hourly[r.person][r.hour]++;
+          weekday[r.person][(r.weekday + 6) % 7]++;
+        }
+        const monthlyResAvg = {};
+        for (const p of persons) {
+          monthlyResAvg[p] = months.map((mo) => {
+            const c = monthlyRes[p][mo.key];
+            return c ? c.sum / c.cnt : null;
+          });
+        }
+
+        return { persons, per, passday, first, last, months, monthlyTalk, hourly, weekday, monthlyResAvg, total: records.length };
+      }
+
+      /* ================= グラフ描画（外部ライブラリなし・SVG） ================= */
+      const AXIS = 'var(--muted)';
+      function legendHTML(persons) {
+        return '<div class="legend">' + persons.map((p, i) =>
+          '<span class="li"><span class="sw" style="background:' + memberColor(i) + '"></span>' + esc(p) + '</span>').join('') + '</div>';
+      }
+      function thinStep(n, maxLabels) { return Math.max(1, Math.ceil(n / maxLabels)); }
+
+      // グループ棒グラフ
+      function groupedBarSVG(labels, series, opts) {
+        opts = opts || {};
+        const W = 720, H = 264, padL = 46, padR = 8, padT = 16, padB = 32;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        let maxV = 0;
+        for (const s of series) for (const v of s.values) if (v > maxV) maxV = v;
+        const yMax = niceCeil(maxV);
+        const fmtY = opts.fmtY || fmtNum;
+        let out = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opts.title || '') + '">';
+        // 横グリッド＋Y軸
+        for (let t = 0; t <= 4; t++) {
+          const v = yMax * t / 4, y = padT + plotH - plotH * t / 4;
+          out += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--grid)" stroke-width="1"/>';
+          out += '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" font-size="11" fill="' + AXIS + '" text-anchor="end">' + esc(fmtY(v)) + '</text>';
+        }
+        const groupW = plotW / labels.length;
+        const bw = Math.min(20, (groupW * 0.72) / series.length);
+        const step = thinStep(labels.length, opts.maxLabels || 12);
+        labels.forEach((lab, gi) => {
+          const gx = padL + groupW * gi + groupW / 2;
+          series.forEach((s, si) => {
+            const v = s.values[gi];
+            const bh = yMax > 0 ? (v / yMax) * plotH : 0;
+            const x = gx - (bw * series.length) / 2 + bw * si;
+            const y = padT + plotH - bh;
+            if (v > 0) out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(bh, 1.5).toFixed(1) + '" rx="2" fill="' + s.color + '"><title>' + esc(s.name) + '：' + esc(fmtY(v)) + '</title></rect>';
+            if (opts.values && v > 0) out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" font-size="10.5" fill="' + AXIS + '" text-anchor="middle">' + esc(fmtY(v)) + '</text>';
+          });
+          if (gi % step === 0 || gi === labels.length - 1) {
+            out += '<text x="' + gx.toFixed(1) + '" y="' + (H - 10) + '" font-size="11" fill="' + AXIS + '" text-anchor="middle">' + esc(lab) + '</text>';
+          }
+        });
+        out += '</svg>';
+        return out;
+      }
+
+      // 折れ線グラフ（平均応答時間の推移、null は欠測）
+      function lineSVG(labels, series, opts) {
+        opts = opts || {};
+        const W = 720, H = 264, padL = 52, padR = 14, padT = 16, padB = 32;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        let maxV = 0;
+        for (const s of series) for (const v of s.values) if (v != null && v > maxV) maxV = v;
+        const yMax = niceCeil(maxV);
+        const fmtY = opts.fmtY || fmtNum;
+        const xAt = (i) => labels.length === 1 ? padL + plotW / 2 : padL + (plotW * i) / (labels.length - 1);
+        let out = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opts.title || '') + '">';
+        for (let t = 0; t <= 4; t++) {
+          const v = yMax * t / 4, y = padT + plotH - plotH * t / 4;
+          out += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--grid)" stroke-width="1"/>';
+          out += '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" font-size="11" fill="' + AXIS + '" text-anchor="end">' + esc(fmtY(v)) + '</text>';
+        }
+        const step = thinStep(labels.length, 12);
+        labels.forEach((lab, i) => {
+          if (i % step === 0 || i === labels.length - 1) {
+            out += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 10) + '" font-size="11" fill="' + AXIS + '" text-anchor="middle">' + esc(lab) + '</text>';
+          }
+        });
+        for (const s of series) {
+          let seg = [];
+          const flush = () => {
+            if (seg.length === 1) {
+              out += '<circle cx="' + seg[0][0] + '" cy="' + seg[0][1] + '" r="3.5" fill="' + s.color + '"><title>' + esc(s.name) + '</title></circle>';
+            } else if (seg.length > 1) {
+              out += '<polyline points="' + seg.map((pt) => pt[0] + ',' + pt[1]).join(' ') + '" fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+              for (const pt of seg) out += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="3" fill="' + s.color + '"/>';
+            }
+            seg = [];
+          };
+          s.values.forEach((v, i) => {
+            if (v == null) { flush(); return; }
+            seg.push([xAt(i).toFixed(1), (padT + plotH - (v / yMax) * plotH).toFixed(1)]);
+          });
+          flush();
+        }
+        out += '</svg>';
+        return out;
+      }
+
+      /* ================= 結果表示 ================= */
+      function statTile(label, valueHTML) {
+        return '<div class="stat"><div class="s-label">' + label + '</div><div class="s-value">' + valueHTML + '</div></div>';
+      }
+
+      function render(res) {
+        const { persons, per, passday } = res;
+        const divisor = passday > 0 ? passday : 1;
+        const totalTalk = persons.reduce((a, p) => a + per[p].talk, 0);
+        const f = res.first, l = res.last;
+        const range = f.year + '/' + f.month + '/' + f.day + ' 〜 ' + l.year + '/' + l.month + '/' + l.day;
+
+        $('overview').innerHTML =
+          '<div class="ov"><div class="ov-label">分析期間</div><div class="ov-value" style="font-size:16.5px;line-height:1.45">' + range + '</div><div class="ov-note">経過日数 ' + fmtNum(passday) + ' 日</div></div>' +
+          '<div class="ov"><div class="ov-label">メンバー</div><div class="ov-value">' + persons.length + '<small> 人</small></div><div class="ov-note">' + persons.map(esc).join(' / ') + '</div></div>' +
+          '<div class="ov"><div class="ov-label">総トーク数（テキスト）</div><div class="ov-value">' + fmtNum(totalTalk) + '<small> 件</small></div><div class="ov-note">1日平均 ' + fmtNum(totalTalk / divisor) + ' 件</div></div>' +
+          '<div class="ov"><div class="ov-label">総投稿数（全種類）</div><div class="ov-value">' + fmtNum(res.total) + '<small> 件</small></div><div class="ov-note">写真・スタンプ・通話などを含む</div></div>';
+
+        $('memberGrid').innerHTML = persons.map((p, i) => {
+          const s = per[p];
+          const aveChar = s.talk > 0 ? Math.round(s.totalChar / s.talk) : null;
+          const aveCall = s.callDone > 0 ? s.totalCallSec / s.callDone : null;
+          const aveRes = s.resCnt > 0 ? s.resSum / s.resCnt : null;
+          const share = totalTalk > 0 ? Math.round((s.talk / totalTalk) * 100) : 0;
+          return '<div class="member">' +
+            '<div class="member-head"><span class="dot" style="background:' + memberColor(i) + '"></span><span class="mname">' + esc(p) + '</span><span class="mshare">トーク比率 ' + share + '%</span></div>' +
+            '<div class="stat-grid">' +
+            statTile('トーク数', fmtNum(s.talk) + '<small> 件</small>') +
+            statTile('写真', fmtNum(s.photo) + '<small> 件</small>') +
+            statTile('動画', fmtNum(s.video) + '<small> 件</small>') +
+            statTile('スタンプ', fmtNum(s.stamp) + '<small> 件</small>') +
+            statTile('ファイル', fmtNum(s.file) + '<small> 件</small>') +
+            statTile('コール数', fmtNum(s.call) + '<small> 回</small>') +
+            statTile('Pay数', fmtNum(s.pay) + '<small> 回</small>') +
+            statTile('総文字数', fmtNum(s.totalChar) + '<small> 字</small>') +
+            statTile('総通話時間', fmtDur(s.callDone > 0 ? s.totalCallSec : null)) +
+            statTile('平均文字数', aveChar == null ? '—' : fmtNum(aveChar) + '<small> 字</small>') +
+            statTile('平均通話時間', fmtDur(aveCall)) +
+            statTile('平均応答時間', fmtDur(aveRes)) +
+            statTile('1日平均トーク数', fmtNum(s.talk / divisor) + '<small> 件</small>') +
+            '<div class="stat"><div class="s-label">　</div><div class="s-value">　</div></div>' +
+            '<div class="stat"><div class="s-label">　</div><div class="s-value">　</div></div>' +
+            '</div></div>';
+        }).join('');
+
+        // 言葉テーブル
+        let wt = '<table class="words"><thead><tr><th class="name">メンバー</th>' +
+          WORD_CATS.map((c) => '<th>' + c.label + '</th>').join('') + '<th>合計</th></tr></thead><tbody>';
+        for (let i = 0; i < persons.length; i++) {
+          const s = per[persons[i]];
+          const sum = WORD_CATS.reduce((a, c) => a + s.words[c.key], 0);
+          wt += '<tr><td class="name"><span class="name-dot" style="background:' + memberColor(i) + '"></span>' + esc(persons[i]) + '</td>' +
+            WORD_CATS.map((c) => '<td class="num">' + fmtNum(s.words[c.key]) + '</td>').join('') +
+            '<td class="num">' + fmtNum(sum) + '</td></tr>';
+        }
+        wt += '</tbody></table>';
+        $('wordTable').innerHTML = wt;
+
+        // グラフ
+        const seriesOf = (table) => persons.map((p, i) => ({ name: p, color: memberColor(i), values: table[p] }));
+        const monthLabels = res.months.map((mo) => mo.label);
+        const hourLabels = Array.from({ length: 24 }, (_, h) => h + '時');
+        const wdLabels = ['月', '火', '水', '木', '金', '土', '日'];
+        $('charts').innerHTML =
+          legendHTML(persons) +
+          '<h3 class="chart-title">月ごとのトーク数</h3>' +
+          groupedBarSVG(monthLabels, seriesOf(res.monthlyTalk), { title: '月ごとのトーク数', values: res.months.length <= 8, maxLabels: 12 }) +
+          '<h3 class="chart-title">時間帯ごとのトーク数</h3>' +
+          groupedBarSVG(hourLabels, seriesOf(res.hourly), { title: '時間帯ごとのトーク数', maxLabels: 24 }) +
+          '<h3 class="chart-title">曜日ごとのトーク数</h3>' +
+          groupedBarSVG(wdLabels, seriesOf(res.weekday), { title: '曜日ごとのトーク数', values: true, maxLabels: 7 }) +
+          '<h3 class="chart-title">月ごとの平均応答時間の推移</h3>' +
+          '<p class="chart-note">話者が交代したときの時間差の平均です。応答のない月は線が途切れます。</p>' +
+          lineSVG(monthLabels, seriesOf(res.monthlyResAvg), { title: '月ごとの平均応答時間', fmtY: fmtDurShort });
+
+        $('results').classList.add('show');
+        $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      /* ================= 実行まわり ================= */
+      function showError(msg) {
+        const box = $('errorBox');
+        box.textContent = msg;
+        box.classList.add('show');
+      }
+      function hideError() { $('errorBox').classList.remove('show'); }
+
+      function runAnalysis(text) {
+        hideError();
+        let records;
+        try { records = parseLog(text); } catch (e) { records = []; }
+        if (!records || records.length === 0) {
+          showError('読み取れる発言がありませんでした。LINEの「トーク履歴を送信」で書き出した .txt ファイルか、形式が合っているか確認してください。');
+          return;
+        }
+        render(analyze(records));
+      }
+
+      function readFile(file) {
+        if (!file) return;
+        $('fname').hidden = false;
+        $('fname').textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = () => runAnalysis(String(reader.result || ''));
+        reader.onerror = () => showError('ファイルの読み込みに失敗しました。もう一度お試しください。');
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      const drop = $('drop'), fileInput = $('fileInput');
+      drop.addEventListener('click', () => fileInput.click());
+      drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+      fileInput.addEventListener('change', () => { if (fileInput.files[0]) readFile(fileInput.files[0]); fileInput.value = ''; });
+      ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('dragging'); }));
+      ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('dragging'); }));
+      drop.addEventListener('drop', (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) readFile(f);
+      });
+      document.addEventListener('dragover', (e) => e.preventDefault());
+      document.addEventListener('drop', (e) => e.preventDefault());
+
+      $('analyzeBtn').addEventListener('click', () => {
+        const text = $('pasteBox').value;
+        if (!text.trim()) { showError('テキストが貼り付けられていません。ファイルを選ぶか、トーク履歴のテキストを貼り付けてください。'); return; }
+        runAnalysis(text);
+      });
+      $('clearBtn').addEventListener('click', () => {
+        $('pasteBox').value = '';
+        $('fname').hidden = true;
+        $('results').classList.remove('show');
+        hideError();
+      });
+      $('sampleBtn').addEventListener('click', () => {
+        const sample = buildSample();
+        $('pasteBox').value = sample;
+        runAnalysis(sample);
+      });
+
+      /* ================= サンプルデータ（ダミーの2人トーク） ================= */
+      function mulberry32(a) {
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function buildSample() {
+        const rnd = mulberry32(20240115);
+        const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+        const A = 'タロウ', B = 'ハナコ';
+        const WD = ['日', '月', '火', '水', '木', '金', '土'];
+        const pad = (n) => String(n).padStart(2, '0');
+
+        const normal = [
+          '了解！', 'わかった、ありがとう', '今日は早めに帰れそう', '駅に着いたよ', 'あと10分くらいかかる',
+          'それめっちゃいいね', '笑ったｗ', '明日の予定どうなってる？', '資料送っといたよ', '週末ひま？',
+          'ラーメン食べたい気分', '電車遅れてる…', 'おつかれさま！', '今から帰るね', 'OK、その方向で進めよう',
+          '写真あとで送るね', '天気よくなってきた', 'その話、詳しく聞きたい', '予約しといたよ', '助かる〜',
+        ];
+        const catLines = [
+          'おはよう！今日もいい天気だね', 'おはよう〜よく寝た？', 'こんにちは！ランチ行こう', 'こんばんは、今日はお疲れさま',
+          'ありがとう！本当に助かった', 'ありがとうございます、確認しました', 'サンキュー！また頼むね',
+          'ごめん、少し遅れるかも', 'すみません、明日でも大丈夫ですか？', 'ごめんごめん、今見た',
+          '好きだよ、そのセンス', '会いたいな、来週会える？', '一緒に旅行いこうよ', '愛してるよ',
+          'キスしたいな', 'えっちだなぁ、もう',
+          '嫌だなぁ、その言い方', 'きらいじゃないけど今日は無理',
+        ];
+        const lines = ['[LINE] ハナコとのトーク履歴', '保存日時：2024/4/15 9:41', ''];
+        let day = new Date(2024, 0, 15);
+        const end = new Date(2024, 3, 14);
+        while (day <= end) {
+          if (rnd() >= 0.16) { // たまに会話のない日
+            lines.push(day.getFullYear() + '/' + (day.getMonth() + 1) + '/' + day.getDate() + '(' + WD[day.getDay()] + ')');
+            let mins = (7 + Math.floor(rnd() * 3)) * 60 + Math.floor(rnd() * 60);
+            const count = 2 + Math.floor(rnd() * 11);
+            let speaker = rnd() < 0.5 ? A : B;
+            for (let k = 0; k < count; k++) {
+              mins += 1 + Math.floor(rnd() * 150);
+              if (mins >= 24 * 60) break;
+              if (rnd() < 0.68) speaker = speaker === A ? B : A;
+              const hh = Math.floor(mins / 60), mm = mins % 60;
+              const t = pad(hh) + ':' + pad(mm);
+              const roll = rnd();
+              if (roll < 0.60) lines.push(t + '\t' + speaker + '\t' + pick(normal));
+              else if (roll < 0.72) lines.push(t + '\t' + speaker + '\t' + pick(catLines));
+              else if (roll < 0.78) lines.push(t + '\t' + speaker + '\t[スタンプ]');
+              else if (roll < 0.84) lines.push(t + '\t' + speaker + '\t[写真]');
+              else if (roll < 0.87) lines.push(t + '\t' + speaker + '\t[動画]');
+              else if (roll < 0.90) lines.push(t + '\t' + speaker + '\t[ファイル] 旅行プラン.pdf');
+              else if (roll < 0.945) {
+                const cs = 60 + Math.floor(rnd() * 2400);
+                const dur = cs >= 3600
+                  ? Math.floor(cs / 3600) + ':' + pad(Math.floor((cs % 3600) / 60)) + ':' + pad(cs % 60)
+                  : Math.floor(cs / 60) + ':' + pad(cs % 60);
+                lines.push(t + '\t' + speaker + '\t通話時間 ' + dur);
+              }
+              else if (roll < 0.965) lines.push(t + '\t' + speaker + '\t' + pick(['応答なし', '不在着信', '通話をキャンセルしました']));
+              else if (roll < 0.98) lines.push(t + '\t' + speaker + '\t[LINE Pay] 割り勘分を送りました');
+              else {
+                lines.push(t + '\t' + speaker + '\t週末の旅行の件、まとめるとこんな感じ。');
+                lines.push('1日目は空港に10時集合、そこから電車でホテルへ移動。');
+                lines.push('2日目は朝市に行ってから、午後はフリーにしよう。');
+              }
+            }
+            lines.push('');
+          }
+          day = new Date(day.getTime() + 86400000);
+        }
+        return lines.join('\n');
+      }
+    </script>
+  </body>
+</html>
