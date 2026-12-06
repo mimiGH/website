@@ -173,6 +173,44 @@
       .chart-svg { width: 100%; height: auto; display: block; }
       .chart-svg text { font-family: inherit; }
 
+      /* ---------- 相性分析 ---------- */
+      .compat-pick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 6px; }
+      .compat-pick .pick { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; min-width: 0; }
+      .compat-pick .pick span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+      .compat-pick select {
+        width: 100%; min-height: 44px; padding: 8px 10px;
+        border: 1px solid var(--border); border-radius: 10px;
+        background: var(--surface); color: var(--ink);
+        font-size: 15px; font-family: inherit;
+      }
+      .compat-pick select:focus { outline: 2px solid var(--line-green); outline-offset: 1px; }
+      .compat-pick .pick-x { font-size: 18px; font-weight: 800; color: var(--muted); padding-bottom: 10px; }
+      .compat-hero {
+        display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+        margin-top: 16px; padding: 18px; border-radius: 14px;
+        background: var(--surface-2); border: 1px solid var(--border);
+      }
+      .grade-badge {
+        flex: none; width: 88px; height: 88px; border-radius: 50%;
+        display: grid; place-items: center;
+        font-size: 46px; font-weight: 800; color: #fff; line-height: 1;
+      }
+      .compat-score { min-width: 0; }
+      .compat-score .cs-label { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+      .compat-score .cs-value { font-size: 56px; font-weight: 800; line-height: 1.1; }
+      .compat-score .cs-value small { font-size: 26px; font-weight: 800; }
+      .compat-score .cs-pair { font-size: 14px; font-weight: 700; word-break: break-all; }
+      .compat-comment { margin: 14px 0 0; font-size: 17px; font-weight: 800; }
+      .bar-row { margin-top: 14px; }
+      .bar-head { display: flex; align-items: baseline; gap: 8px; }
+      .bar-head .b-label { font-size: 14px; font-weight: 700; }
+      .bar-head .b-detail { font-size: 12.5px; color: var(--muted); }
+      .bar-head .b-score { margin-left: auto; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .bar-track { height: 10px; border-radius: 999px; background: var(--border); margin-top: 5px; overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 999px; background: var(--line-green); }
+      .compat-note { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
+      .compat-empty { margin-top: 14px; color: var(--muted); font-size: 14px; }
+
       /* ---------- howto / footer ---------- */
       .steps { margin: 0; padding-left: 1.4em; }
       .steps li { margin: 6px 0; }
@@ -202,6 +240,20 @@
         </span>
       </header>
 
+      <!-- ============ 使い方 ============ -->
+      <section class="card" aria-label="使い方">
+        <h2>使い方</h2>
+        <p class="sub">まずLINEアプリからトーク履歴を書き出します。</p>
+        <ol class="steps">
+          <li>LINEアプリで、分析したいトークを開く</li>
+          <li>画面右上のメニュー（<span class="path">≡</span>）を開く</li>
+          <li><span class="path">「設定」</span>を選ぶ</li>
+          <li><span class="path">「トーク履歴を送信」</span>をタップし、テキストファイル（.txt）として保存・共有する</li>
+          <li>このページに戻って、ファイルを選ぶ（またはテキストを貼り付ける）</li>
+          <li>「分析する」を押すと、その場で集計結果が表示されます</li>
+        </ol>
+      </section>
+
       <!-- ============ 入力 ============ -->
       <section class="card" aria-label="トーク履歴の入力">
         <h2>トーク履歴を読み込む</h2>
@@ -230,6 +282,17 @@
       <div id="results">
         <div class="overview" id="overview"></div>
 
+        <section class="card" id="compatCard" aria-label="相性分析">
+          <h2>相性分析</h2>
+          <p class="sub">分析したい2人を選ぶと、トーク履歴から相性スコアを計算します（初期表示は発言数の多い2人）。</p>
+          <div class="compat-pick">
+            <label class="pick"><span>1人目</span><select id="compatA"></select></label>
+            <span class="pick-x" aria-hidden="true">×</span>
+            <label class="pick"><span>2人目</span><select id="compatB"></select></label>
+          </div>
+          <div id="compatResult"></div>
+        </section>
+
         <section class="card" aria-label="メンバー別の数値">
           <h2>メンバー別の数値</h2>
           <p class="sub">トーク数＝テキストメッセージの件数。コール数には通話・応答なし・キャンセル・不在着信を含みます。</p>
@@ -248,20 +311,6 @@
           <div id="charts"></div>
         </section>
       </div>
-
-      <!-- ============ 使い方 ============ -->
-      <section class="card" aria-label="使い方">
-        <h2>使い方</h2>
-        <p class="sub">まずLINEアプリからトーク履歴を書き出します。</p>
-        <ol class="steps">
-          <li>LINEアプリで、分析したいトークを開く</li>
-          <li>画面右上のメニュー（<span class="path">≡</span>）を開く</li>
-          <li><span class="path">「設定」</span>を選ぶ</li>
-          <li><span class="path">「トーク履歴を送信」</span>をタップし、テキストファイル（.txt）として保存・共有する</li>
-          <li>このページに戻って、ファイルを選ぶ（またはテキストを貼り付ける）</li>
-          <li>「分析する」を押すと、その場で集計結果が表示されます</li>
-        </ol>
-      </section>
 
       <section class="card" aria-label="プライバシーについて">
         <h2>プライバシーについて</h2>
@@ -582,13 +631,119 @@
         return out;
       }
 
+      /* ================= 相性分析 ================= */
+      let lastRecords = null, lastRes = null;
+      const clamp100 = (v) => Math.max(0, Math.min(100, v));
+
+      // 2人の間だけの指標：応答時間（話者交代時の時間差）と通話（成立した通話のみ）
+      function pairStats(records, a, b) {
+        let resSum = 0, resCnt = 0, runHead = null;
+        let calls = 0, callSec = 0;
+        for (const r of records) {
+          if (r.person !== a && r.person !== b) continue;
+          if (runHead && runHead.person !== r.person) {
+            resSum += (r.ts - runHead.ts) / 1000; resCnt++;
+            runHead = r;
+          } else if (!runHead) {
+            runHead = r;
+          }
+          if (r.flag === FLAG.CALL) { calls++; callSec += r.info; }
+        }
+        return { resAvg: resCnt > 0 ? resSum / resCnt : null, calls, callSec };
+      }
+
+      function compatGrade(score) {
+        if (score >= 85) return { g: 'A', color: '#06c755', comment: '息ぴったり！ まるで長年の相棒みたいです。' };
+        if (score >= 70) return { g: 'B', color: '#1f9dd1', comment: 'かなり気が合う2人。会話のリズムが心地よさそうです。' };
+        if (score >= 55) return { g: 'C', color: '#b98a04', comment: 'ほどよい距離感。無理なく続く関係かもしれません。' };
+        if (score >= 40) return { g: 'D', color: '#e07b24', comment: 'もう少し歩み寄りを。連絡の間隔がカギになりそうです。' };
+        return { g: 'E', color: '#8a9a8d', comment: 'これから仲良くなれる2人。まずは一言から。' };
+      }
+
+      function renderCompat() {
+        const box = $('compatResult');
+        if (!lastRes || !lastRecords) { box.innerHTML = ''; return; }
+        const a = $('compatA').value, b = $('compatB').value;
+        if (!a || !b) { box.innerHTML = ''; return; }
+        if (a === b) {
+          box.innerHTML = '<p class="compat-empty">2人とも同じメンバーになっています。違う2人を選んでください。</p>';
+          return;
+        }
+        const { per, passday } = lastRes;
+        const sa = per[a], sb = per[b];
+        const ps = pairStats(lastRecords, a, b);
+        const divisor = passday > 0 ? passday : 1;
+        const pairTalk = sa.talk + sb.talk;
+
+        // a. 応答の速さ：平均応答時間が短いほど高い（30分で50点になる曲線）
+        const sRes = ps.resAvg == null ? 0 : 100 / (1 + ps.resAvg / 1800);
+        // b. 会話のバランス：トーク数の比率が50:50に近いほど高い
+        const sBal = pairTalk > 0 ? (Math.min(sa.talk, sb.talk) / Math.max(sa.talk, sb.talk)) * 100 : 0;
+        // c. 言葉の温かさ：挨拶・感謝・愛の割合が高く、嫌悪が少ないほど高い
+        const pos = (sa.words.aisatsu + sa.words.kansya + sa.words.ai) + (sb.words.aisatsu + sb.words.kansya + sb.words.ai);
+        const neg = sa.words.keno + sb.words.keno;
+        const sWarm = pairTalk > 0
+          ? clamp100(Math.min((pos / pairTalk) / 0.15, 1) * 100 - Math.min((neg / pairTalk) / 0.05, 1) * 40)
+          : 0;
+        // d. 通話の親密度：回数（20回で満点）と総時間（3時間で満点）の平均
+        const sCall = (Math.min(ps.calls / 20, 1) + Math.min(ps.callSec / 10800, 1)) / 2 * 100;
+        // e. 交流の活発さ：1日平均トーク数（20件で満点）と経過日数（180日で満点）の平均
+        const daily = pairTalk / divisor;
+        const sAct = (Math.min(daily / 20, 1) + Math.min(passday / 180, 1)) / 2 * 100;
+
+        const items = [
+          { label: '応答の速さ', score: sRes, detail: ps.resAvg == null ? '応答データなし' : '2人の平均応答時間 ' + fmtDur(ps.resAvg) },
+          { label: '会話のバランス', score: sBal, detail: pairTalk > 0 ? 'トーク比率 ' + Math.round((sa.talk / pairTalk) * 100) + '% : ' + Math.round((sb.talk / pairTalk) * 100) + '%' : 'トークなし' },
+          { label: '言葉の温かさ', score: sWarm, detail: 'ポジティブな言葉 ' + fmtNum(pos) + ' 件 ／ 嫌悪の言葉 ' + fmtNum(neg) + ' 件' },
+          { label: '通話の親密度', score: sCall, detail: '通話 ' + fmtNum(ps.calls) + ' 回 ・ 合計 ' + fmtDur(ps.calls > 0 ? ps.callSec : null) },
+          { label: '交流の活発さ', score: sAct, detail: '1日平均 ' + fmtNum(daily) + ' 件 ・ 経過 ' + fmtNum(passday) + ' 日' },
+        ];
+        const total = Math.round(items.reduce((s, it) => s + it.score, 0) / items.length);
+        const grade = compatGrade(total);
+
+        box.innerHTML =
+          '<div class="compat-hero">' +
+            '<div class="grade-badge" style="background:' + grade.color + '">' + grade.g + '</div>' +
+            '<div class="compat-score">' +
+              '<div class="cs-label">相性スコア</div>' +
+              '<div class="cs-value">' + total + '<small>%</small></div>' +
+              '<div class="cs-pair">' + esc(a) + ' × ' + esc(b) + '（5段階評価：' + grade.g + '）</div>' +
+            '</div>' +
+          '</div>' +
+          '<p class="compat-comment">' + esc(grade.comment) + '</p>' +
+          items.map((it) =>
+            '<div class="bar-row"><div class="bar-head">' +
+              '<span class="b-label">' + it.label + '</span>' +
+              '<span class="b-detail">' + esc(it.detail) + '</span>' +
+              '<span class="b-score">' + Math.round(it.score) + '点</span>' +
+            '</div><div class="bar-track"><div class="bar-fill" style="width:' + it.score.toFixed(1) + '%"></div></div></div>'
+          ).join('') +
+          '<p class="compat-note">※ この相性はトーク履歴のデータから計算した目安です。実際の関係を表すものではありません。エンタメとしてお楽しみください。</p>';
+      }
+
+      $('compatA').addEventListener('change', renderCompat);
+      $('compatB').addEventListener('change', renderCompat);
+
       /* ================= 結果表示 ================= */
       function statTile(label, valueHTML) {
         return '<div class="stat"><div class="s-label">' + label + '</div><div class="s-value">' + valueHTML + '</div></div>';
       }
 
       function render(res) {
+        lastRes = res;
         const { persons, per, passday } = res;
+
+        // 相性分析：発言数の多い順に並べ、上位2人を初期選択
+        const sorted = persons.slice().sort((x, y) => per[y].talk - per[x].talk);
+        const opts = sorted.map((p) => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('');
+        $('compatA').innerHTML = opts;
+        $('compatB').innerHTML = opts;
+        $('compatCard').style.display = persons.length >= 2 ? '' : 'none';
+        if (persons.length >= 2) {
+          $('compatA').value = sorted[0];
+          $('compatB').value = sorted[1];
+          renderCompat();
+        }
         const divisor = passday > 0 ? passday : 1;
         const totalTalk = persons.reduce((a, p) => a + per[p].talk, 0);
         const f = res.first, l = res.last;
@@ -677,6 +832,7 @@
           showError('読み取れる発言がありませんでした。LINEの「トーク履歴を送信」で書き出した .txt ファイルか、形式が合っているか確認してください。');
           return;
         }
+        lastRecords = records;
         render(analyze(records));
       }
 
