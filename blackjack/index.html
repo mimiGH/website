@@ -991,10 +991,7 @@
       rb.innerHTML='<div class="computing">計算中…（残りデッキ構成で再帰計算しています）</div>';
       setTimeout(function(){
         computeAnalysis();
-        if(!fromRule && window.innerWidth<=860){
-          var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          el("resultPanel").scrollIntoView({behavior: reduce?"auto":"smooth", block:"start"});
-        }
+        /* 自動スクロールは廃止（1画面レイアウトでは画面が動かない方がよい） */
       }, 30);
     }
     function computeAnalysis(){
