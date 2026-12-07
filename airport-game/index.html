@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空港タイクーン 〜放置で育てる空港〜｜みみたぶラボ</title>
+<meta name="description" content="需要に応じて滑走路やターミナルを整備し、ILSや路線誘致で発着回数を増やしていく、終わりのない空港育成放置ゲーム。基本無料。">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-LV40HNLP6F');</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+<style>
+:root{--accent:#E8730C;--accent2:#6366F1;--ink:#2b2118;--muted:#8a7a68;--line:#eadfce;--bg:#fffaf1;--card:#ffffff;--good:#2e9e5b;--bad:#d64545}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:20px 14px 48px}
+.logo{font-size:40px;color:var(--accent);text-align:center;line-height:1}
+h1{text-align:center;font-size:27px;margin:4px 0 2px}
+.sub{text-align:center;color:var(--muted);margin:0 0 18px;font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(120,80,20,.06)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#fdf6ea;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:19px;font-weight:700}
+.bar{height:10px;background:#f0e4cd;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .3s}
+.bar>i.low{background:var(--bad)}
+.weather{text-align:center;font-size:14.5px;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.fac h3{margin:0 0 2px;font-size:16.5px}
+.fac .lv{color:var(--accent);font-weight:700;font-size:13px}
+.fac p{margin:4px 0 10px;font-size:13.5px;color:#5c4c3a;min-height:44px}
+button.buy{width:100%;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 10px;font-size:14.5px;font-weight:700;cursor:pointer}
+button.buy:disabled{background:#d8cbb4;cursor:not-allowed}
+button.buy.max{background:var(--accent2)}
+.premium{border:2px solid var(--accent);background:linear-gradient(180deg,#fff6e8,#fff)}
+.premium .price{font-size:22px;font-weight:800;color:var(--accent)}
+a.pay{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:11px 28px;font-size:16px;font-weight:700;text-decoration:none}
+.badge{display:inline-block;background:var(--accent2);color:#fff;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700}
+#log{font-size:13px;max-height:150px;overflow-y:auto}
+#log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.small{font-size:12.5px;color:var(--muted)}
+.center{text-align:center}
+.danger{background:none;border:1px solid var(--bad);color:var(--bad);border-radius:999px;padding:6px 16px;cursor:pointer;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
+footer a{color:var(--accent)}
+table.legal{font-size:13px;line-height:1.8;border-collapse:collapse;margin:0 auto;text-align:left}
+table.legal th{padding-right:16px;vertical-align:top;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="logo">Ω</div>
+<h1>空港タイクーン</h1>
+<p class="sub">〜 放置で育てる、終わりのない空港 〜<br>需要に応じて滑走路・ターミナルを整備し、ILSと路線誘致で発着回数を増やそう。</p>
+
+<div class="card">
+  <div class="stats">
+    <div class="stat"><div class="k">💰 資金</div><div class="v" id="st-money">—</div></div>
+    <div class="stat"><div class="k">📈 収益 / 時</div><div class="v" id="st-rev">—</div></div>
+    <div class="stat"><div class="k">🧳 需要（旅客 / 時）</div><div class="v" id="st-demand">—</div></div>
+    <div class="stat"><div class="k">🛬 処理中（旅客 / 時）</div><div class="v" id="st-served">—</div></div>
+  </div>
+  <div style="margin-top:10px">
+    <span class="k" style="font-size:12px;color:var(--muted)">お客様満足度（処理 ÷ 需要）</span>
+    <div class="bar"><i id="st-sat" style="width:100%"></i></div>
+    <div class="small" id="st-sat-msg"></div>
+  </div>
+</div>
+
+<div class="card weather" id="weather">☀️ 天候を観測中…</div>
+
+<div class="grid" id="facilities"></div>
+
+<div class="card premium" id="premium-card"></div>
+
+<div class="card">
+  <h3 style="margin:0 0 6px">📋 空港日誌</h3>
+  <div id="log"></div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 6px">遊び方</h3>
+  <p class="small" style="margin:0">
+    需要（お客様）は時間とともに増えていきます。滑走路・ターミナル・管制などの容量が需要に追いつかないと満足度が下がり、需要の伸びが鈍ります。
+    資金を投資して容量を広げ、路線を誘致して単価と需要を伸ばしましょう。天候が悪い日は発着が減りますが、ILSを導入すると影響を受けにくくなります。
+    ゲームは自動で保存され、閉じている間も（上限8時間・効率50%で）空港は営業を続けます。
+  </p>
+  <p class="center" style="margin:12px 0 0"><button class="danger" id="reset">データをリセットする</button></p>
+</div>
+
+<section class="card">
+  <h2 style="font-size:16px;margin:0 0 8px">特定商取引法に基づく表記</h2>
+  <table class="legal">
+    <tr><th>販売事業者</th><td>mimitabu（みみたぶラボ）</td></tr>
+    <tr><th>所在地・電話番号</th><td>ご請求があった場合に遅滞なく開示いたします</td></tr>
+    <tr><th>お問い合わせ</th><td>mimitabu.lobe@gmail.com</td></tr>
+    <tr><th>販売価格</th><td>加速パック ¥100（税込）</td></tr>
+    <tr><th>商品代金以外の必要料金</th><td>なし（通信料はお客様のご負担です）</td></tr>
+    <tr><th>お支払い方法</th><td>クレジットカード等（Stripe の決済ページにて）</td></tr>
+    <tr><th>提供時期</th><td>決済完了後、ただちにブラウザ上で有効化されます</td></tr>
+    <tr><th>返品・キャンセル</th><td>デジタルコンテンツの性質上、有効化後の返金・キャンセルはお受けできません。不具合があった場合は上記メールまでご連絡ください</td></tr>
+  </table>
+</section>
+
+<footer>
+  <a href="https://www.mimitabulab.org">Ω みみたぶラボ トップへ戻る</a><br>
+  ※加速パックは、このブラウザでのみ有効化されます（ブラウザのデータ削除や端末変更で無効になる場合があります）。
+</footer>
+</div>
+
+<script>
+'use strict';
+var PAYMENT_LINK = 'https://buy.stripe.com/00w9AL38Aa8z82Z2RJabK05';
+var SAVE_KEY = 'airportTycoonSaveV1';
+var PREM_KEY = 'airportTycoonPremium';
+
+/* ---------- 定義 ---------- */
+var ILS_MUL = [1.0, 1.25, 1.5, 1.9];
+var ILS_NAME = ['未導入', 'CAT I', 'CAT II', 'CAT III'];
+var FARE = [12000, 14000, 18000, 24000, 32000, 44000];
+var ROUTE_MUL = [1, 1.7, 2.8, 4.6, 7.5, 12];
+var ROUTE_NAME = ['地方路線のみ', '国内幹線', '近距離国際線', 'アジア路線', '欧米長距離', '世界ネットワーク'];
+var ROUTE_COST = [20000000, 90000000, 400000000, 1600000000, 6500000000];
+var ILS_COST = [15000000, 60000000, 240000000];
+var WEATHERS = [
+  { name: '☀️ 快晴', mul: [1, 1, 1, 1] },
+  { name: '🌤 晴れ', mul: [1, 1, 1, 1] },
+  { name: '🌧 雨', mul: [0.8, 0.9, 0.95, 1] },
+  { name: '💨 強風', mul: [0.65, 0.8, 0.9, 0.97] },
+  { name: '🌫 濃霧', mul: [0.4, 0.65, 0.85, 0.97] }
+];
+
+function defState() {
+  return {
+    money: 30000000, totalEarned: 0, totalPax: 0,
+    runway: 1, terminal: 1, ils: 0, tower: 0, routes: 0, commerce: 0,
+    demandBase: 600, weatherIdx: 1, weatherUntil: 0,
+    lastTime: Date.now(), startedAt: Date.now(), log: []
+  };
+}
+var S = defState();
+try {
+  var raw = localStorage.getItem(SAVE_KEY);
+  if (raw) { var p = JSON.parse(raw); for (var k in defState()) if (p[k] !== undefined) S[k] = p[k]; }
+} catch (e) {}
+
+/* ---------- プレミアム ---------- */
+var premium = false;
+try {
+  if (new URLSearchParams(location.search).get('paid') === '1') localStorage.setItem(PREM_KEY, '1');
+  premium = localStorage.getItem(PREM_KEY) === '1';
+} catch (e) {}
+var PREM_MUL = premium ? 3 : 1;
+
+/* ---------- 派生値 ---------- */
+function movementCap() { return S.runway * 40 * ILS_MUL[S.ils] * (1 + 0.2 * S.tower) * WEATHERS[S.weatherIdx].mul[S.ils]; }
+function terminalCap() { return 900 * Math.pow(1.75, S.terminal - 1); }
+function demand() { return S.demandBase * ROUTE_MUL[S.routes]; }
+function served() { return Math.min(demand(), movementCap() * 110, terminalCap()); }
+function revenuePerHour() { return served() * FARE[S.routes] * (1 + 0.15 * S.commerce) * PREM_MUL; }
+
+/* ---------- コスト ---------- */
+function costOf(key) {
+  switch (key) {
+    case 'runway': return Math.floor(9000000 * Math.pow(2.1, S.runway - 1));
+    case 'terminal': return Math.floor(4500000 * Math.pow(1.95, S.terminal - 1));
+    case 'ils': return S.ils >= 3 ? null : ILS_COST[S.ils];
+    case 'tower': return S.tower >= 10 ? null : Math.floor(5500000 * Math.pow(1.8, S.tower));
+    case 'routes': return S.routes >= 5 ? null : ROUTE_COST[S.routes];
+    case 'commerce': return S.commerce >= 15 ? null : Math.floor(2500000 * Math.pow(1.65, S.commerce));
+  }
+  return null;
+}
+var FAC = [
+  { key: 'runway', icon: '🛬', name: '滑走路', lv: function () { return S.runway + ' 本'; }, desc: function () { return '発着容量 +40回/時（1本あたり）。空港の心臓部。'; } },
+  { key: 'terminal', icon: '🏢', name: 'ターミナル', lv: function () { return 'Lv.' + S.terminal; }, desc: function () { return '旅客処理容量が約1.75倍ずつ拡大。現在の容量 ' + fmtNum(terminalCap()) + ' 人/時。'; } },
+  { key: 'ils', icon: '📡', name: 'ILS（計器着陸装置）', lv: function () { return ILS_NAME[S.ils]; }, desc: function () { return '悪天候でも着陸できるように。発着容量 ×' + ILS_MUL[S.ils] + '、天候の影響も軽減。'; } },
+  { key: 'tower', icon: '🗼', name: '管制塔の強化', lv: function () { return 'Lv.' + S.tower; }, desc: function () { return '管制の効率化で発着容量 +20%/Lv（現在 ×' + (1 + 0.2 * S.tower).toFixed(1) + '）。'; } },
+  { key: 'routes', icon: '✈️', name: '路線誘致', lv: function () { return ROUTE_NAME[S.routes]; }, desc: function () { return '需要 ×' + ROUTE_MUL[S.routes] + '、運賃 ¥' + fmtNum(FARE[S.routes]) + '。新しい空路が空港を育てる。'; } },
+  { key: 'commerce', icon: '🏨', name: '商業施設・ホテル', lv: function () { return 'Lv.' + S.commerce; }, desc: function () { return '空港内消費で収益 +' + (15 * S.commerce) + '%。免税店やホテルなど。'; } }
+];
+
+/* ---------- 表示 ---------- */
+function fmtYen(n) {
+  n = Math.floor(n);
+  if (n >= 1e8) return '¥' + (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + '億';
+  if (n >= 1e4) return '¥' + (n / 1e4).toFixed(1).replace(/\.0$/, '') + '万';
+  return '¥' + n.toLocaleString('ja-JP');
+}
+function fmtNum(n) { return Math.floor(n).toLocaleString('ja-JP'); }
+function addLog(msg) {
+  var t = new Date();
+  var hh = String(t.getHours()).padStart(2, '0'), mm = String(t.getMinutes()).padStart(2, '0');
+  S.log.unshift(hh + ':' + mm + ' ' + msg);
+  S.log = S.log.slice(0, 30);
+}
+function save() { S.lastTime = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+var facEl = document.getElementById('facilities');
+facEl.innerHTML = FAC.map(function (f, i) {
+  return '<div class="card fac" style="margin:0"><h3>' + f.icon + ' ' + f.name + ' <span class="lv" id="lv-' + f.key + '"></span></h3><p id="desc-' + f.key + '"></p><button class="buy" id="buy-' + f.key + '"></button></div>';
+}).join('');
+FAC.forEach(function (f) {
+  document.getElementById('buy-' + f.key).addEventListener('click', function () { buy(f.key); });
+});
+function buy(key) {
+  var c = costOf(key);
+  if (c === null || S.money < c) return;
+  S.money -= c;
+  if (key === 'runway') { S.runway++; addLog('🛬 滑走路を増設しました（' + S.runway + '本目）'); }
+  if (key === 'terminal') { S.terminal++; addLog('🏢 ターミナルを拡張しました（Lv.' + S.terminal + '）'); }
+  if (key === 'ils') { S.ils++; addLog('📡 ILS ' + ILS_NAME[S.ils] + ' を導入しました'); }
+  if (key === 'tower') { S.tower++; addLog('🗼 管制塔を強化しました（Lv.' + S.tower + '）'); }
+  if (key === 'routes') { S.routes++; addLog('✈️ 新路線を開設！「' + ROUTE_NAME[S.routes] + '」に到達'); }
+  if (key === 'commerce') { S.commerce++; addLog('🏨 商業施設を充実させました（Lv.' + S.commerce + '）'); }
+  render();
+}
+
+function renderPremium() {
+  var el = document.getElementById('premium-card');
+  if (premium) {
+    el.innerHTML = '<h3 style="margin:0 0 4px">⚡ 加速パック有効中 <span class="badge">収益 ×3</span></h3><p class="small" style="margin:0">ご購入ありがとうございます！このブラウザでは収益が3倍で計算されています。</p>';
+  } else {
+    el.innerHTML = '<h3 style="margin:0 0 4px">⚡ 加速パック <span class="price">¥100</span>（買い切り）</h3>'
+      + '<p class="small" style="margin:4px 0 12px">収益が<strong>永続的に3倍</strong>になります。6時間かかる育成が約2〜3時間に。基本プレイは無料のまま、急ぐ人だけどうぞ。</p>'
+      + '<p class="center" style="margin:0"><a class="pay" href="' + PAYMENT_LINK + '">加速パックを購入する（¥100）</a></p>'
+      + '<p class="small center" style="margin:8px 0 0">※決済後、このページに戻ると自動で有効化されます（このブラウザのみ）。</p>';
+  }
+}
+renderPremium();
+
+function render() {
+  var d = demand(), sv = served(), sat = d > 0 ? sv / d : 1;
+  document.getElementById('st-money').textContent = fmtYen(S.money);
+  document.getElementById('st-rev').textContent = fmtYen(revenuePerHour());
+  document.getElementById('st-demand').textContent = fmtNum(d);
+  document.getElementById('st-served').textContent = fmtNum(sv);
+  var bar = document.getElementById('st-sat');
+  bar.style.width = Math.round(sat * 100) + '%';
+  bar.className = sat < 0.6 ? 'low' : '';
+  document.getElementById('st-sat-msg').textContent =
+    sat >= 0.99 ? 'お客様を全員運べています。需要がぐんぐん伸びています。' :
+    sat >= 0.6 ? '少し混み合っています。容量を増やすと需要の伸びが回復します。' :
+    '⚠ 大混雑！お客様が溢れています。滑走路・ターミナルの増強を急いで下さい。';
+  document.getElementById('weather').textContent = WEATHERS[S.weatherIdx].name + ' ― 現在の発着容量 ' + fmtNum(movementCap()) + ' 回/時';
+  FAC.forEach(function (f) {
+    document.getElementById('lv-' + f.key).textContent = f.lv();
+    document.getElementById('desc-' + f.key).textContent = f.desc();
+    var b = document.getElementById('buy-' + f.key), c = costOf(f.key);
+    if (c === null) { b.textContent = '最大まで整備済み'; b.disabled = true; b.className = 'buy max'; }
+    else { b.textContent = '整備する（' + fmtYen(c) + '）'; b.disabled = S.money < c; b.className = 'buy'; }
+  });
+  document.getElementById('log').innerHTML = S.log.map(function (x) { return '<div>' + x.replace(/</g, '&lt;') + '</div>'; }).join('') || '<div>まだ記録がありません。</div>';
+}
+
+/* ---------- オフライン収益 ---------- */
+(function offline() {
+  var elapsed = (Date.now() - (S.lastTime || Date.now())) / 1000;
+  if (elapsed > 60) {
+    var eff = Math.min(elapsed, 8 * 3600);
+    var gain = revenuePerHour() / 3600 * eff * 0.5;
+    if (gain > 0) {
+      S.money += gain; S.totalEarned += gain;
+      addLog('🌙 閉じている間も空港は営業し、' + fmtYen(gain) + ' の収益がありました（効率50%）');
+    }
+    // 需要も少し伸びている
+    S.demandBase += eff * 0.02 * ROUTE_MUL[S.routes];
+  }
+})();
+
+/* ---------- メインループ ---------- */
+var lastTick = Date.now(), saveCounter = 0;
+setInterval(function () {
+  var now = Date.now();
+  var dt = Math.min((now - lastTick) / 1000, 5); lastTick = now;
+  var sv = served(), d = demand();
+  var rev = revenuePerHour() / 3600 * dt;
+  S.money += rev; S.totalEarned += rev; S.totalPax += sv / 3600 * dt;
+  // 需要の成長：満足度が高いほど伸びる
+  var satFactor = sv >= d ? 1.5 : (sv / Math.max(d, 1) >= 0.6 ? 0.8 : 0.3);
+  S.demandBase += (0.5 + sv * 0.00005) * satFactor * dt;
+  // 天候の変化
+  if (now > S.weatherUntil) {
+    S.weatherIdx = Math.floor(Math.random() * WEATHERS.length);
+    S.weatherUntil = now + (60 + Math.random() * 90) * 1000;
+    if (WEATHERS[S.weatherIdx].mul[S.ils] < 1) addLog(WEATHERS[S.weatherIdx].name + ' ― 天候が崩れ、発着容量が落ちています');
+  }
+  if (++saveCounter >= 50) { saveCounter = 0; save(); }
+  render();
+}, 100);
+window.addEventListener('beforeunload', save);
+
+document.getElementById('reset').addEventListener('click', function () {
+  if (confirm('空港のデータをすべてリセットしますか？（加速パックの購入状態は残ります）')) {
+    var lt = S.lastTime;
+    S = defState(); S.lastTime = Date.now();
+    addLog('新しい空港の建設が始まりました');
+    save(); render();
+  }
+});
+if (!S.log.length) addLog('✈️ 小さな空港の運営が始まりました。まずは需要に応えて整備を進めましょう');
+render();
+</script>
+</body>
+</html>
