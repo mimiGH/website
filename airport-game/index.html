@@ -223,10 +223,10 @@ function buy(key) {
 function renderPremium() {
   var el = document.getElementById('premium-card');
   if (premium) {
-    el.innerHTML = '<h3 style="margin:0 0 4px">🌙 24時間運航中 <span class="badge">収益 ×3</span></h3><p class="small" style="margin:0">運航認可ありがとうございます！この空港は深夜もフル稼働し、収益が3倍で計算されています。</p>';
+    el.innerHTML = '<h3 style="margin:0 0 4px">🌙 24時間運航中 <span class="badge">収益・需要 ×3</span></h3><p class="small" style="margin:0">運航認可ありがとうございます！この空港は深夜もフル稼働し、収益と需要の伸びが3倍で計算されています。</p>';
   } else {
     el.innerHTML = '<h3 style="margin:0 0 4px">🌙 24時間運航の認可 <span class="price">¥100</span>（買い切り）</h3>'
-      + '<p class="small" style="margin:4px 0 12px">深夜帯の運航認可が下りれば、空港は24時間フル稼働。同じ設備のまま<strong>収益が永続的に3倍</strong>になります。6時間かかる育成が約2〜3時間に。基本プレイは無料のまま、急ぐ人だけどうぞ。</p>'
+      + '<p class="small" style="margin:4px 0 12px">深夜帯の運航認可が下りれば、空港は24時間フル稼働。<strong>収益と需要の伸びが永続的に3倍</strong>になります。基本プレイは無料のまま、急ぐ人だけどうぞ。</p>'
       + '<p class="center" style="margin:0"><a class="pay" href="' + PAYMENT_LINK + '">24時間運航の認可を受ける（¥100）</a></p>'
       + '<p class="small center" style="margin:8px 0 0">※決済後、このページに戻ると自動で有効化されます（このブラウザのみ）。</p>';
   }
@@ -270,7 +270,7 @@ function render() {
       addLog('🌙 閉じている間も空港は営業し、' + fmtYen(gain) + ' の収益がありました（効率50%）');
     }
     // 需要も少し伸びている
-    S.demandBase += eff * 0.04 * ROUTE_MUL[S.routes];
+    S.demandBase += eff * 0.04 * ROUTE_MUL[S.routes] * PREM_MUL;
   }
 })();
 
@@ -284,7 +284,7 @@ setInterval(function () {
   S.money += rev; S.totalEarned += rev; S.totalPax += sv / 3600 * dt;
   // 需要の成長：満足度が高いほど伸びる
   var satFactor = sv >= d ? 1.7 : (sv / Math.max(d, 1) >= 0.6 ? 0.9 : 0.4);
-  S.demandBase += (1.2 + sv * 0.0001) * satFactor * dt;
+  S.demandBase += (1.2 + sv * 0.0001) * satFactor * PREM_MUL * dt;
   // 天候の変化
   if (now > S.weatherUntil) {
     S.weatherIdx = Math.floor(Math.random() * WEATHERS.length);
