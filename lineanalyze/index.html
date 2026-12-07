@@ -576,7 +576,7 @@
          決済完了後は /lineanalyze/?paid=1 に戻る前提で、?paid=1 を検知したら
          このブラウザの localStorage に解放フラグを保存する。
          トーク履歴のデータは従来どおり外部送信しない。 */
-      const https://buy.stripe.com/8x200b24w0xZdnjdwnabK03 = 'https://buy.stripe.com/8x200b24w0xZdnjdwnabK03';
+      const PAYMENT_LINK = 'https://buy.stripe.com/8x200b24w0xZdnjdwnabK03';
       const PREMIUM_KEY = 'lineanalyze_premium_unlocked';
       try {
         if (new URLSearchParams(location.search).get('paid') === '1') {
@@ -595,8 +595,8 @@
       }
       document.querySelectorAll('.premium-cta').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (/^https?:\/\//.test(https://buy.stripe.com/8x200b24w0xZdnjdwnabK03)) {
-            location.href = https://buy.stripe.com/8x200b24w0xZdnjdwnabK03;
+          if (/^https?:\/\//.test(PAYMENT_LINK)) {
+            location.href = PAYMENT_LINK;
           } else {
             // プレースホルダの間は、案内エリアへ誘導して準備中であることを示す
             $('premiumBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
