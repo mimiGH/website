@@ -150,6 +150,212 @@
     </header>
 
     <main class="wrap">
+      <!-- Map -->
+      <section aria-labelledby="map-h">
+        <div class="sec-head"><span class="en">MAP</span><h2 id="map-h">地図から探す</h2></div>
+        <p class="sec-sub">日本地図のピンからもライブカメラを選べます。ピンを押すとカメラ名が表示され、そこから配信元のライブ映像が開きます。</p>
+        <div id="japan-cam-map" style="height:480px;max-height:70vh;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface2)"></div>
+        <p class="sec-sub" id="japan-cam-map-fallback" hidden>地図を読み込めませんでした。下の一覧からカメラをお選びください。</p>
+      </section>
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      <script>
+      (function () {
+        var fallback = document.getElementById('japan-cam-map-fallback');
+        if (typeof L === 'undefined') { fallback.hidden = false; return; }
+        var CAMS = [
+  {
+    "name": "富士山ライブカメラ（河口湖・大石公園）",
+    "place": "山梨県・富士河口湖町",
+    "lat": 35.5225,
+    "lng": 138.7427,
+    "url": "https://www.youtube.com/live/bdUbACCWmoY?si=40064XadSmjagyda"
+  },
+  {
+    "name": "富士山ライブカメラ（山中湖）",
+    "place": "山梨県・山中湖",
+    "lat": 35.425,
+    "lng": 138.87,
+    "url": "https://www.youtube.com/watch?v=Wtynp-ZWtk8"
+  },
+  {
+    "name": "世界遺産 富士山ライブカメラ（忍野八海）［4K］",
+    "place": "山梨県・忍野村",
+    "lat": 35.4603,
+    "lng": 138.8328,
+    "url": "https://www.youtube.com/live/PxzwnWh1dKk"
+  },
+  {
+    "name": "羽田空港ライブカメラ（第1ターミナル）",
+    "place": "東京都・羽田空港",
+    "lat": 35.5494,
+    "lng": 139.7848,
+    "url": "https://www.youtube.com/watch?v=2f9NOSw-FqM"
+  },
+  {
+    "name": "成田空港ライブカメラ（A滑走路）",
+    "place": "千葉県・成田空港",
+    "lat": 35.766,
+    "lng": 140.386,
+    "url": "https://www.youtube.com/watch?v=OuCbntsMsWY"
+  },
+  {
+    "name": "関西国際空港ライブカメラ",
+    "place": "大阪府・関西空港（KIX）",
+    "lat": 34.4347,
+    "lng": 135.2441,
+    "url": "https://www.youtube.com/watch?v=2gPixE3Q4Y0"
+  },
+  {
+    "name": "福岡空港ライブカメラ",
+    "place": "福岡県・福岡空港",
+    "lat": 33.5859,
+    "lng": 130.4507,
+    "url": "https://www.youtube.com/watch?v=-llqjsIQKP8"
+  },
+  {
+    "name": "JR京都駅 鉄道ライブカメラ",
+    "place": "京都府・京都駅",
+    "lat": 34.9855,
+    "lng": 135.7585,
+    "url": "https://www.youtube.com/watch?v=P8Q0sjX4YdM"
+  },
+  {
+    "name": "山陽新幹線 姫路駅ライブカメラ",
+    "place": "兵庫県・姫路駅",
+    "lat": 34.8276,
+    "lng": 134.6906,
+    "url": "https://www.youtube.com/watch?v=4bIq7lVWqEE"
+  },
+  {
+    "name": "渋谷スクランブル交差点ライブカメラ",
+    "place": "東京都・渋谷",
+    "lat": 35.6595,
+    "lng": 139.7005,
+    "url": "https://www.youtube.com/watch?v=dfVK7ld38Ys"
+  },
+  {
+    "name": "道頓堀ライブカメラ（24時間）",
+    "place": "大阪府・道頓堀",
+    "lat": 34.6687,
+    "lng": 135.5012,
+    "url": "https://www.youtube.com/watch?v=7ls-RzfPWKU"
+  },
+  {
+    "name": "浅草・雷門前ライブカメラ",
+    "place": "東京都・浅草",
+    "lat": 35.7112,
+    "lng": 139.7964,
+    "url": "https://www.youtube.com/watch?v=XN_rfP96Nvc"
+  },
+  {
+    "name": "横浜みなとみらいライブカメラ",
+    "place": "神奈川県・横浜市",
+    "lat": 35.4549,
+    "lng": 139.6315,
+    "url": "https://www.youtube.com/watch?v=R8Oc0_dOZZw"
+  },
+  {
+    "name": "横浜汽車道ライブカメラ",
+    "place": "神奈川県・横浜市",
+    "lat": 35.4518,
+    "lng": 139.6394,
+    "url": "https://www.youtube.com/watch?v=ykVgQ3-P9Vk"
+  },
+  {
+    "name": "札幌・狸小路交差点ライブカメラ",
+    "place": "北海道・札幌市",
+    "lat": 43.0578,
+    "lng": 141.353,
+    "url": "https://www.youtube.com/watch?v=MU_VWWh_Y94"
+  },
+  {
+    "name": "札幌・宮の森ライブカメラ",
+    "place": "北海道・札幌市",
+    "lat": 43.0597,
+    "lng": 141.3048,
+    "url": "https://www.youtube.com/watch?v=V3m1z-Om5Qg"
+  },
+  {
+    "name": "小樽運河ライブカメラ",
+    "place": "北海道・小樽市",
+    "lat": 43.1932,
+    "lng": 141.0036,
+    "url": "https://www.stv.jp/webcam/otaru/index.html"
+  },
+  {
+    "name": "桜島ライブカメラ",
+    "place": "鹿児島県・桜島",
+    "lat": 31.593,
+    "lng": 130.657,
+    "url": "https://www.youtube.com/watch?v=ofPnqExzc_I"
+  },
+  {
+    "name": "気象庁 監視カメラ画像（桜島・中央港新町）",
+    "place": "鹿児島県・桜島",
+    "lat": 31.575,
+    "lng": 130.568,
+    "url": "https://ds.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=50602"
+  },
+  {
+    "name": "気象庁 監視カメラ画像（阿蘇山・南阿蘇村2）",
+    "place": "熊本県・阿蘇山",
+    "lat": 32.884,
+    "lng": 131.085,
+    "url": "https://www.data.jma.go.jp/vois/data/obs/volcam/volcam.php?VC=50303"
+  },
+  {
+    "name": "ライブカメラ（江戸川）｜国土交通省",
+    "place": "千葉県・埼玉県・東京都",
+    "lat": 35.788,
+    "lng": 139.903,
+    "url": "https://www.ktr.mlit.go.jp/edogawa/edogawa01331.html"
+  },
+  {
+    "name": "那覇・国際通りライブカメラ〈安里三差路側〉",
+    "place": "沖縄県・那覇市",
+    "lat": 26.2162,
+    "lng": 127.6862,
+    "url": "https://www.youtube.com/watch?v=ZBBezhwzCzY"
+  },
+  {
+    "name": "那覇・国際通りライブカメラ〈県庁北口側〉",
+    "place": "沖縄県・那覇市",
+    "lat": 26.2129,
+    "lng": 127.6792,
+    "url": "https://www.youtube.com/watch?v=g1kiB4Ve4yQ"
+  },
+  {
+    "name": "那覇市内ライブカメラ（ゆいレール）",
+    "place": "沖縄県・那覇市",
+    "lat": 26.2145,
+    "lng": 127.6828,
+    "url": "https://www.youtube.com/watch?v=6HYjCFkmDPA&pp=0gcJCTYMAYcqIYzv"
+  }
+];
+        try {
+          var map = L.map('japan-cam-map').setView([37.5, 138.5], 5);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+          }).addTo(map);
+          var pinIcon = L.divIcon({
+            className: 'cam-pin',
+            html: '<span style="display:block;width:18px;height:18px;border-radius:50% 50% 50% 0;background:#c8401f;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);transform:rotate(-45deg)"></span>',
+            iconSize: [18, 18],
+            iconAnchor: [9, 16],
+            popupAnchor: [0, -14]
+          });
+          CAMS.forEach(function (c) {
+            var html = '<strong>' + c.name + '</strong><br>' + c.place + '<br><a href="' + c.url + '" target="_blank" rel="noopener" style="color:#c8401f;font-weight:700">ライブを見る</a>';
+            L.marker([c.lat, c.lng], { icon: pinIcon }).addTo(map).bindPopup(html);
+          });
+        } catch (e) {
+          fallback.hidden = false;
+        }
+      })();
+      </script>
+
       <!-- Featured -->
       <section aria-labelledby="feat-h">
         <div class="sec-head"><span class="en">FEATURED</span><h2 id="feat-h">まず見たい、定番の景色</h2></div>
