@@ -210,91 +210,6 @@
       .compat-note { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
       .compat-empty { margin-top: 14px; color: var(--muted); font-size: 14px; }
 
-      /* ---------- プレミアム ---------- */
-      .premium-tag {
-        display: inline-block; vertical-align: 2px; margin-left: 8px;
-        padding: 2px 9px; border-radius: 999px;
-        background: #fdf3d7; color: #8a6100; border: 1px solid #ecd28a;
-        font-size: 11.5px; font-weight: 800; letter-spacing: .04em;
-      }
-      @media (prefers-color-scheme: dark) { .premium-tag { background: #3a2f10; color: #f2cd6b; border-color: #6b5518; } }
-      .premium-wrap { position: relative; }
-      #results.is-locked .premium-content {
-        filter: blur(9px) saturate(.85);
-        pointer-events: none; user-select: none;
-        max-height: 340px; overflow: hidden;
-      }
-      #results.is-locked .blur-value { filter: blur(5px); user-select: none; }
-      .premium-overlay {
-        display: none;
-        position: absolute; inset: 0; z-index: 2;
-        align-items: center; justify-content: center;
-        padding: 16px; text-align: center;
-      }
-      #results.is-locked .premium-overlay { display: flex; }
-      .overlay-box {
-        display: flex; flex-direction: column; align-items: center; gap: 6px;
-        background: color-mix(in srgb, var(--surface) 88%, transparent);
-        border: 1px solid var(--border); border-radius: 14px;
-        padding: 16px 20px; box-shadow: var(--shadow);
-        max-width: 340px;
-      }
-      .overlay-box .lock-ic {
-        width: 38px; height: 38px; border-radius: 50%;
-        background: #fdf3d7; display: grid; place-items: center;
-      }
-      @media (prefers-color-scheme: dark) { .overlay-box .lock-ic { background: #3a2f10; } }
-      .overlay-box .ov-title { font-weight: 800; font-size: 15px; }
-      .overlay-box .ov-text { font-size: 12.5px; color: var(--muted); margin: 0; }
-      .overlay-box button { min-height: 40px; padding: 8px 16px; font-size: 13.5px; margin-top: 4px; }
-
-      .premium-banner {
-        border: 2px solid #ecd28a;
-        background: #fffdf4;
-      }
-      @media (prefers-color-scheme: dark) { .premium-banner { background: var(--surface); border-color: #6b5518; } }
-      .premium-banner h2 { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-      .premium-price { font-size: 26px; font-weight: 800; }
-      .premium-price small { font-size: 14px; font-weight: 700; color: var(--muted); }
-      .premium-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
-      @media (min-width: 700px) { .premium-list { grid-template-columns: 1fr 1fr; } }
-      .premium-list li {
-        display: flex; gap: 11px; align-items: flex-start;
-        background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-        padding: 13px 14px;
-      }
-      .premium-list .p-num {
-        flex: none; width: 28px; height: 28px; border-radius: 50%;
-        background: var(--line-green); color: #fff;
-        display: grid; place-items: center; font-weight: 800; font-size: 14px;
-      }
-      .premium-list .p-name { font-weight: 800; font-size: 15px; display: block; }
-      .premium-list .p-desc { font-size: 13px; color: var(--muted); display: block; margin-top: 1px; }
-      .btn-premium {
-        background: #e8a908; color: #241a00; border: none;
-        font-size: 16px; padding: 13px 26px;
-      }
-      .btn-premium:hover { background: #cf9605; }
-      .premium-fine { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-      .pay-notice {
-        display: none; margin-top: 12px; padding: 11px 14px; border-radius: 10px;
-        background: var(--accent-soft); font-size: 13.5px; font-weight: 600;
-      }
-      .pay-notice.show { display: block; }
-      .unlocked-note {
-        margin-top: 18px; padding: 12px 16px; border-radius: 14px;
-        background: var(--accent-soft); color: var(--line-green-dark);
-        font-size: 14px; font-weight: 700; text-align: center;
-      }
-      @media (prefers-color-scheme: dark) { .unlocked-note { color: #4fe38a; } }
-      .paid-notice {
-        display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px;
-        background: var(--accent-soft); color: var(--line-green-dark);
-        font-size: 14px; font-weight: 700;
-      }
-      @media (prefers-color-scheme: dark) { .paid-notice { color: #4fe38a; } }
-      .paid-notice.show { display: block; }
-
       /* 応答時間ランキング */
       .res-rank { display: grid; gap: 8px; margin-top: 4px; }
       .res-row {
@@ -310,15 +225,6 @@
       .res-row .r-name { font-weight: 800; word-break: break-all; }
       .res-row .r-cnt { font-size: 12px; color: var(--muted); display: block; }
       .res-row .r-val { margin-left: auto; font-size: 19px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-      /* ---------- 特商法表記 ---------- */
-      .tokusho { text-align: left; }
-      .tokusho dl { margin: 0; display: grid; gap: 0; font-size: 13.5px; }
-      .tokusho .t-row { display: grid; grid-template-columns: 118px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
-      .tokusho .t-row:last-child { border-bottom: none; }
-      .tokusho dt { font-weight: 800; color: var(--muted); }
-      .tokusho dd { margin: 0; }
-      @media (max-width: 480px) { .tokusho .t-row { grid-template-columns: 96px 1fr; } }
 
       /* ---------- howto / footer ---------- */
       .steps { margin: 0; padding-left: 1.4em; }
@@ -350,7 +256,7 @@
           </span>
           LINEトーク分析
         </h1>
-        <p>LINEアプリの「トーク履歴を送信」で書き出したテキストファイルを読み込んで、トーク数・文字数・応答時間・言葉の傾向などを集計します。2人のトークでもグループトークでもOK。ほぼ全機能が無料で使えて、プレミアムは最後の「相性分析」だけです。</p>
+        <p>LINEアプリの「トーク履歴を送信」で書き出したテキストファイルを読み込んで、トーク数・文字数・応答時間・言葉の傾向・相性分析などを集計します。2人のトークでもグループトークでもOK。全機能が無料で使えます。</p>
         <span class="privacy-chip">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           分析はすべてこのブラウザ内で完結します
@@ -392,7 +298,6 @@
           <button type="button" class="btn-secondary" id="sampleBtn">サンプルデータで試す</button>
           <button type="button" class="btn-ghost" id="clearBtn">クリア</button>
         </div>
-        <div class="paid-notice" id="paidNotice" role="status">プレミアムが解放されました。分析すると、最後の「相性分析」がそのまま表示されます。その他の機能はもともとすべて無料でご利用いただけます。</div>
         <div class="error" id="errorBox" role="alert"></div>
       </section>
 
@@ -400,32 +305,9 @@
       <div id="results">
         <div class="overview" id="overview"></div>
 
-        <div class="unlocked-note" id="unlockedNote" hidden>プレミアム解放済み — 最後の「相性分析」も表示されています（その他の機能はすべて無料です）</div>
-
-        <!-- ============ プレミアム案内（未解放時のみ表示） ============ -->
-        <section class="card premium-banner" id="premiumBanner" aria-label="プレミアムのご案内">
-          <h2>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#e8a908"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#e8a908" stroke-width="2.4" fill="none"/><circle cx="12" cy="15" r="1.8" fill="#fff"/></svg>
-            プレミアムは、最後の「相性分析」だけ
-          </h2>
-          <p class="sub">ほぼ全機能が無料で使えます。メンバー別の数値、平均応答時間の詳細、言葉の傾向、時間帯別・曜日別グラフなどはすべて無料です。有料なのは、このページ最後の「相性分析」1項目だけです。</p>
-          <ul class="premium-list" style="grid-template-columns:1fr">
-            <li>
-              <span class="p-num" aria-hidden="true">1</span>
-              <span><span class="p-name">相性分析（ページ最後のセクション）</span><span class="p-desc">2人の相性スコアと A〜E の5段階判定。「応答の速さ」「会話のバランス」「言葉の温かさ」「通話の親密度」「交流の活発さ」の5項目の内訳グラフ付きです。あなたのトーク履歴からすでに計算されていて、解放するとぼかしが外れてそのまま見られます（データが外部に送信されることはありません）。</span></span>
-            </li>
-          </ul>
-          <div class="btn-row" style="align-items:center">
-            <button type="button" class="btn-premium premium-cta">¥250（買い切り）で解放</button>
-            <span class="premium-price">¥250 <small>税込・1回払い／月額ではありません</small></span>
-          </div>
-          <p class="premium-fine">解放は決済完了後、ただちにこのブラウザ上で行われます。解放状態はこのブラウザに保存されるため、別の端末・ブラウザでは表示されません。</p>
-          <div class="pay-notice" id="payNotice" role="status">決済ページは現在準備中です。公開まで今しばらくお待ちください。無料機能はそのままご利用いただけます。</div>
-        </section>
-
         <section class="card" aria-label="メンバー別の数値">
           <h2>メンバー別の数値</h2>
-          <p class="sub">トーク数＝テキストメッセージの件数。コール数には通話・応答なし・キャンセル・不在着信を含みます。平均応答時間も含め、すべて無料で表示します。</p>
+          <p class="sub">トーク数＝テキストメッセージの件数。コール数には通話・応答なし・キャンセル・不在着信を含みます。</p>
           <div class="member-grid" id="memberGrid"></div>
         </section>
 
@@ -443,32 +325,20 @@
 
         <section class="card" aria-label="グラフ">
           <h2>グラフ</h2>
-          <p class="sub">メンバーごとに色分けしています。トーク数はテキストメッセージの件数です。月ごと・時間帯別・曜日別のトーク数と、月ごとの平均応答時間の推移をすべて無料で表示します。</p>
+          <p class="sub">メンバーごとに色分けしています。トーク数はテキストメッセージの件数です。月ごと・時間帯別・曜日別のトーク数と、月ごとの平均応答時間の推移を表示します。</p>
           <div id="chartsFree"></div>
-          <div id="chartsPremium" style="margin-top:6px"></div>
+          <div id="chartsMore" style="margin-top:6px"></div>
         </section>
 
         <section class="card" id="compatCard" aria-label="相性分析">
-          <h2>相性分析<span class="premium-tag">プレミアム</span></h2>
-          <p class="sub">このページで唯一のプレミアム項目です。分析したい2人を選ぶと、トーク履歴から相性スコアを計算します（初期表示は発言数の多い2人）。</p>
-          <div class="premium-wrap">
-            <div class="premium-content">
-              <div class="compat-pick">
-                <label class="pick"><span>1人目</span><select id="compatA"></select></label>
-                <span class="pick-x" aria-hidden="true">×</span>
-                <label class="pick"><span>2人目</span><select id="compatB"></select></label>
-              </div>
-              <div id="compatResult"></div>
-            </div>
-            <div class="premium-overlay" aria-hidden="true">
-              <div class="overlay-box">
-                <span class="lock-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#b98a04"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#b98a04" stroke-width="2.4" fill="none"/></svg></span>
-                <span class="ov-title">相性スコアはプレミアムで表示</span>
-                <p class="ov-text">スコアと A〜E 判定、5項目の内訳が見られます。</p>
-                <button type="button" class="btn-premium premium-cta">¥250で解放する</button>
-              </div>
-            </div>
+          <h2>相性分析</h2>
+          <p class="sub">分析したい2人を選ぶと、トーク履歴から相性スコアを計算します（初期表示は発言数の多い2人）。相性スコアと A〜E の5段階判定、「応答の速さ」「会話のバランス」「言葉の温かさ」「通話の親密度」「交流の活発さ」の5項目の内訳を表示します。</p>
+          <div class="compat-pick">
+            <label class="pick"><span>1人目</span><select id="compatA"></select></label>
+            <span class="pick-x" aria-hidden="true">×</span>
+            <label class="pick"><span>2人目</span><select id="compatB"></select></label>
           </div>
+          <div id="compatResult"></div>
         </section>
       </div>
 
@@ -479,18 +349,8 @@
         </div>
       </section>
 
-      <section class="card tokusho" aria-label="特定商取引法に基づく表記">
-        <h2 style="font-size:16px">特定商取引法に基づく表記（プレミアムについて）</h2>
-        <dl>
-          <div class="t-row"><dt>販売事業者</dt><dd>mimitabu（みみたぶラボ）</dd></div>
-          <div class="t-row"><dt>販売価格</dt><dd>¥250（税込）・1回払い（買い切り）</dd></div>
-          <div class="t-row"><dt>提供時期</dt><dd>決済完了後、ただちにブラウザ上で「相性分析」が解放されます</dd></div>
-          <div class="t-row"><dt>返金について</dt><dd>デジタルコンテンツの性質上、解放後の返金はできません。不具合がある場合は下記までご連絡ください。</dd></div>
-          <div class="t-row"><dt>お問い合わせ</dt><dd>mimitabu.lobe@gmail.com</dd></div>
-        </dl>
-      </section>
-
       <footer>
+        <p>運営：みみたぶラボ</p>
         <p>本ページは Python ライブラリ「lib_analyze.py」の集計仕様をベースに、Web 向けに移植したものです。</p>
         <p>LINE は LINEヤフー株式会社の商標です。本ページは非公式の個人ツールです。</p>
       </footer>
@@ -528,40 +388,6 @@
         const s = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
         return s * p;
       }
-
-      /* ================= プレミアム（買い切り ¥250） =================
-         決済リンクは公開時に実際の Stripe Payment Link に差し替えるプレースホルダ。
-         決済完了後は /lineanalyze/?paid=1 に戻る前提で、?paid=1 を検知したら
-         このブラウザの localStorage に解放フラグを保存する。
-         トーク履歴のデータは従来どおり外部送信しない。 */
-      const __PAYMENT_LINK__ = 'https://buy.stripe.com/8x200b24w0xZdnjdwnabK03';
-      const PREMIUM_KEY = 'lineanalyze_premium_unlocked';
-      try {
-        if (new URLSearchParams(location.search).get('paid') === '1') {
-          localStorage.setItem(PREMIUM_KEY, '1');
-          $('paidNotice').classList.add('show');
-        }
-      } catch (e) { /* localStorage が使えない環境では未解放として扱う */ }
-      function isPremium() {
-        try { return localStorage.getItem(PREMIUM_KEY) === '1'; } catch (e) { return false; }
-      }
-      function applyPremiumState() {
-        const unlocked = isPremium();
-        $('results').classList.toggle('is-locked', !unlocked);
-        $('premiumBanner').hidden = unlocked;
-        $('unlockedNote').hidden = !unlocked;
-      }
-      document.querySelectorAll('.premium-cta').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (/^https?:\/\//.test(__PAYMENT_LINK__)) {
-            location.href = __PAYMENT_LINK__;
-          } else {
-            // プレースホルダの間は、案内エリアへ誘導して準備中であることを示す
-            $('premiumBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            $('payNotice').classList.add('show');
-          }
-        });
-      });
 
       const PALETTE = ['#06c755', '#ff8a3d', '#1f9dd1', '#e5484d', '#f2b01e', '#14b8a6', '#ec6fae', '#84a50c', '#5b8def', '#a9713f'];
       const memberColor = (i) => PALETTE[i % PALETTE.length];
@@ -1013,7 +839,7 @@
         ).join('') + '</div>' +
         '<p class="compat-note">話者が交代したとき、次に発言した側の「応答」として、その時間差を平均したものです。</p>';
 
-        // グラフ：月ごと・時間帯別・曜日別・応答時間の推移すべて無料
+        // グラフ：月ごと・時間帯別・曜日別・応答時間の推移
         const seriesOf = (table) => persons.map((p, i) => ({ name: p, color: memberColor(i), values: table[p] }));
         const monthLabels = res.months.map((mo) => mo.label);
         const hourLabels = Array.from({ length: 24 }, (_, h) => h + '時');
@@ -1022,7 +848,7 @@
           legendHTML(persons) +
           '<h3 class="chart-title">月ごとのトーク数</h3>' +
           groupedBarSVG(monthLabels, seriesOf(res.monthlyTalk), { title: '月ごとのトーク数', values: res.months.length <= 8, maxLabels: 12 });
-        $('chartsPremium').innerHTML =
+        $('chartsMore').innerHTML =
           '<h3 class="chart-title">時間帯ごとのトーク数</h3>' +
           groupedBarSVG(hourLabels, seriesOf(res.hourly), { title: '時間帯ごとのトーク数', maxLabels: 24 }) +
           '<h3 class="chart-title">曜日ごとのトーク数</h3>' +
@@ -1030,8 +856,6 @@
           '<h3 class="chart-title">月ごとの平均応答時間の推移</h3>' +
           '<p class="chart-note">話者が交代したときの時間差の平均です。応答のない月は線が途切れます。</p>' +
           lineSVG(monthLabels, seriesOf(res.monthlyResAvg), { title: '月ごとの平均応答時間', fmtY: fmtDurShort });
-
-        applyPremiumState();
 
         $('results').classList.add('show');
         $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
