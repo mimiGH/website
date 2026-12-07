@@ -187,8 +187,8 @@ var FAC = [
 /* ---------- 表示 ---------- */
 function fmtYen(n) {
   n = Math.floor(n);
-  if (n >= 1e8) return '¥' + (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + '億';
-  if (n >= 1e4) return '¥' + (n / 1e4).toFixed(1).replace(/\.0$/, '') + '万';
+  if (n >= 1e8) return '¥' + (n / 1e8).toFixed(1) + '億';
+  if (n >= 1e4) return '¥' + (n / 1e4).toFixed(1) + '万';
   return '¥' + n.toLocaleString('ja-JP');
 }
 function fmtNum(n) { return Math.floor(n).toLocaleString('ja-JP'); }
