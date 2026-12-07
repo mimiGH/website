@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="ワイキキ、パリ、ナミブ砂漠、オーロラ、ISSまで。世界各地の「今」を映すライブカメラへの直リンク集。地図のピンからも探せます。" />
+    <link rel="icon" href="data:," />
+    <title>世界ライブカメラリンク集｜みみたぶラボ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+      :root {
+        --bg: #fff7ee;
+        --bg-soft: #fdeeda;
+        --surface: #ffffff;
+        --ink: #33231a;
+        --muted: #84634c;
+        --accent: #dd5f00;
+        --accent-strong: #b34c00;
+        --accent-soft: #ffe3c2;
+        --line: #f0dcc4;
+        --japan: #1d5fae;
+        --live: #d92c2c;
+        --shadow: 0 10px 30px rgba(146, 74, 10, 0.12);
+        --map-bg: #e8f0ee;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c110a;
+          --bg-soft: #2a190d;
+          --surface: #2b1a0f;
+          --ink: #f8ead9;
+          --muted: #cfa984;
+          --accent: #ff8b3d;
+          --accent-strong: #ffa25e;
+          --accent-soft: #4a2a10;
+          --line: #4a2f1a;
+          --japan: #6db3f2;
+          --live: #ff6b5e;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+          --map-bg: #14201d;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--accent-strong); }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        background:
+          radial-gradient(640px 300px at 88% -60px, var(--accent-soft), transparent 70%),
+          linear-gradient(180deg, var(--bg-soft), var(--bg));
+        border-bottom: 1px solid var(--line);
+        padding: 52px 0 40px;
+      }
+      .hero h1 {
+        margin: 0 0 14px;
+        font-size: clamp(30px, 6vw, 46px);
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        line-height: 1.25;
+      }
+      .hero h1 .accent { color: var(--accent); }
+      .hero .lead {
+        margin: 0;
+        max-width: 720px;
+        font-size: clamp(15px, 2.6vw, 17px);
+        color: var(--ink);
+      }
+      .hero .lead strong { color: var(--accent-strong); }
+      .stats {
+        display: flex; flex-wrap: wrap; gap: 10px;
+        margin-top: 24px; padding: 0; list-style: none;
+      }
+      .stats li {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13.5px; font-weight: 700;
+        box-shadow: var(--shadow);
+      }
+      .live-dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        background: var(--live);
+        box-shadow: 0 0 0 0 rgba(217, 44, 44, 0.45);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(217, 44, 44, 0.45); }
+        70% { box-shadow: 0 0 0 8px rgba(217, 44, 44, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(217, 44, 44, 0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .live-dot { animation: none; }
+        html { scroll-behavior: auto; }
+      }
+
+      /* ---------- Map ---------- */
+      .map-section { padding: 36px 0 8px; }
+      .section-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+      .section-head h2 { margin: 0; font-size: clamp(21px, 4vw, 27px); font-weight: 900; }
+      .section-head p { margin: 0; color: var(--muted); font-size: 14px; }
+      #map {
+        height: 520px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        background: var(--map-bg);
+        z-index: 0;
+      }
+      @media (max-width: 640px) { #map { height: 400px; border-radius: 14px; } }
+      .map-note { margin: 10px 2px 0; font-size: 13px; color: var(--muted); }
+      .pin {
+        width: 26px; height: 26px; border-radius: 50% 50% 50% 4px;
+        transform: rotate(-45deg);
+        background: var(--accent);
+        border: 2.5px solid #fff;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .pin::after {
+        content: ""; width: 9px; height: 9px; border-radius: 50%; background: #fff;
+      }
+      .pin-japan {
+        background: var(--japan);
+        color: #fff; font-size: 12px; font-weight: 900;
+      }
+      .pin-japan::after { content: "日"; width: auto; height: auto; background: none; transform: rotate(45deg); }
+      .leaflet-popup-content-wrapper {
+        background: var(--surface); color: var(--ink);
+        border-radius: 12px; box-shadow: var(--shadow);
+      }
+      .leaflet-popup-tip { background: var(--surface); }
+      .leaflet-popup-content { margin: 14px 16px; font-family: inherit; line-height: 1.6; }
+      .pop-name { font-weight: 900; font-size: 15.5px; margin: 0 0 2px; }
+      .pop-area { color: var(--muted); font-size: 12.5px; margin: 0 0 6px; }
+      .pop-desc { font-size: 13px; margin: 0 0 10px; }
+      .pop-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--accent); color: #fff !important;
+        font-weight: 700; font-size: 13.5px; text-decoration: none;
+        padding: 7px 14px; border-radius: 999px; min-height: 36px;
+      }
+      .map-fallback {
+        display: none;
+        border: 1px dashed var(--line); border-radius: 14px;
+        padding: 22px; text-align: center; color: var(--muted); font-size: 14px;
+        background: var(--surface);
+      }
+
+      /* ---------- Region nav ---------- */
+      .region-nav {
+        position: sticky; top: 0; z-index: 500;
+        background: var(--bg);
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--line);
+        margin-top: 28px;
+      }
+      .region-nav .wrap { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+      .region-nav .wrap::-webkit-scrollbar { display: none; }
+      .region-nav a {
+        flex: 0 0 auto;
+        display: inline-flex; align-items: center;
+        min-height: 38px; padding: 4px 16px;
+        border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface); color: var(--ink);
+        font-size: 14px; font-weight: 700; text-decoration: none;
+      }
+      .region-nav a:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+      /* ---------- Cards ---------- */
+      .region { padding: 38px 0 6px; scroll-margin-top: 76px; }
+      .region h2 {
+        margin: 0 0 4px; font-size: clamp(20px, 4vw, 26px); font-weight: 900;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .region h2 .count {
+        font-size: 12.5px; font-weight: 700; color: var(--accent-strong);
+        background: var(--accent-soft); border-radius: 999px; padding: 2px 10px;
+      }
+      .region .region-lead { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+      .grid {
+        display: grid; gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      }
+      @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px 20px 16px;
+        box-shadow: var(--shadow);
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .card .place { margin: 0; font-size: 18.5px; font-weight: 900; line-height: 1.4; }
+      .card .area { margin: 0; color: var(--muted); font-size: 13px; font-weight: 500; }
+      .card .desc { margin: 4px 0 0; font-size: 14.5px; flex: 1; }
+      .card .meta {
+        display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+        margin-top: 10px; font-size: 12.5px; color: var(--muted);
+      }
+      .card .meta .src::before { content: "配信元："; }
+      .card .meta .clock { font-variant-numeric: tabular-nums; }
+      .card .meta .clock::before { content: "現地時刻 "; }
+      .card .actions { display: flex; gap: 8px; margin-top: 12px; }
+      .btn-live {
+        flex: 1;
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        min-height: 44px; padding: 8px 14px;
+        background: var(--accent); color: #fff; border-radius: 10px;
+        font-weight: 700; font-size: 15px; text-decoration: none;
+      }
+      .btn-live:hover { background: var(--accent-strong); }
+      .btn-map {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 44px; padding: 8px 14px;
+        background: var(--bg-soft); color: var(--accent-strong);
+        border: 1px solid var(--line); border-radius: 10px;
+        font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit;
+      }
+      .btn-map:hover { border-color: var(--accent); }
+
+      /* ---------- Japan banner ---------- */
+      .japan-banner {
+        margin-top: 42px;
+        background: linear-gradient(120deg, #17457c, #1d5fae);
+        color: #fff; border-radius: 18px;
+        padding: 26px 26px 22px;
+        display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center;
+        box-shadow: var(--shadow);
+      }
+      .japan-banner .txt { flex: 1 1 320px; }
+      .japan-banner h2 { margin: 0 0 4px; font-size: 21px; font-weight: 900; }
+      .japan-banner p { margin: 0; font-size: 14px; opacity: 0.92; }
+      .japan-banner a {
+        display: inline-flex; align-items: center; min-height: 46px;
+        background: #fff; color: #17457c; font-weight: 700; font-size: 15px;
+        padding: 8px 20px; border-radius: 999px; text-decoration: none;
+      }
+
+      /* ---------- Notes / footer ---------- */
+      .notes { padding: 44px 0 10px; }
+      .notes-box {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 22px 24px; box-shadow: var(--shadow);
+      }
+      .notes-box h2 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
+      .notes-box p { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
+      .notes-box p:last-child { margin-bottom: 0; }
+      footer {
+        margin-top: 44px; border-top: 1px solid var(--line);
+        background: var(--bg-soft);
+        padding: 30px 0 40px;
+      }
+      footer .brand { font-weight: 900; font-size: 17px; margin: 0 0 6px; }
+      footer p { margin: 0 0 6px; font-size: 13.5px; color: var(--muted); }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; }
+      footer nav a { font-size: 14px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 36px; }
+    </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LV40HNLP6F');
+</script>
+</head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <h1>世界ライブカメラ<span class="accent">リンク集</span></h1>
+        <p class="lead">
+          ワイキキの波、パリのエッフェル塔、ナミブ砂漠の水場に来る動物たち、そして頭上を回る国際宇宙ステーション——。
+          世界各地の「今」を映すライブカメラを集めました。どのリンクも、まとめページではなく
+          <strong>配信元のライブ映像そのもの</strong>に直接つながります。地図のピンを押しても、その場の映像へひとっ飛びです。
+        </p>
+        <ul class="stats">
+          <li><span class="live-dot" aria-hidden="true"></span>収録 26 か所</li>
+          <li>6 つの地域・テーマ</li>
+          <li>2026年12月7日に全カメラの配信中を確認</li>
+        </ul>
+      </div>
+    </header>
+
+    <main>
+      <section class="map-section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>世界地図から探す</h2>
+            <p>ピンをクリックすると、カメラ名と「ライブを見る」ボタンが出ます</p>
+          </div>
+          <div id="map" role="application" aria-label="ライブカメラの場所を示す世界地図"></div>
+          <div class="map-fallback" id="mapFallback">
+            地図を読み込めませんでした。下の地域別リストからすべてのカメラにアクセスできます。
+          </div>
+          <p class="map-note">
+            青いピンは日本（東京）です。押すと日本国内のカメラを集めた「日本ライブカメラリンク集」が開きます。
+            国際宇宙ステーション（ISS）は地球を約90分で一周するため、地図には表示していません（下のリストから見られます）。
+          </p>
+        </div>
+      </section>
+
+      <nav class="region-nav" aria-label="地域別メニュー">
+        <div class="wrap" id="regionNav"></div>
+      </nav>
+
+      <div class="wrap" id="regions"></div>
+
+      <div class="wrap">
+        <div class="japan-banner">
+          <div class="txt">
+            <h2>日本国内のカメラはこちら</h2>
+            <p>富士山、空港、駅、火山、沖縄の海まで、日本全国24か所のライブカメラをテーマ別にまとめています。</p>
+          </div>
+          <a href="https://www.mimitabulab.org/livecam/" target="_blank" rel="noopener">日本ライブカメラリンク集 →</a>
+        </div>
+      </div>
+
+      <section class="notes">
+        <div class="wrap">
+          <div class="notes-box">
+            <h2>配信について</h2>
+            <p>
+              収録しているのは、自治体・公的機関・観光公式・専門の配信事業者など、運営主体のはっきりしたライブ配信です（公式・公認の配信を優先して選んでいます）。
+              リンク先はすべて配信元のライブ映像ページ（YouTubeライブや公式カメラページ）で、別のまとめサイトへ誘導するリンクは入れていません。
+            </p>
+            <p>
+              ライブ配信は天候・機材メンテナンス・現地の都合で一時的に止まることがあります。映らないときは、時間をおいて再度お試しください。
+              オーロラのカメラは現地が夜の時間帯に見ごろです。各カードの現地時刻を参考にどうぞ。
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p class="brand">みみたぶラボ</p>
+        <p>世界ライブカメラリンク集 — 世界各地の今を映すライブカメラへのリンク集です。</p>
+        <nav>
+          <a href="https://www.mimitabulab.org/" target="_blank" rel="noopener">みみたぶラボ トップページ</a>
+          <a href="https://www.mimitabulab.org/livecam/" target="_blank" rel="noopener">日本ライブカメラリンク集</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      var REGIONS = [
+        { key: "na",  label: "北米",           lead: "ビーチリゾートから大都会、間欠泉まで。時差の関係で、日本の夜にちょうど昼間の景色が見られます。" },
+        { key: "eu",  label: "ヨーロッパ",     lead: "歴史ある街並みの定点カメラ。日本の夕方〜夜が、現地の昼〜夕方にあたります。" },
+        { key: "mea", label: "中東・アフリカ", lead: "超高層が林立するドバイと、旧市街の聖地エルサレム。" },
+        { key: "ao",  label: "アジア・オセアニア", lead: "日本と時差が小さく、「いま」の空模様をそのまま感じられる地域です。" },
+        { key: "sa",  label: "南米",           lead: "日本の真裏側。日本が夜のときに、現地は昼間です。" },
+        { key: "nat", label: "大自然・特殊カメラ", lead: "野生動物、オーロラ、火山、そして宇宙。動物や自然現象は待つ時間も楽しみのうちです。" }
+      ];
+
+      var CAMERAS = [
+        /* ---- 北米 ---- */
+        { region: "na", name: "ワイキキビーチ", area: "アメリカ・ハワイ州ホノルル", lat: 21.272, lng: -157.822, tz: "Pacific/Honolulu", src: "Ozolio（パークショア・ワイキキ）",
+          desc: "ホテル「パークショア・ワイキキ」からの定点映像。ワイキキビーチと、その先にそびえるダイヤモンドヘッドを望みます。",
+          url: "https://www.youtube.com/watch?v=kCPppYpcY_s" },
+        { region: "na", name: "サンタモニカ・ピア", area: "アメリカ・カリフォルニア州サンタモニカ", lat: 34.010, lng: -118.496, tz: "America/Los_Angeles", src: "explore.org",
+          desc: "自然カメラネットワーク explore.org の24時間配信。歴史ある桟橋とパシフィックパークの観覧車、太平洋の夕日が名物です。",
+          url: "https://www.youtube.com/watch?v=v97JpT3ZA0w" },
+        { region: "na", name: "マイアミビーチ", area: "アメリカ・フロリダ州マイアミビーチ", lat: 25.777, lng: -80.130, tz: "America/New_York", src: "EarthCam",
+          desc: "EarthCamがサウスビーチの老舗「News Cafe」と組んで配信。オーシャンドライブのにぎわいとアールデコの街並みが見られます。",
+          url: "https://www.earthcam.com/usa/florida/miami/" },
+        { region: "na", name: "タイムズスクエア", area: "アメリカ・ニューヨーク州ニューヨーク", lat: 40.758, lng: -73.986, tz: "America/New_York", src: "EarthCam",
+          desc: "EarthCamの4Kライブ映像。巨大広告と人の流れが絶えない「世界の交差点」の今を映します。大晦日のカウントダウンでも有名。",
+          url: "https://www.youtube.com/live/ZxCeWQ3Lcig" },
+        { region: "na", name: "ジャクソンホール・タウンスクエア", area: "アメリカ・ワイオミング州ジャクソン", lat: 43.480, lng: -110.762, tz: "America/Denver", src: "SeeJH",
+          desc: "エルク（鹿）の角を積み上げた名物アーチがある広場の定点カメラ。山あいの小さな町の四季と日常が見られます。",
+          url: "https://www.youtube.com/watch?v=3MUS7A8OTXo" },
+        { region: "na", name: "ナイアガラの滝", area: "カナダ・オンタリオ州ナイアガラフォールズ", lat: 43.079, lng: -79.078, tz: "America/Toronto", src: "Visit Niagara Falls",
+          desc: "カナダ滝（ホースシュー滝）とアメリカ滝をひとつの画面に収めるライブ配信。夜はライトアップされた滝も楽しめます。",
+          url: "https://visitniagarafalls.com/niagara-falls-live" },
+        { region: "na", name: "イエローストーン国立公園", area: "アメリカ・ワイオミング州", lat: 44.461, lng: -110.828, tz: "America/Denver", src: "アメリカ国立公園局（NPS）",
+          desc: "国立公園局の公式カメラページ。有名な間欠泉オールド・フェイスフルのライブ映像があり、約90分ごとの噴出を待てます。",
+          url: "https://www.nps.gov/yell/learn/photosmultimedia/webcams.htm/index.htm" },
+
+        /* ---- ヨーロッパ ---- */
+        { region: "eu", name: "ロンドン橋とテムズ川", area: "イギリス・ロンドン", lat: 51.505, lng: -0.090, tz: "Europe/London", src: "Beach Life Cams（ゴールデンハインド号）",
+          desc: "テムズ川南岸の帆船ゴールデンハインド号から、ロンドン橋と行き交う船、対岸のスカイラインを映す4Kライブ。",
+          url: "https://www.youtube.com/watch?v=P-NlDyi02LM" },
+        { region: "eu", name: "エッフェル塔", area: "フランス・パリ", lat: 48.858, lng: 2.294, tz: "Europe/Paris", src: "Paris75Webcam",
+          desc: "エッフェル塔とモンパルナスタワーを一度に望むパリのライブカメラ。毎正時にきらめく夜のシャンパンフラッシュも見どころ。",
+          url: "https://www.youtube.com/watch?v=QI-PPEW2Bgc" },
+        { region: "eu", name: "ヴェネツィア広場", area: "イタリア・ローマ", lat: 41.896, lng: 12.483, tz: "Europe/Rome", src: "Roma Five Suites",
+          desc: "ローマ中心部のヴェネツィア広場を見下ろすライブカメラ。白亜のヴィットーリオ・エマヌエーレ2世記念堂と交通の流れが映ります。",
+          url: "https://www.youtube.com/watch?v=wwkVJ-jL3CI" },
+        { region: "eu", name: "ベネチア大運河", area: "イタリア・ベネチア", lat: 45.441, lng: 12.330, tz: "Europe/Rome", src: "I Love You Venice",
+          desc: "大運河沿いのレストランのテラスからの4Kライブ。ゴンドラや水上バス（ヴァポレット）が行き交う、水の都の日常です。",
+          url: "https://www.youtube.com/watch?v=r8N6IsoIkTk" },
+        { region: "eu", name: "サントリーニ島・イア", area: "ギリシャ・サントリーニ島", lat: 36.462, lng: 25.376, tz: "Europe/Athens", src: "SkylineWebcams",
+          desc: "イアの村からカルデラを見渡すパノラマライブ。青いドームの教会と白壁の街並み、エーゲ海に沈む夕日が絶景です。",
+          url: "https://www.skylinewebcams.com/en/webcam/ellada/naigaio/kyklades/oia.html" },
+        { region: "eu", name: "レイキャビク", area: "アイスランド・レイキャビク", lat: 64.129, lng: -21.919, tz: "Atlantic/Reykjavik", src: "mbl.is",
+          desc: "丘の上の施設「ペルラン」からのライブ映像。レイキャビクの市街と湾、その先のエスヤ山までを一望できます。",
+          url: "https://www.youtube.com/watch?v=WuBmLBuvKYA" },
+
+        /* ---- 中東・アフリカ ---- */
+        { region: "mea", name: "ドバイマリーナ", area: "アラブ首長国連邦・ドバイ", lat: 25.080, lng: 55.140, tz: "Asia/Dubai", src: "SkylineWebcams",
+          desc: "超高層タワー「プリンセスタワー」からのライブ映像。ドバイマリーナの摩天楼群と幹線道路の流れを映します。",
+          url: "https://www.skylinewebcams.com/en/webcam/united-arab-emirates/dubai/dubai/dubai-marina.html" },
+        { region: "mea", name: "嘆きの壁", area: "イスラエル・エルサレム旧市街", lat: 31.777, lng: 35.234, tz: "Asia/Jerusalem", src: "EarthCam",
+          desc: "EarthCamが配信する、嘆きの壁（西壁）広場のライブ映像。昼夜を問わず祈りを捧げる人々の姿が見られます。",
+          url: "https://www.youtube.com/watch?v=77akujLn4k8" },
+
+        /* ---- アジア・オセアニア ---- */
+        { region: "ao", name: "シンガポール・ダウンタウン", area: "シンガポール", lat: 1.290, lng: 103.852, tz: "Asia/Singapore", src: "YouTubeライブカメラ「Downtown Singapore」",
+          desc: "ダウンタウンの高層ビル群を映す24時間ライブカメラ。マリーナベイ方面の摩天楼と、熱帯の空の移り変わりが見られます。",
+          url: "https://www.youtube.com/watch?v=rQ3VvxadJeo" },
+        { region: "ao", name: "シドニー・ハーバー", area: "オーストラリア・シドニー", lat: -33.852, lng: 151.211, tz: "Australia/Sydney", src: "WebcamSydney",
+          desc: "ハーバーブリッジとオペラハウスをひとつの画面に収める約4Kのライブ映像。フェリーやクルーズ船の往来も楽しめます。",
+          url: "https://www.youtube.com/watch?v=5uZa3-RMFos" },
+        { region: "ao", name: "クイーンズタウン", area: "ニュージーランド・南島", lat: -45.031, lng: 168.662, tz: "Pacific/Auckland", src: "EarthCam",
+          desc: "EarthCamのHDライブ映像。ワカティプ湖と、その背後にそびえるリマーカブルズ山脈の景色が広がります。",
+          url: "https://www.earthcam.com/cams/newzealand/queenstown/?cam=queenstown" },
+
+        /* ---- 南米 ---- */
+        { region: "sa", name: "コパカバーナビーチ", area: "ブラジル・リオデジャネイロ", lat: -22.986, lng: -43.189, tz: "America/Sao_Paulo", src: "Homes in Rio",
+          desc: "コパカバーナの南端ポスト6付近からのパノラマライブ。4km超の三日月形のビーチと、遠くにシュガーローフが見えます。",
+          url: "https://www.youtube.com/watch?v=A9Ztonz1Lgs" },
+        { region: "sa", name: "ブエノスアイレス・オベリスコ", area: "アルゼンチン・ブエノスアイレス", lat: -34.604, lng: -58.382, tz: "America/Argentina/Buenos_Aires", src: "ARGENTINA NEWS",
+          desc: "首都の象徴オベリスコと、世界一幅の広い大通りとも言われる7月9日大通りの交通を映すライブ配信。",
+          url: "https://www.youtube.com/watch?v=r8Busmkpsh8" },
+
+        /* ---- 大自然・特殊 ---- */
+        { region: "nat", name: "ナミブ砂漠の水場", area: "ナミビア・ゴンドワナ・ナミブ公園", lat: -24.730, lng: 15.300, tz: "Africa/Windhoek", src: "NamibiaCam（Gondwana Collection）",
+          desc: "世界最古級の砂漠に作られた人工水場の24時間カメラ。オリックス、キリン、ダチョウ、ときにはヒョウが水を飲みに現れます。",
+          url: "https://gondwana-collection.com/namib-desert-live-stream" },
+        { region: "nat", name: "アフリカ・サファリライブ", area: "南アフリカほか各地の保護区", lat: -24.500, lng: 31.000, tz: "Africa/Johannesburg", src: "Africam",
+          desc: "Africamの24時間配信。アフリカ各地50以上の水場カメラから、そのとき動物がいる場所へ自動で切り替わります。地図のピンは主な保護区エリア（南アフリカ北東部）です。",
+          url: "https://www.youtube.com/watch?v=qpukdDslCjk" },
+        { region: "nat", name: "オーロラ／チャーチル", area: "カナダ・マニトバ州チャーチル", lat: 58.768, lng: -94.170, tz: "America/Winnipeg", src: "explore.org／Polar Bears International",
+          desc: "ハドソン湾岸の研究施設から空を見上げるオーロラカメラ。オーロラオーバルの真下に位置し、晴れた夜には高い確率で光のカーテンが見られます。",
+          url: "https://explore.org/livecams/polar-bears/northern-lights-cam" },
+        { region: "nat", name: "オーロラ／レイキャビク", area: "アイスランド・レイキャビク", lat: 64.147, lng: -21.943, tz: "Atlantic/Reykjavik", src: "Aurora Reykjavík（北極光センター）",
+          desc: "オーロラ専門施設「Aurora Reykjavík」の24時間配信。画面には地磁気活動を示すKp指数も表示され、出現の目安になります。",
+          url: "https://www.youtube.com/watch?v=iqkZCpPVeJ0" },
+        { region: "nat", name: "キラウエア火山", area: "アメリカ・ハワイ島", lat: 19.406, lng: -155.283, tz: "Pacific/Honolulu", src: "USGS（アメリカ地質調査所）",
+          desc: "USGSハワイ火山観測所の公式カメラページ。ハレマウマウ火口を映す複数のライブカメラがあり、噴火エピソードの際は溶岩の噴水が見られます。",
+          url: "https://www.usgs.gov/volcanoes/kilauea/webcams" },
+        { region: "nat", name: "国際宇宙ステーション（ISS）", area: "地球低軌道・高度約400km", lat: null, lng: null, tz: null, src: "NASA",
+          desc: "NASA公式のライブ映像。ステーション外部のカメラが、約90分で地球を一周しながら大陸や雲、海を映し続けます。夜側では街の灯りや稲妻も。地球を周回中のため地図ピンなし。",
+          url: "https://www.youtube.com/watch?v=awQzjn72bI0" }
+      ];
+
+      var JAPAN = { name: "日本ライブカメラリンク集", area: "日本・東京（代表地点）", lat: 35.681, lng: 139.767,
+        desc: "日本国内24か所のライブカメラはこちら。富士山・空港・駅・火山・沖縄の海などをテーマ別にまとめています。",
+        url: "https://www.mimitabulab.org/livecam/" };
+
+      /* ---------- Render region nav + cards ---------- */
+      var navEl = document.getElementById("regionNav");
+      var regionsEl = document.getElementById("regions");
+
+      REGIONS.forEach(function (r) {
+        var a = document.createElement("a");
+        a.href = "#region-" + r.key;
+        a.textContent = r.label;
+        navEl.appendChild(a);
+      });
+
+      var markers = {}; // name -> Leaflet marker
+
+      REGIONS.forEach(function (r) {
+        var cams = CAMERAS.filter(function (c) { return c.region === r.key; });
+        var section = document.createElement("section");
+        section.className = "region";
+        section.id = "region-" + r.key;
+
+        var h = document.createElement("h2");
+        h.textContent = r.label;
+        var count = document.createElement("span");
+        count.className = "count";
+        count.textContent = cams.length + " か所";
+        h.appendChild(count);
+        section.appendChild(h);
+
+        var lead = document.createElement("p");
+        lead.className = "region-lead";
+        lead.textContent = r.lead;
+        section.appendChild(lead);
+
+        var grid = document.createElement("div");
+        grid.className = "grid";
+
+        cams.forEach(function (c) {
+          var card = document.createElement("article");
+          card.className = "card";
+
+          var place = document.createElement("h3");
+          place.className = "place";
+          place.textContent = c.name;
+          card.appendChild(place);
+
+          var area = document.createElement("p");
+          area.className = "area";
+          area.textContent = c.area;
+          card.appendChild(area);
+
+          var desc = document.createElement("p");
+          desc.className = "desc";
+          desc.textContent = c.desc;
+          card.appendChild(desc);
+
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          var src = document.createElement("span");
+          src.className = "src";
+          src.textContent = c.src;
+          meta.appendChild(src);
+          if (c.tz) {
+            var clock = document.createElement("span");
+            clock.className = "clock";
+            clock.setAttribute("data-tz", c.tz);
+            clock.textContent = "--:--";
+            meta.appendChild(clock);
+          }
+          card.appendChild(meta);
+
+          var actions = document.createElement("div");
+          actions.className = "actions";
+          var live = document.createElement("a");
+          live.className = "btn-live";
+          live.href = c.url;
+          live.target = "_blank";
+          live.rel = "noopener";
+          live.textContent = "● ライブを見る";
+          actions.appendChild(live);
+          if (c.lat !== null) {
+            var mb = document.createElement("button");
+            mb.type = "button";
+            mb.className = "btn-map";
+            mb.textContent = "地図で見る";
+            mb.addEventListener("click", function () { focusOnMap(c.name); });
+            actions.appendChild(mb);
+          }
+          card.appendChild(actions);
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        regionsEl.appendChild(section);
+      });
+
+      /* ---------- Local time clocks ---------- */
+      function tickClocks() {
+        var nodes = document.querySelectorAll(".clock[data-tz]");
+        nodes.forEach(function (n) {
+          try {
+            n.textContent = new Intl.DateTimeFormat("ja-JP", {
+              hour: "2-digit", minute: "2-digit", hour12: false, timeZone: n.getAttribute("data-tz")
+            }).format(new Date());
+          } catch (e) { n.textContent = ""; }
+        });
+      }
+      tickClocks();
+      setInterval(tickClocks, 30000);
+
+      /* ---------- Map ---------- */
+      var map = null;
+      function popupHtml(name, area, desc, url) {
+        return '<p class="pop-name">' + name + '</p>' +
+               '<p class="pop-area">' + area + '</p>' +
+               '<p class="pop-desc">' + desc + '</p>' +
+               '<a class="pop-link" href="' + url + '" target="_blank" rel="noopener">● ライブを見る</a>';
+      }
+      function focusOnMap(name) {
+        var m = markers[name];
+        if (!map || !m) {
+          document.getElementById("mapFallback").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(function () {
+          map.flyTo(m.getLatLng(), 5, { duration: 1.1 });
+          setTimeout(function () { m.openPopup(); }, 1150);
+        }, 350);
+      }
+
+      function initMap() {
+        if (typeof L === "undefined") {
+          document.getElementById("map").style.display = "none";
+          document.getElementById("mapFallback").style.display = "block";
+          return;
+        }
+        map = L.map("map", { worldCopyJump: true, minZoom: 2, scrollWheelZoom: true });
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+          maxZoom: 18
+        }).addTo(map);
+
+        var pinIcon = L.divIcon({ className: "", html: '<div class="pin"></div>', iconSize: [26, 26], iconAnchor: [13, 24], popupAnchor: [0, -22] });
+        var japanIcon = L.divIcon({ className: "", html: '<div class="pin pin-japan"></div>', iconSize: [26, 26], iconAnchor: [13, 24], popupAnchor: [0, -22] });
+
+        var bounds = [];
+        CAMERAS.forEach(function (c) {
+          if (c.lat === null) return;
+          var m = L.marker([c.lat, c.lng], { icon: pinIcon }).addTo(map);
+          m.bindPopup(popupHtml(c.name, c.area, c.desc, c.url));
+          markers[c.name] = m;
+          bounds.push([c.lat, c.lng]);
+        });
+
+        var jm = L.marker([JAPAN.lat, JAPAN.lng], { icon: japanIcon }).addTo(map);
+        jm.bindPopup(popupHtml(JAPAN.name, JAPAN.area, JAPAN.desc, JAPAN.url));
+        bounds.push([JAPAN.lat, JAPAN.lng]);
+
+        map.fitBounds(bounds, { padding: [36, 36] });
+      }
+      initMap();
+    </script>
+  </body>
+</html>
