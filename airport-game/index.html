@@ -11,65 +11,69 @@
 <style>
 :root{--accent:#E8730C;--accent2:#6366F1;--ink:#2b2118;--muted:#8a7a68;--line:#eadfce;--bg:#fffaf1;--card:#ffffff;--good:#2e9e5b;--bad:#d64545}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
-.wrap{max-width:880px;margin:0 auto;padding:20px 14px 48px}
-.logo{font-size:40px;color:var(--accent);text-align:center;line-height:1}
-h1{text-align:center;font-size:27px;margin:4px 0 2px}
-.sub{text-align:center;color:var(--muted);margin:0 0 18px;font-size:13.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(120,80,20,.06)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:#fdf6ea;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.stat .k{font-size:12px;color:var(--muted)}
-.stat .v{font-size:19px;font-weight:700}
-.bar{height:10px;background:#f0e4cd;border-radius:99px;overflow:hidden;margin-top:4px}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:8px 10px 40px}
+h1{font-size:20px;margin:0}
+.head{display:flex;align-items:center;gap:8px;justify-content:center;padding:2px 0 6px}
+.head .logo{font-size:24px;color:var(--accent);line-height:1}
+.head .sub{font-size:11.5px;color:var(--muted)}
+.topbar{position:sticky;top:6px;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 2px 8px rgba(120,80,20,.12)}
+.money{font-size:21px;font-weight:800}
+.money small{font-size:11px;color:var(--muted);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.stat{background:#fdf6ea;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.stat .k{font-size:10.5px;color:var(--muted)}
+.stat .v{font-size:14.5px;font-weight:700}
+.bar{height:8px;background:#f0e4cd;border-radius:99px;overflow:hidden;margin-top:3px}
 .bar>i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .3s}
 .bar>i.low{background:var(--bad)}
-.weather{text-align:center;font-size:14.5px;padding:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.fac h3{margin:0 0 2px;font-size:16.5px}
-.fac .lv{color:var(--accent);font-weight:700;font-size:13px}
-.fac p{margin:4px 0 10px;font-size:13.5px;color:#5c4c3a;min-height:44px}
-button.buy{width:100%;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 10px;font-size:14.5px;font-weight:700;cursor:pointer}
+.sat-msg{font-size:11px;color:var(--muted)}
+.weather{font-size:12.5px;text-align:center;padding:6px 4px;color:#5c4c3a}
+.faclist{display:flex;flex-direction:column;gap:8px}
+.facrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 1px 3px rgba(120,80,20,.06)}
+.facmain{flex:1;min-width:0}
+.facmain h3{margin:0;font-size:15px}
+.facmain h3 .lv{color:var(--accent);font-size:12px}
+.facmain p{margin:1px 0 0;font-size:11.5px;color:#5c4c3a}
+button.buy{white-space:pre-line;flex:none;width:118px;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 6px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.35}
 button.buy:disabled{background:#d8cbb4;cursor:not-allowed}
 button.buy.max{background:var(--accent2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 0;box-shadow:0 1px 3px rgba(120,80,20,.06)}
 .premium{border:2px solid var(--accent);background:linear-gradient(180deg,#fff6e8,#fff)}
-.premium .price{font-size:22px;font-weight:800;color:var(--accent)}
-a.pay{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:11px 28px;font-size:16px;font-weight:700;text-decoration:none}
-.badge{display:inline-block;background:var(--accent2);color:#fff;border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700}
-#log{font-size:13px;max-height:150px;overflow-y:auto}
-#log div{padding:3px 0;border-bottom:1px dashed var(--line)}
-.small{font-size:12.5px;color:var(--muted)}
+.premium .price{font-size:19px;font-weight:800;color:var(--accent)}
+a.pay{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:8px 22px;font-size:14.5px;font-weight:700;text-decoration:none}
+.badge{display:inline-block;background:var(--accent2);color:#fff;border-radius:999px;padding:1px 10px;font-size:11.5px;font-weight:700}
+#log{font-size:12px;max-height:96px;overflow-y:auto}
+#log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+.small{font-size:12px;color:var(--muted)}
 .center{text-align:center}
-.danger{background:none;border:1px solid var(--bad);color:var(--bad);border-radius:999px;padding:6px 16px;cursor:pointer;font-size:13px}
-footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
+.danger{background:none;border:1px solid var(--bad);color:var(--bad);border-radius:999px;padding:5px 14px;cursor:pointer;font-size:12.5px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 footer a{color:var(--accent)}
-table.legal{font-size:13px;line-height:1.8;border-collapse:collapse;margin:0 auto;text-align:left}
-table.legal th{padding-right:16px;vertical-align:top;white-space:nowrap}
+table.legal{font-size:12.5px;line-height:1.75;border-collapse:collapse;margin:0 auto;text-align:left}
+table.legal th{padding-right:14px;vertical-align:top;white-space:nowrap}
+@media(min-width:721px){.faclist{display:grid;grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="logo">Ω</div>
-<h1>空港タイクーン</h1>
-<p class="sub">〜 放置で育てる、終わりのない空港 〜<br>需要に応じて滑走路・ターミナルを整備し、ILSと路線誘致で発着回数を増やそう。</p>
+<div class="head"><span class="logo">Ω</span><h1>空港タイクーン</h1><span class="sub">放置で育てる、終わりのない空港</span></div>
 
-<div class="card">
+<div class="topbar">
+  <div class="money"><small>💰 資金</small> <span id="st-money">—</span> <small>／ 📈 収益</small> <span id="st-rev" style="font-size:16px">—</span><small>/時</small></div>
   <div class="stats">
-    <div class="stat"><div class="k">💰 資金</div><div class="v" id="st-money">—</div></div>
-    <div class="stat"><div class="k">📈 収益 / 時</div><div class="v" id="st-rev">—</div></div>
-    <div class="stat"><div class="k">🧳 需要（旅客 / 時）</div><div class="v" id="st-demand">—</div></div>
-    <div class="stat"><div class="k">🛬 処理中（旅客 / 時）</div><div class="v" id="st-served">—</div></div>
+    <div class="stat"><div class="k">🧳 需要 /時</div><div class="v" id="st-demand">—</div></div>
+    <div class="stat"><div class="k">🛬 処理中 /時</div><div class="v" id="st-served">—</div></div>
+    <div class="stat"><div class="k">🏢 最大処理容量 /時</div><div class="v" id="st-cap">—</div></div>
+    <div class="stat"><div class="k">🛫 発着容量 /時</div><div class="v" id="st-mov">—</div></div>
   </div>
-  <div style="margin-top:10px">
-    <span class="k" style="font-size:12px;color:var(--muted)">お客様満足度（処理 ÷ 需要）</span>
-    <div class="bar"><i id="st-sat" style="width:100%"></i></div>
-    <div class="small" id="st-sat-msg"></div>
-  </div>
+  <div class="bar"><i id="st-sat" style="width:100%"></i></div>
+  <div class="sat-msg" id="st-sat-msg"></div>
 </div>
 
-<div class="card weather" id="weather">☀️ 天候を観測中…</div>
+<div class="weather" id="weather">☀️ 天候を観測中…</div>
 
-<div class="grid" id="facilities"></div>
+<div class="faclist" id="facilities"></div>
 
 <div class="card premium" id="premium-card"></div>
 
@@ -198,7 +202,7 @@ function save() { S.lastTime = Date.now(); try { localStorage.setItem(SAVE_KEY, 
 
 var facEl = document.getElementById('facilities');
 facEl.innerHTML = FAC.map(function (f, i) {
-  return '<div class="card fac" style="margin:0"><h3>' + f.icon + ' ' + f.name + ' <span class="lv" id="lv-' + f.key + '"></span></h3><p id="desc-' + f.key + '"></p><button class="buy" id="buy-' + f.key + '"></button></div>';
+  return '<div class="facrow"><div class="facmain"><h3>' + f.icon + ' ' + f.name + ' <span class="lv" id="lv-' + f.key + '"></span></h3><p id="desc-' + f.key + '"></p></div><button class="buy" id="buy-' + f.key + '"></button></div>';
 }).join('');
 FAC.forEach(function (f) {
   document.getElementById('buy-' + f.key).addEventListener('click', function () { buy(f.key); });
@@ -235,6 +239,8 @@ function render() {
   document.getElementById('st-rev').textContent = fmtYen(revenuePerHour());
   document.getElementById('st-demand').textContent = fmtNum(d);
   document.getElementById('st-served').textContent = fmtNum(sv);
+  document.getElementById('st-cap').textContent = fmtNum(Math.min(movementCap() * 110, terminalCap()));
+  document.getElementById('st-mov').textContent = fmtNum(movementCap());
   var bar = document.getElementById('st-sat');
   bar.style.width = Math.round(sat * 100) + '%';
   bar.className = sat < 0.6 ? 'low' : '';
@@ -242,13 +248,13 @@ function render() {
     sat >= 0.99 ? 'お客様を全員運べています。需要がぐんぐん伸びています。' :
     sat >= 0.6 ? '少し混み合っています。容量を増やすと需要の伸びが回復します。' :
     '⚠ 大混雑！お客様が溢れています。滑走路・ターミナルの増強を急いで下さい。';
-  document.getElementById('weather').textContent = WEATHERS[S.weatherIdx].name + ' ― 現在の発着容量 ' + fmtNum(movementCap()) + ' 回/時';
+  document.getElementById('weather').textContent = '現在の天候：' + WEATHERS[S.weatherIdx].name;
   FAC.forEach(function (f) {
     document.getElementById('lv-' + f.key).textContent = f.lv();
     document.getElementById('desc-' + f.key).textContent = f.desc();
     var b = document.getElementById('buy-' + f.key), c = costOf(f.key);
-    if (c === null) { b.textContent = '最大まで整備済み'; b.disabled = true; b.className = 'buy max'; }
-    else { b.textContent = '整備する（' + fmtYen(c) + '）'; b.disabled = S.money < c; b.className = 'buy'; }
+    if (c === null) { b.textContent = '整備済み（最大）'; b.disabled = true; b.className = 'buy max'; }
+    else { b.textContent = '整備する\n' + fmtYen(c); b.disabled = S.money < c; b.className = 'buy'; }
   });
   document.getElementById('log').innerHTML = S.log.map(function (x) { return '<div>' + x.replace(/</g, '&lt;') + '</div>'; }).join('') || '<div>まだ記録がありません。</div>';
 }
