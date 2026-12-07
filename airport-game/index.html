@@ -121,11 +121,11 @@ var PREM_KEY = 'airportTycoonPremium';
 /* ---------- 定義 ---------- */
 var ILS_MUL = [1.0, 1.25, 1.5, 1.9];
 var ILS_NAME = ['未導入', 'CAT I', 'CAT II', 'CAT III'];
-var FARE = [12000, 14000, 18000, 24000, 32000, 44000];
+var FARE = [13800, 16100, 20700, 27600, 36800, 50600];
 var ROUTE_MUL = [1, 1.7, 2.8, 4.6, 7.5, 12];
 var ROUTE_NAME = ['地方路線のみ', '国内幹線', '近距離国際線', 'アジア路線', '欧米長距離', '世界ネットワーク'];
 var ROUTE_COST = [20000000, 90000000, 400000000, 1600000000, 6500000000];
-var ILS_COST = [15000000, 60000000, 240000000];
+var ILS_COST = [11000000, 44000000, 180000000];
 var WEATHERS = [
   { name: '☀️ 快晴', mul: [1, 1, 1, 1] },
   { name: '🌤 晴れ', mul: [1, 1, 1, 1] },
@@ -166,12 +166,12 @@ function revenuePerHour() { return served() * FARE[S.routes] * (1 + 0.15 * S.com
 /* ---------- コスト ---------- */
 function costOf(key) {
   switch (key) {
-    case 'runway': return Math.floor(9000000 * Math.pow(2.1, S.runway - 1));
-    case 'terminal': return Math.floor(4500000 * Math.pow(1.95, S.terminal - 1));
+    case 'runway': return Math.floor(6500000 * Math.pow(2.1, S.runway - 1));
+    case 'terminal': return Math.floor(3200000 * Math.pow(1.95, S.terminal - 1));
     case 'ils': return S.ils >= 3 ? null : ILS_COST[S.ils];
-    case 'tower': return S.tower >= 10 ? null : Math.floor(5500000 * Math.pow(1.8, S.tower));
+    case 'tower': return S.tower >= 10 ? null : Math.floor(4000000 * Math.pow(1.8, S.tower));
     case 'routes': return S.routes >= 5 ? null : ROUTE_COST[S.routes];
-    case 'commerce': return S.commerce >= 15 ? null : Math.floor(2500000 * Math.pow(1.65, S.commerce));
+    case 'commerce': return S.commerce >= 15 ? null : Math.floor(1800000 * Math.pow(1.65, S.commerce));
   }
   return null;
 }
@@ -270,7 +270,7 @@ function render() {
       addLog('🌙 閉じている間も空港は営業し、' + fmtYen(gain) + ' の収益がありました（効率50%）');
     }
     // 需要も少し伸びている
-    S.demandBase += eff * 0.02 * ROUTE_MUL[S.routes];
+    S.demandBase += eff * 0.04 * ROUTE_MUL[S.routes];
   }
 })();
 
@@ -283,8 +283,8 @@ setInterval(function () {
   var rev = revenuePerHour() / 3600 * dt;
   S.money += rev; S.totalEarned += rev; S.totalPax += sv / 3600 * dt;
   // 需要の成長：満足度が高いほど伸びる
-  var satFactor = sv >= d ? 1.5 : (sv / Math.max(d, 1) >= 0.6 ? 0.8 : 0.3);
-  S.demandBase += (0.5 + sv * 0.00005) * satFactor * dt;
+  var satFactor = sv >= d ? 1.7 : (sv / Math.max(d, 1) >= 0.6 ? 0.9 : 0.4);
+  S.demandBase += (1.2 + sv * 0.0001) * satFactor * dt;
   // 天候の変化
   if (now > S.weatherUntil) {
     S.weatherIdx = Math.floor(Math.random() * WEATHERS.length);
