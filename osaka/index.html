@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <meta name="description" content="縄文時代から現代まで。大阪の歴史、エリア別観光スポット、鉄道・交通、これからの再開発を1ページにまとめた観光案内。運営：みみたぶラボ" />
 <link rel="icon" href="data:," />
 <title>大阪観光まるごと案内｜歴史・スポット・鉄道・再開発</title>
@@ -12,23 +12,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho+B1:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#fff8f0; --bg2:#fdeeda; --surface:#ffffff; --surface2:#fff3e4;
-    --ink:#332216; --muted:#71584a; --faint:#9a7f6e;
-    --accent:#e05e12; --accent-deep:#b64508; --accent-soft:#fde3cd;
-    --gold:#c98f1b; --line:#eeddc9; --line-strong:#e3c9a6;
+    --bg:#ffffff; --bg2:#f7f7f7; --surface:#ffffff; --surface2:#fafafa;
+    --ink:#332216; --muted:#5f4636; --faint:#8a6f5e;
+    --accent:#e05e12; --accent-deep:#b64508; --accent-soft:#fef1e3;
+    --gold:#c98f1b; --line:#e8ddd0; --line-strong:#d9c7ae;
     --rail-jr:#3a8f3f; --rail-metro:#e60012; --rail-hankyu:#8e1e5a; --rail-hanshin:#0f4c9c;
     --rail-kintetsu:#b02a30; --rail-nankai:#009ad6; --rail-keihan:#009a5c;
-    --shadow:0 10px 30px rgba(146,84,20,.13);
+    --shadow:0 6px 24px rgba(51,34,22,.08);
     --radius:18px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#1c120b; --bg2:#261709; --surface:#2b1b10; --surface2:#34220f;
-      --ink:#f8ecdd; --muted:#d3b8a3; --faint:#a98a72;
-      --accent:#ff8b3d; --accent-deep:#ffb37a; --accent-soft:#4a2a10;
-      --gold:#e5b95c; --line:#4a3120; --line-strong:#5d4025;
-      --shadow:0 10px 30px rgba(0,0,0,.45);
-    }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -122,7 +113,6 @@
   .era ul{margin:10px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px}
   .era ul li{font-size:.8rem; font-weight:700; background:var(--surface2); border:1px solid var(--line);
     color:var(--accent-deep); padding:4px 11px; border-radius:999px}
-  @media (prefers-color-scheme: dark){ .era ul li{color:var(--accent)} }
   .era .src{margin:10px 0 0; font-size:.76rem; color:var(--faint); line-height:1.65}
 
   /* ---------- references ---------- */
@@ -168,12 +158,10 @@
   .route{border-top:1px dashed var(--line-strong); padding:12px 0 2px; margin-top:10px}
   .route .r-name{font-weight:700}
   .route .r-meta{color:var(--accent-deep); font-weight:700; font-size:.92rem}
-  @media (prefers-color-scheme: dark){ .route .r-meta{color:var(--accent)} }
   .route p{margin:2px 0 8px; color:var(--muted); font-size:.88rem}
   .tips{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px}
   .tip{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow)}
   .tip h4{margin:0; font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:1.02rem; color:var(--accent-deep)}
-  @media (prefers-color-scheme: dark){ .tip h4{color:var(--accent)} }
   .tip p{margin:6px 0 0; color:var(--muted); font-size:.9rem}
   .note{font-size:.82rem; color:var(--faint); margin-top:14px}
 
@@ -204,7 +192,6 @@
     background:var(--accent-soft); color:var(--accent-deep); border:1px solid var(--line-strong);
     padding:4px 10px; border-radius:999px; white-space:nowrap;
   }
-  @media (prefers-color-scheme: dark){ .future-card .badge{color:var(--accent)} }
   .future-card .when{font-family:"Zen Maru Gothic",sans-serif; font-weight:900; color:var(--accent); margin-top:6px; font-size:.95rem}
   .future-card p{margin:8px 0 0; color:var(--muted); font-size:.93rem}
 
