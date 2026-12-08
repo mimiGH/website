@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>命式鑑定 | 生年月日から読み解く本格鑑定 — みみたぶラボ</title>
+<meta name="description" content="生年月日から「日干×本命星×命数」の三軸命式を割り出し、本質・才能・恋愛・金運・年運までを長文で鑑定する本格占い。一部無料、全鑑定は買い切りで解放。">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-LV40HNLP6F');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12101F; --bg2:#0C0A18; --panel:#1D1A33; --panel2:#262141;
+  --gold:#C9A227; --gold-lt:#E7CE7A; --ink:#EFEAD9; --ink2:#B3ADD0; --ink3:#7E7799;
+  --line:#3A3560; --accent:#8E6FD8; --bad:#D8736F;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:radial-gradient(1100px 500px at 50% -120px,#2B2653 0%,var(--bg) 55%) ,var(--bg);
+  color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+h1,h2,h3,.serif{font-family:"Shippori Mincho B1",serif}
+a{color:var(--gold-lt)}
+/* hero */
+.hero{text-align:center;padding:54px 0 10px}
+.hero .kicker{letter-spacing:.5em;color:var(--gold);font-size:.78rem;font-weight:700;text-indent:.5em}
+.hero h1{font-size:2.6rem;margin:.25em 0 .1em;font-weight:800;letter-spacing:.12em}
+.hero h1 .thin{color:var(--gold-lt)}
+.hero .sub{color:var(--ink2);font-size:.95rem;max-width:560px;margin:10px auto 0}
+.hero .axes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.hero .axes span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:.8rem;color:var(--ink2);background:rgba(29,26,51,.7)}
+.gold-rule{width:120px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px auto 0}
+/* panels */
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin:26px 0;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.panel h2{margin:0 0 6px;font-size:1.35rem;letter-spacing:.06em}
+.panel .lead{color:var(--ink2);font-size:.9rem;margin:0 0 16px}
+/* form */
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.f-grid{grid-template-columns:1fr}}
+label.fl{display:block;font-size:.82rem;color:var(--ink2);font-weight:700;margin-bottom:6px;letter-spacing:.05em}
+input[type=date],input[type=text],select{
+  width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+  padding:12px 14px;font-size:1rem;font-family:inherit;
+}
+.seg{display:flex;gap:8px}
+.seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:.9rem;cursor:pointer;color:var(--ink2);background:var(--bg2)}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:var(--gold);color:var(--gold-lt);background:rgba(201,162,39,.12);font-weight:700}
+.btn{
+  display:block;width:100%;margin-top:18px;padding:15px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#241C02;
+  font-family:"Shippori Mincho B1",serif;font-size:1.12rem;font-weight:800;letter-spacing:.14em;
+  box-shadow:0 8px 22px rgba(201,162,39,.35);
+}
+.btn:active{transform:translateY(1px)}
+.btn.sub2{background:var(--panel2);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:1rem}
+.note{font-size:.78rem;color:var(--ink3);margin-top:10px;text-align:center}
+/* result card */
+#result{display:none}
+.meishiki-card{
+  border:2px solid var(--gold);border-radius:16px;padding:26px 22px;text-align:center;
+  background:radial-gradient(500px 220px at 50% 0%,rgba(201,162,39,.16),transparent),var(--bg2);
+  position:relative;overflow:hidden;
+}
+.meishiki-card .mc-kicker{font-size:.75rem;letter-spacing:.4em;color:var(--gold);text-indent:.4em}
+.meishiki-card .mc-main{font-family:"Shippori Mincho B1",serif;font-size:2rem;font-weight:800;margin:.2em 0;line-height:1.4}
+.meishiki-card .mc-code{font-family:ui-monospace,Menlo,monospace;color:var(--ink2);font-size:.85rem;letter-spacing:.08em}
+.meishiki-card .mc-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.meishiki-card .mc-tags span{background:rgba(142,111,216,.16);border:1px solid var(--accent);color:#CDBCF2;border-radius:999px;padding:2px 12px;font-size:.8rem}
+.daily{margin-top:18px;border:1px dashed var(--gold);border-radius:12px;padding:14px 16px;background:rgba(201,162,39,.06)}
+.daily .d-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.daily .d-score{font-family:"Shippori Mincho B1",serif;font-size:1.5rem;color:var(--gold-lt)}
+.daily p{margin:6px 0 0;font-size:.92rem}
+/* toc */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+@media(max-width:640px){.toc{grid-template-columns:1fr}}
+.toc a{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink);font-size:.92rem}
+.toc a .lk{font-size:.75rem;color:var(--gold)}
+.toc a .free{font-size:.75rem;color:#9BD29B}
+/* chapters */
+.chapter{margin:30px 0 0}
+.chapter h3{font-size:1.22rem;margin:0 0 4px;padding-left:12px;border-left:4px solid var(--gold);letter-spacing:.05em}
+.chapter .ch-sub{color:var(--ink3);font-size:.8rem;margin:0 0 10px;padding-left:16px}
+.chapter p{margin:0 0 12px;font-size:.97rem}
+.lockwrap{position:relative}
+.lockbody{filter:blur(7px);-webkit-filter:blur(7px);user-select:none;pointer-events:none;max-height:300px;overflow:hidden}
+.lockveil{
+  position:absolute;inset:auto 0 0 0;padding:38px 16px 14px;text-align:center;
+  background:linear-gradient(180deg,rgba(18,16,31,0),rgba(18,16,31,.94) 55%);
+}
+.lockveil .lv-t{font-family:"Shippori Mincho B1",serif;font-weight:700;color:var(--gold-lt)}
+.lockveil a{display:inline-block;margin-top:8px;background:var(--gold);color:#241C02;font-weight:900;text-decoration:none;padding:9px 22px;border-radius:999px;font-size:.9rem}
+.paidonly-tag{font-size:.72rem;background:var(--gold);color:#241C02;border-radius:4px;padding:1px 7px;font-weight:900;vertical-align:middle;margin-left:8px;letter-spacing:.06em}
+table.months{width:100%;border-collapse:collapse;font-size:.88rem}
+table.months td,table.months th{border:1px solid var(--line);padding:6px 9px;text-align:left}
+table.months th{background:var(--bg2);color:var(--gold-lt);font-weight:700}
+.kaiun{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.kaiun{grid-template-columns:1fr}}
+.kaiun .k{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kaiun .k .kk{font-size:.75rem;color:var(--gold);font-weight:700;letter-spacing:.1em}
+.kaiun .k .kv{font-family:"Shippori Mincho B1",serif;font-size:1.12rem;font-weight:700;margin-top:2px}
+.kaiun .k p{margin:4px 0 0;font-size:.85rem;color:var(--ink2)}
+/* pricing */
+.price-box{text-align:center;border:2px solid var(--gold);border-radius:18px;padding:28px 22px;background:radial-gradient(500px 200px at 50% 0%,rgba(201,162,39,.14),transparent),var(--panel)}
+.price-box .amount{font-family:"Shippori Mincho B1",serif;font-size:2.3rem;font-weight:800;color:var(--gold-lt)}
+.price-box ul{text-align:left;max-width:430px;margin:14px auto;color:var(--ink2);font-size:.92rem;padding-left:1.2em}
+.price-box .buy{display:inline-block;margin-top:8px;background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#241C02;font-weight:900;text-decoration:none;padding:15px 44px;border-radius:12px;font-size:1.08rem;font-family:"Shippori Mincho B1",serif;letter-spacing:.1em;box-shadow:0 8px 22px rgba(201,162,39,.35)}
+.unlocked-msg{color:#9BD29B;font-weight:700}
+/* compat */
+.score-big{font-family:"Shippori Mincho B1",serif;font-size:2rem;color:var(--gold-lt);text-align:center}
+footer{margin:54px 0 40px;text-align:center;color:var(--ink3);font-size:.85rem}
+footer .backlink{display:inline-block;margin-bottom:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);padding:9px 20px;border-radius:999px;background:var(--panel)}
+.legal{font-size:.75rem;color:var(--ink3);border-top:1px solid var(--line);margin-top:34px;padding-top:16px;text-align:left}
+.legal p{margin:0 0 6px}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">本格鑑定</div>
+    <h1>命式<span class="thin">鑑定</span></h1>
+    <p class="sub">生年月日から、日干・本命星・命数の<strong>三軸</strong>であなたの「命式」を割り出す本格鑑定。本質、才能、恋愛、金運、そして今年と来年の運気の流れまで、長文で読み解きます。</p>
+    <div class="axes"><span>第一軸 ― 日干（本質）</span><span>第二軸 ― 本命星（気質）</span><span>第三軸 ― 命数（人生のテーマ）</span></div>
+    <div class="gold-rule"></div>
+  </header>
+
+  <section class="panel" id="form-panel">
+    <h2>鑑定をはじめる</h2>
+    <p class="lead">生年月日を入力してください。命式は暦にもとづいて一意に決まります。入力情報は外部に送信されません（ブラウザ内で計算します）。</p>
+    <div class="f-grid">
+      <div>
+        <label class="fl" for="birth">生年月日（1940年〜）</label>
+        <input type="date" id="birth" min="1940-01-01" max="2026-12-31">
+      </div>
+      <div>
+        <label class="fl">性別</label>
+        <div class="seg" id="sexseg">
+          <label><input type="radio" name="sex" value="f" checked>女性</label>
+          <label><input type="radio" name="sex" value="m">男性</label>
+          <label><input type="radio" name="sex" value="x">答えない</label>
+        </div>
+      </div>
+    </div>
+    <button class="btn" id="btn-divine">命式を鑑定する</button>
+    <p class="note">鑑定結果の一部は無料でご覧いただけます。全項目の解放は買い切り ¥480 です。</p>
+  </section>
+
+  <section id="result">
+    <div class="meishiki-card">
+      <div class="mc-kicker">あなたの命式</div>
+      <div class="mc-main" id="mc-main">―</div>
+      <div class="mc-code" id="mc-code">―</div>
+      <div class="mc-tags" id="mc-tags"></div>
+      <div class="daily" id="daily-box">
+        <div class="d-head"><strong>今日の運勢</strong><span class="d-score" id="d-score">―</span></div>
+        <p id="d-msg">―</p>
+        <p id="d-act" style="color:var(--gold-lt);font-size:.88rem"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>鑑定項目</h2>
+      <p class="lead">各項目の冒頭は無料で公開しています。🔒 の先は有料解放後に全文が読めます。</p>
+      <div class="toc" id="toc"></div>
+    </div>
+
+    <div id="chapters"></div>
+
+    <div class="panel price-box" id="price-box">
+      <div style="letter-spacing:.3em;color:var(--gold);font-size:.78rem;font-weight:700">FULL READING</div>
+      <h2 style="margin-top:6px">全鑑定の解放</h2>
+      <div class="amount">¥480 <span style="font-size:.95rem;color:var(--ink2)">（税込・買い切り）</span></div>
+      <ul>
+        <li>全8項目の鑑定文を、最後まで読めるようになります</li>
+        <li>有料限定項目「2027年の展望」「開運の鍵」を追加で解放</li>
+        <li>月額料金は一切かかりません。一度のお支払いでこの端末・ブラウザでずっと読めます</li>
+        <li>決済は Stripe の安全な決済ページで行われます</li>
+      </ul>
+      <a class="buy" id="buy-btn" href="#" rel="noopener">全鑑定を解放する</a>
+      <p class="note">決済完了後、このページに自動で戻り、そのまま全文が開きます。</p>
+    </div>
+    <div class="panel hidden" id="paid-box">
+      <p class="unlocked-msg" style="text-align:center;margin:0">✓ 全鑑定が解放されています。ごゆっくりお読みください。</p>
+    </div>
+  </section>
+
+  <section class="panel" id="compat-panel">
+    <h2>相性鑑定（無料）</h2>
+    <p class="lead">気になるあの人との相性を、ふたりの命式から読みます。結果はシェアして楽しんでください。</p>
+    <div class="f-grid">
+      <div><label class="fl" for="c-a">あなた</label><input type="date" id="c-a" min="1940-01-01" max="2026-12-31"></div>
+      <div><label class="fl" for="c-b">あの人</label><input type="date" id="c-b" min="1940-01-01" max="2026-12-31"></div>
+    </div>
+    <button class="btn sub2" id="btn-compat">相性をみる</button>
+    <div id="compat-result" class="hidden" style="margin-top:18px">
+      <div class="score-big" id="compat-score">―</div>
+      <p id="compat-text" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <div class="legal">
+    <p><strong>特定商取引法に基づく表記</strong></p>
+    <p>販売事業者： みみたぶラボ（個人事業）／ 所在地・連絡先： 請求があった場合に遅滞なく開示します（お問い合わせはサイト運営者まで）。／ 販売価格： ¥480（税込）／ 商品代金以外の必要料金： なし（通信料はお客様負担）／ 支払方法： クレジットカード（Stripe）／ 支払時期： 購入手続き完了時 ／ 商品の引渡時期： 決済完了後ただちに（ブラウザ上で解放）／ 返品・キャンセル： デジタルコンテンツの性質上、決済完了後の返金は原則お受けできません。解放が正常に行われない等の不具合がある場合はご連絡ください。</p>
+    <p>本鑑定は、暦と数にもとづく統計的・伝統的な解釈によるエンターテインメントです。結果は人生の判断の一助としてお楽しみください。医療・法律・投資等の専門的判断に代わるものではありません。</p>
+    <p>入力した生年月日は、お使いのブラウザ内でのみ処理され、サーバーへ送信・保存されることはありません（決済時の情報は Stripe が処理します）。</p>
+  </div>
+
+  <footer>
+    <a class="backlink" href="https://www.mimitabulab.org/">Ω みみたぶラボ トップへ戻る</a>
+    <div>© みみたぶラボ</div>
+  </footer>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const STEMS=[
+{n:"甲",r:"きのえ",arch:"大樹",el:"木",yy:"陽",kw:["まっすぐな向上心","大黒柱","理想主義"],
+ e1:"あなたの本質は、天に向かってまっすぐ伸びる大樹です。曲がったことが苦手で、一度「これ」と決めた道は、嵐が来ても根を張って進み続けます。周囲からは頼れる存在として見られ、気づけば集団の中心や責任ある立場に立っていることが多いでしょう。",
+ e2:"一方で、枝葉を広げすぎて自分の幹が痩せてしまう時期があります。人を助ける前に、まず自分の根――睡眠、蓄え、学びの時間――を養うこと。あなたの運気は「育てるもの」と連動します。植物でも、後輩でも、貯蓄でも、育てたものがやがてあなたを守る森になります。",
+ talent:"企画をゼロから立ち上げ、長期で育てる仕事に適性があります。教育、経営、建築、農業、出版、プロダクト開発など「育成」と「構築」が核になる分野で力が発揮されます。短期の勝負より、三年単位の設計が得意です。",
+ jobs:["経営・事業開発","教育・人材育成","建築・設計","プロデュース業"],
+ love:"恋愛では一途で誠実。好きになると相手の将来まで真剣に考えます。ただし理想が高く、相手に「成長」を求めすぎて窮屈にさせてしまうことも。愛情表現は言葉より行動派。記念日より日常の支えで信頼を積むタイプです。",
+ work:"仕事では大局観と責任感が武器。任された領域は自分の庭のように整えます。昇進や独立など「立場が上がる」出来事と相性が良く、年齢とともに評価が上がる晩成型です。",
+ money:"金運は堅実な積み上げ型。一攫千金より、育てる投資・長く続く収入源が向いています。ただし見栄や義理で大きな出費をしやすい面も。財布の紐より先に「育つお金かどうか」を問う習慣が鍵です。",
+ rel:"対人面では、年下や後輩から慕われやすく、年長者からは「任せられる」と評価されます。同格の相手とは主導権でぶつかることがあるため、勝ち負けでなく役割分担で考えることが円滑さのコツです。",
+ y26:"2026年は「剪定」の年。広げた枝葉を整理し、本当に育てたいものに光を集中させると、後半に大きな実りが戻ります。上半期に人間関係や仕事の棚卸しをすると、下半期の追い風を逃しません。"},
+{n:"乙",r:"きのと",arch:"草花",el:"木",yy:"陰",kw:["しなやかな適応力","共感力","芸術感覚"],
+ e1:"あなたの本質は、風にしなやかに揺れる草花です。強く見せることより、その場の空気を読んで最適な形に変わる柔軟さが最大の武器。どんな環境にも根付き、人と人の間をそっとつなぐ存在です。繊細さは弱さではなく、高性能なセンサーです。",
+ e2:"ただし、合わせすぎて自分の色を見失う時期があります。あなたにとって大切なのは「好かれること」より「枯れないこと」。週に一度は誰の評価も気にしない、自分だけの美意識に触れる時間を。花は人のためでなく、自分の季節に咲くものです。",
+ talent:"人の気持ちを汲む仕事、美意識が問われる仕事で輝きます。接客、介護、デザイン、ライティング、美容、カウンセリングなど。数字の競争より「あなたに頼みたい」と言われる指名型の働き方が向いています。",
+ jobs:["デザイン・クリエイティブ","接客・ホスピタリティ","介護・ケア職","ライター・編集"],
+ love:"恋愛では相手の小さな変化にも気づく観察眼の持ち主。尽くす愛情が深い一方、相手に合わせすぎて疲れてしまうことも。好意は察してもらうより、小さく言葉にする方が恋は進みます。あなたの優しさは、伝わって初めて価値になります。",
+ work:"仕事は調整役・橋渡し役で真価を発揮。対立する意見の間に入り、場を丸く収める力は組織に不可欠です。環境適応力が高いので、異動や転職など変化の局面でも早く成果を出せます。",
+ money:"金運は人との縁から入ります。紹介、口コミ、リピートが収入源になるタイプ。衝動買いより「体験」と「学び」への出費が巡り巡って戻ってきます。共同の財布は曖昧にせず、最初に線を引くことが大切です。",
+ rel:"誰とでも柔らかく接するため、八方美人に見られることも。本当に大切な人には、はっきりと優先順位を示すことが信頼につながります。頼まれごとを断る練習が、あなたを守ります。",
+ y26:"2026年は「開花の準備」の年。これまで静かに蓄えた感性が、後半にかけて人の目に留まり始めます。上半期は学びと仕込み、下半期は発表と発信。焦って咲かず、季節を信じてください。"},
+{n:"丙",r:"ひのえ",arch:"太陽",el:"火",yy:"陽",kw:["明るさ","表現力","リーダーシップ"],
+ e1:"あなたの本質は、すべてを照らす太陽です。いるだけで場の温度が上がり、人の気持ちを上向かせる天性の明るさを持っています。裏表のなさが最大の魅力で、老若男女を問わず好かれる星です。あなたの機嫌が、周囲の天気を決めます。",
+ e2:"一方、太陽にも沈む時間が必要です。常に明るく振る舞おうとして、疲れを隠しすぎる傾向が。弱さを見せられる相手を一人持つこと。そして「何もしない日」を罪悪感なく過ごすことが、あなたの光を持続させる条件です。",
+ talent:"人前に立つ仕事、発信する仕事で圧倒的な適性。営業、広報、講師、パフォーマー、動画配信、イベント企画など。あなたの熱量そのものが商品になります。事務の正確さより、場を動かす力で勝負してください。",
+ jobs:["営業・広報","講師・コーチ","配信・パフォーマンス","イベント企画"],
+ love:"恋愛は情熱的で一直線。好きになると周囲が見えなくなるほどの熱量で相手を照らします。ただし熱しやすく冷めやすい面も。関係を長持ちさせる鍵は、相手にも「照らす側」の喜びを分け与えること。一方通行の光は、やがて眩しさだけが残ります。",
+ work:"仕事では新規開拓や立ち上げ局面で無類の強さ。ゼロをイチにする推進力があります。反面、ルーティンの維持管理は苦手。仕組み化は得意な人に任せ、あなたは火をつける役割に徹すると全体が回ります。",
+ money:"金運は派手で、入る時も出る時も大きい波があります。稼ぐ力は高いので、あとは「残す仕組み」。天引き貯蓄など自動化が最良の対策です。人前での見栄出費は運気を漏らすので要注意。",
+ rel:"誰にでも明るく接する反面、深い付き合いは選ぶタイプ。あなたの正直さは時に強すぎる直射日光になります。意見を言う前に一度、相手の立場に日陰を作る配慮を。",
+ y26:"2026年は主役の年。火の気が重なり、あなたの存在感が一段と増します。注目される場面では遠慮せず前に出ること。ただし燃えすぎによる健康の過熱に注意。秋以降は次世代へ光を分ける動きが開運になります。"},
+{n:"丁",r:"ひのと",arch:"灯火",el:"火",yy:"陰",kw:["洞察力","情の深さ","職人気質"],
+ e1:"あなたの本質は、闇の中で静かに燃える灯火です。派手さはないけれど、人の心の奥の小さな揺れを見逃さない洞察力を持っています。一度心を許した相手には深く献身的で、その温かさに救われた人は少なくないはずです。",
+ e2:"灯火は風に弱く、環境の悪さや他人の感情に影響を受けやすい面があります。あなたを守るのは「距離感」。何にでも心を寄せすぎず、自分の炎が消えそうな場所からは静かに離れる勇気を。芯を太く保つことが、長く灯し続ける秘訣です。",
+ talent:"深く掘り下げる仕事、人の内面に触れる仕事が天職。研究、医療、心理、占い、職人仕事、編集、品質管理など。一つのことを極める集中力があり、専門家としての信頼を積み上げるタイプです。",
+ jobs:["研究・専門職","医療・心理","職人・技術職","編集・校正"],
+ love:"恋愛は慎重で深いタイプ。表面上の好意より、相手の本質を見極めてから心を開きます。一度結ばれると情は深く長く続きます。ただし思いを言葉にせず溜め込み、爆発させることも。灯りは小さいうちに調整するのが上手な燃やし方です。",
+ work:"仕事では正確さと粘り強さが評価されます。派手な成果より、ミスのなさ・深い知識で信頼を得る職人型。独立や副業など「自分の灯を掲げる」働き方とも好相性です。",
+ money:"金運はコツコツ型。大きな賭けには向きませんが、専門性を磨くほど単価が上がる星です。お金への不安が強い時期ほど、資格や技術への投資が将来の安心に直結します。衝動的な同情出費には線引きを。",
+ rel:"対人は狭く深く。広い交友より、少数の信頼できる関係を大切にします。人の本音を見抜く力がある分、建前に疲れることも。本音で話せる場所を一つ確保してください。",
+ y26:"2026年は「灯を増やす」年。あなたの知識や経験を求める人が増え、教える・伝える機会に恵まれます。表に出ることを避けず、小さな発信から始めてみて。健康面では睡眠と目の疲れに注意。"},
+{n:"戊",r:"つちのえ",arch:"山岳",el:"土",yy:"陽",kw:["安定感","包容力","忍耐強さ"],
+ e1:"あなたの本質は、どっしりと構える山岳です。動じない安定感があり、周囲はあなたがいるだけで安心します。派手な変化より着実な積み重ねを好み、時間を味方につける生き方が似合います。信頼は、あなたにとって最大の資産です。",
+ e2:"一方で、変化を嫌うあまり、好機を静観しすぎることがあります。山は動かなくても、登る人は選べます。「変えないこと」と「変えられないこと」を分けて考える習慣を。守るべきものが明確な人ほど、変える勇気も持てるものです。",
+ talent:"長期の管理・運用、基盤を支える仕事に適性。不動産、金融、行政、物流、インフラ、品質保証など。あなたがいることで全体の事故率が下がるタイプで、組織の要として重宝されます。",
+ jobs:["不動産・金融","行政・公務","物流・インフラ","管理・総務"],
+ love:"恋愛は奥手で誠実。派手なアプローチは苦手ですが、安定した関係を築く力は随一です。好意の表現が不器用な分、行動の継続で示すタイプ。相手には「言葉でも時々伝えて」と言われることが多いでしょう。記念日の小さな一言が効きます。",
+ work:"仕事は石橋を叩いて渡る慎重派。リスク管理に優れ、大きな失敗を避けます。スピード勝負の場面では後れを取ることもありますが、長期戦になるほどあなたの評価は上がります。",
+ money:"金運は蓄財型。貯める力、守る力に優れ、老後の備えなど長期設計が得意です。不動産など「動かない資産」と好相性。ただしケチと堅実は紙一重。経験への出費は惜しまない方が運気が巡ります。",
+ rel:"対人では聞き役に回ることが多く、相談を持ちかけられやすいタイプ。頼られること自体は喜びですが、抱え込みすぎに注意。山にも登山道と立入禁止区域が必要です。",
+ y26:"2026年は「土台の点検」の年。住まい、働き方、健康の基盤を見直すと、その後の数年が安定します。大きな移動より、足元の整備。秋には長年の努力が形になる知らせが届きやすいでしょう。"},
+{n:"己",r:"つちのと",arch:"大地",el:"土",yy:"陰",kw:["育む力","実務能力","面倒見の良さ"],
+ e1:"あなたの本質は、すべてを受け入れて育てる大地です。人の長所を見つけて伸ばすことに長け、縁の下で多くのものを実らせてきました。実務能力が高く、「あの人がいれば回る」と言われるタイプ。あなたの手の届く範囲は、いつも少し豊かです。",
+ e2:"ただし、与えすぎて自分の畑が荒れることがあります。あなたは「人のため」が原動力ですが、それが続くのは自分の土壌が肥えている時だけ。休むこと、もらうこと、頼ることを、自分にも許可してください。",
+ talent:"育成と実務が核の仕事が天職。教育、保育、医療・福祉、飲食、農業、人事、事務のエキスパートなど。地味に見える仕事ほどあなたの真価が出て、長く必要とされ続けます。",
+ jobs:["教育・保育","医療・福祉","飲食・食品","人事・事務"],
+ love:"恋愛は母性的・父性的に相手を包むタイプ。相手の成長を自分のことのように喜べます。尽くしすぎて相手が依存的になることもあるため、「育てる」と「甘やかす」の境目を意識して。対等な甘えも愛情のうちです。",
+ work:"仕事では段取りと面倒見で信頼を獲得。チームの実務を回す要です。評価されにくい裏方仕事も多いため、成果を可視化して伝える工夫が、あなたの正当な評価につながります。",
+ money:"金運は「人のために使うと巡る」型。教育費や贈り物など、育てる出費は回収率が高い星です。反面、頼まれると断れない出費に注意。家計の見える化が、あなたの優しさを守ります。",
+ rel:"誰のことも受け入れる懐の深さが魅力。一方で、利用されやすい面も。線引きは冷たさではなく、長く付き合うための設計です。あなたを大切にしない人からは、静かに距離を。",
+ y26:"2026年は「実りの配分」の年。これまで育てたものが形になり、分け合う場面が増えます。受け取ることを遠慮しないで。後半は新しい種まきの時期。小さな学び直しが来年の畑を豊かにします。"},
+{n:"庚",r:"かのえ",arch:"鋼鉄",el:"金",yy:"陽",kw:["決断力","正義感","突破力"],
+ e1:"あなたの本質は、鍛え上げられた鋼鉄です。決断が速く、白黒をはっきりさせることを恐れません。理不尽なことには正面から立ち向かう正義感があり、修羅場ほど冴える突破力の持ち主。あなたの人生は、鍛錬のたびに強くなってきました。",
+ e2:"一方、強さがそのまま刃になることがあります。正しさで人を斬りすぎると、味方まで遠ざかります。刀は鞘に収まってこそ価値があるもの。言わなくても勝てる場面を見極めることが、あなたの次の強さです。",
+ talent:"勝負と決断の仕事に適性。経営、法務、スポーツ、営業の最前線、エンジニアリング、起業など。障害があるほど燃えるタイプで、難局の立て直し役として真価を発揮します。",
+ jobs:["経営・起業","法務・交渉","スポーツ・格闘分野","エンジニア"],
+ love:"恋愛は直球勝負。駆け引きは苦手で、好意も不満も率直です。その潔さに惹かれる人は多いものの、言葉が強すぎて相手を怯えさせることも。優しさは「言い方の温度」で伝わります。勝つためでなく、結ぶための言葉を。",
+ work:"仕事では即断即決と実行力で頭角を現します。停滞した組織の改革役にも適任。ただし独断が過ぎると孤立するため、決める前に一度だけ他者の意見を聞く儀式を。最速の判断は、最後の確認を含むものです。",
+ money:"金運は勝負型。収入の伸びは行動量に比例します。攻めの投資や事業には向きますが、負けを取り返す賭け方は厳禁。引き際のルールを先に決めることが、鋼の資産を守ります。",
+ rel:"対人は好き嫌いがはっきり。信頼した相手にはとことん義理堅く、裏切りには厳しい。あなたの厳しさは本気の証拠ですが、許す余白を持つほど人の輪は広がります。",
+ y26:"2026年は「再鍛錬」の年。新しい技術や流派を学ぶことで、停滞感が打破されます。夏前後の勝負事は準備がものを言う時期。秋以降、かつての対立相手が協力者に変わる兆しがあります。"},
+{n:"辛",r:"かのと",arch:"宝石",el:"金",yy:"陰",kw:["美的感覚","繊細なプライド","洗練"],
+ e1:"あなたの本質は、磨かれて光る宝石です。繊細な美意識と高い理想を持ち、妥協を嫌います。傷つきやすさと表裏一体の感受性が、あなたの輝きの源。人混みの中でも「あの人は違う」と感じさせる品格があります。",
+ e2:"完璧主義が強く、自分にも他人にも厳しくなりがちです。宝石は原石のままでは光りませんが、磨きすぎても小さくなります。「七割の完成で世に出す」勇気が、あなたの価値を最大化します。傷もまた、光の入る角度です。",
+ talent:"美と品質が問われる仕事が天職。ジュエリー、美容、ファッション、工芸、医療、精密技術、ブランディングなど。あなたの「なんとなく違う」が分かる感覚は、高単価な価値になります。",
+ jobs:["美容・ファッション","工芸・ジュエリー","医療・精密技術","ブランド企画"],
+ love:"恋愛はロマンチストで、相手への理想も高め。その分、幻滅も早い傾向が。長く愛するコツは、相手の未完成な部分を「原石の味」として楽しむこと。プライドが邪魔して素直になれない時は、手紙やメッセージなど文字の手段が助けになります。",
+ work:"仕事では品質管理と美意識で頭角を現します。細部へのこだわりがブランド価値を生むタイプ。一方、批判への耐性は低め。指摘は人格でなく作品への意見と切り分ける訓練が、プロとしての寿命を延ばします。",
+ money:"金運は「良いもの」に集まる型。審美眼があるため、価値の落ちにくいもの選びが得意です。美容と健康への投資は運気を上げる出費。ただし感情の波による衝動買いには注意。欲しいものは一晩寝かせて。",
+ rel:"対人では距離感が独特で、近づきすぎず離れすぎず。あなたの機嫌の波を理解してくれる人とは長く続きます。批判的な言葉は、あなたが思う以上に相手に残ります。伝える前に一度、柔らかい布で包んで。",
+ y26:"2026年は「研磨」の年。技術や資格など、自分の価値を証明するものを一つ磨き上げると、評価と収入が連動して上がります。春の出会いに良縁の気配。見た目への投資が対人運を底上げします。"},
+{n:"壬",r:"みずのえ",arch:"大海",el:"水",yy:"陽",kw:["自由","包容力とスケール","情報感度"],
+ e1:"あなたの本質は、すべてを呑み込む大海です。スケールの大きな発想と、型にはまらない自由さが持ち味。情報感度が高く、世の中の流れを読む力に優れています。あなたの前では、多くの人が「何でも話せる」と感じます。",
+ e2:"広さの反面、焦点が定まりにくい面があります。海は深さがあってこそ海。あれこれ手を広げるより、一つ深く掘る場所を決めることで、あなたの影響力は桁違いになります。また、感情を溜め込むと津波のように出るため、小出しの表現が大切です。",
+ talent:"流れを読む仕事、広く浅くでなく「広く深く」つなぐ仕事に適性。貿易、IT、メディア、研究、企画、旅行業など。場所に縛られない働き方と好相性で、複業や越境に縁があります。",
+ jobs:["IT・メディア","貿易・国際業務","企画・コンサル","旅・観光業"],
+ love:"恋愛は自由を愛するタイプ。束縛されると逃げたくなりますが、心から惹かれた相手には深い情を注ぎます。理想の関係は「同じ海を別々の船で進む」ような自立した絆。相手の世界を尊重できる人と長く続きます。",
+ work:"仕事では情報収集と先読みが武器。新しい技術や市場への感度が高く、先行者利益を取りやすい星です。細かい管理業務は苦手な分、仕組みと相棒選びが成功の条件になります。",
+ money:"金運は流動型。入ってくる経路が多く、変化に強い反面、管理が甘くなりやすい。お金の「流れ」を見える化するだけで、漏れが止まります。海外やデジタル領域との縁が金運を押し上げます。",
+ rel:"誰とでも打ち解けますが、本音の深海は誰にも見せません。広い交友の中で「この人だけは別」という存在を大切に。あなたの自由を尊重しつつ、港になってくれる人が良縁です。",
+ y26:"2026年は「潮流の変化」の年。新しい分野の波が来ます。乗り遅れないための鍵は、上半期の情報収集と小さな実験。夏以降、その実験が本流に。移動や旅が運気の循環を促します。"},
+{n:"癸",r:"みずのと",arch:"雨露",el:"水",yy:"陰",kw:["知性","慈しみ","浸透力"],
+ e1:"あなたの本質は、大地を静かに潤す雨露です。目立たない場所でこそ力を発揮し、気づけば周囲のものを育てている、浸透力の人。知的好奇心が強く、学ぶこと自体が喜びです。あなたの言葉は、必要な人のところへ静かに届きます。",
+ e2:"思慮深い反面、考えすぎて動けなくなることがあります。雨は考えて降るのではなく、満ちたら降るもの。完璧な答えを待たず「七割の確信で一歩」があなたの開運法です。また、自分の感情を後回しにしがちなので、内面の水位チェックを習慣に。",
+ talent:"知識と洞察を活かす仕事が天職。教育、研究、ライター、データ分析、医療、図書・情報、占いや相談業など。静かな環境で深く考えるほど成果が出ます。在宅や個人の働き方とも相性が良い星です。",
+ jobs:["教育・研究","ライター・分析","医療・情報職","相談・カウンセリング"],
+ love:"恋愛は知的で慎重。会話の相性を何より重視し、心の距離が縮まるまでに時間をかけます。一度結ばれると、相手の心の天気を誰より早く察する、深い伴侶になります。不安を一人で抱えず、言葉で確認し合うことが長続きの鍵です。",
+ work:"仕事では調査・分析・文章化の能力が高く評価されます。目立つ表舞台より、参謀や専門家としての位置で真価を発揮。コツコツ型の積み上げが、ある時点で大きな信頼に変わります。",
+ money:"金運は知識がお金に変わる型。学びへの投資回収率が高い星です。派手な勝負より、情報の非対称性を活かす堅実な選択を。老後の設計など長期の備えは早めに始めるほど楽になります。",
+ rel:"対人では聞き上手で、相手の言葉の裏にある感情を汲み取ります。その分、他人の感情を受け止めすぎて疲れることも。相談に乗る時間と、自分の静けさを守る時間の両方を予定に入れてください。",
+ y26:"2026年は「浸透」の年。続けてきた学びや発信が、静かに、しかし確実に届く範囲を広げます。目立たない成果ほど後で効いてくる配置。秋には知的な出会いや、師と呼べる人との縁が深まります。"}
+];
+const STAR=[
+{n:"一白水星",el:"水",mod:"気質は一白水星。柔軟で思慮深く、人の心の機微に敏感です。本質の力に「静かな洞察」が加わり、表面より本質を見抜く鑑定結果となっています。",color:"白・紺・水色",dir:"北",talentHint:"水の気は「流れるもの」――情報、言葉、人脈を扱う分野でさらに伸びます。"},
+{n:"二黒土星",el:"土",mod:"気質は二黒土星。地道な努力を厭わない勤勉さが、本質の力を下支えします。派手さはなくとも、続けた人だけが得る信頼を着実に積み上げる配置です。",color:"茶・ベージュ・黄色",dir:"南西",talentHint:"土の気は「育てるもの」――人や組織を育成する分野でさらに伸びます。"},
+{n:"三碧木星",el:"木",mod:"気質は三碧木星。雷のように素早く、若々しい行動力が本質に勢いを与えます。思いつきを即実行に移す速さが、あなたのチャンスの掴み方です。",color:"青・緑・エメラルド",dir:"東",talentHint:"木の気は「伸びるもの」――新規開拓や発信、若い市場でさらに伸びます。"},
+{n:"四緑木星",el:"木",mod:"気質は四緑木星。風のように人と人を結び、信用で物事を動かす力があります。本質の力に「ご縁の広がり」が加わり、紹介や口コミが運を運んできます。",color:"緑・若草色・ベージュ",dir:"南東",talentHint:"木の気は「結ぶもの」――仲介、調整、広報の分野でさらに伸びます。"},
+{n:"五黄土星",el:"土",mod:"気質は五黄土星。中心に座る帝王の星で、周囲を自然と引き寄せる求心力があります。本質の力が強くも弱くも増幅される配置で、自分を律するほど大きく開運します。",color:"黄金・山吹色・茶",dir:"中央（自宅・本拠地）",talentHint:"土の気は「中心」――組織の要、まとめ役の位置でさらに伸びます。"},
+{n:"六白金星",el:"金",mod:"気質は六白金星。天の星で、高い理想と完璧を求める精神性が本質に品格を与えます。目上の人からの引き立てに恵まれやすい配置です。",color:"白・金・銀",dir:"北西",talentHint:"金の気は「極めるもの」――専門性と権威が問われる分野でさらに伸びます。"},
+{n:"七赤金星",el:"金",mod:"気質は七赤金星。沢の星で、愛嬌と楽しませる才能が本質に華やかさを添えます。口と食に縁が深く、言葉を扱う仕事や接客で喜びと実利が一致します。",color:"白・ピンク・赤",dir:"西",talentHint:"金の気は「実るもの」――実利と楽しさが直結する分野でさらに伸びます。"},
+{n:"八白土星",el:"土",mod:"気質は八白土星。山の星で、転機に強く、蓄積と相続・継承に縁があります。本質の力が「切り替えの局面」でこそ光る配置で、変化は味方です。",color:"白・アイボリー・茶",dir:"北東",talentHint:"土の気は「蓄えるもの」――資産形成や継承が関わる分野でさらに伸びます。"},
+{n:"九紫火星",el:"火",mod:"気質は九紫火星。火の星で、直感と知性、華やかさが本質に灯ります。ひらめきの精度が高く、芸術や学問、美にまつわる分野で才が花開く配置です。",color:"紫・赤・オレンジ",dir:"南",talentHint:"火の気は「照らすもの」――学問、芸術、発信の分野でさらに伸びます。"}
+];
+const ZODIAC=[
+{n:"子",loveMod:"干支の子は、機転と愛嬌で相手の心を掴む星。恋の駆け引きより、日常の小まめな連絡が愛を育てます。",relMod:"子年は人当たりの良さで輪が広がります。広さより回数を重ねる付き合いが吉。",y26Mod:"午年と子は正反対（冲）の関係。変化の多い年ですが、変化こそ次の跳躍の助走になります。"},
+{n:"丑",loveMod:"干支の丑は、ゆっくりと確実に愛を育てる星。告白より先に、信頼の実績を積むことが近道です。",relMod:"丑年は義理堅さが信頼を生みます。約束を守る姿勢が、静かに評価を高めていきます。",y26Mod:"午年と丑は害の関係で、すれ違いに注意。小さな確認の積み重ねが摩擦を防ぎます。"},
+{n:"寅",loveMod:"干支の寅は、情熱と勢いの星。惹かれたら真っ直ぐに。ただし相手の歩幅を尊重できれば、恋は長く燃えます。",relMod:"寅年は存在感で場を引っ張ります。力を抜く場面を作ると、周囲がついてきます。",y26Mod:"午年と寅は三合の好相性。火の気が味方し、行動が結果に直結しやすい年です。"},
+{n:"卯",loveMod:"干支の卯は、穏やかさと品の良さで愛される星。争いを避けるあまり本音を隠さないよう、優しい言葉で伝える練習を。",relMod:"卯年は場の調和を生む人。あなたの穏やかさが、対立の緩衝材になります。",y26Mod:"午年と卯は破の関係で、計画の細部にほころびが出やすい年。確認を丁寧に。"},
+{n:"辰",loveMod:"干支の辰は、大きな夢を語る魅力の星。恋でも相手と未来の絵を共有できると、絆が一気に深まります。",relMod:"辰年はスケールの大きさで人を惹きつけます。細部は任せ、大枠を示す役が似合います。",y26Mod:"午年と辰は穏やかな相性。地に足のついた前進が可能な年で、基盤づくりに最適です。"},
+{n:"巳",loveMod:"干支の巳は、知性と色気の星。ミステリアスな距離感が魅力ですが、信じた相手には心の内を見せることが愛を深めます。",relMod:"巳年は洞察力で人の本質を見抜きます。見抜いたことを口にするタイミングが信頼を左右します。",y26Mod:"午年と巳は火の気が重なる関係。熱量が高まる年で、集中すれば大きな成果、散らせば空回りです。"},
+{n:"午",loveMod:"干支の午は、明るさと行動力の星。恋も仕事も、楽しむ姿そのものが最大のアピールになります。",relMod:"午年は太陽のような人。周囲を元気にする分、自分の休息も予定に入れてください。",y26Mod:"2026年は午年――あなたにとって本命年。気が高ぶりやすく、主役運と過熱が同居します。意識的にクールダウンを。"},
+{n:"未",loveMod:"干支の未は、思いやりと協調の星。相手の幸せを自分の幸せと感じられる、深い愛の持ち主です。",relMod:"未年は和を生む人。チームの潤滑油として、あなたの存在は思われている以上に大きいものです。",y26Mod:"午年と未は六合の大吉相性。協力者や伴侶との絆が深まり、共同の物事が実を結びます。"},
+{n:"申",loveMod:"干支の申は、機知と遊び心の星。笑いのツボが合う相手とは、恋が友情のように長続きします。",relMod:"申年は頭の回転で場を救う人。あなたの機転が、思わぬところで感謝されます。",y26Mod:"午年と申は穏やかな相性。学びと移動に縁があり、視野の拡大が運を開きます。"},
+{n:"酉",loveMod:"干支の酉は、美意識と誠実さの星。身だしなみと時間厳守――あなたの当たり前が、相手の信頼を静かに勝ち取ります。",relMod:"酉年は正確さと品の良さで評価される人。細部への配慮が、あなたの信用残高です。",y26Mod:"午年と酉は破の気配があり、言葉の行き違いに注意。確認の一手間が運を守ります。"},
+{n:"戌",loveMod:"干支の戌は、忠実で情に厚い星。一度結んだ絆は簡単には解けません。心配性な面は、愛情の裏返しです。",relMod:"戌年は仲間を守る人。あなたの誠実さは、時間をかけて本物の味方を作ります。",y26Mod:"午年と戌は三合の好相性。火の気が循環し、協力関係から成果が生まれやすい年です。"},
+{n:"亥",loveMod:"干支の亥は、まっすぐで純粋な星。好きという気持ちに嘘がなく、その一途さが相手の心を動かします。",relMod:"亥年は情の深さで人を惹きつける人。損得を越えた付き合いが、人生の財産になります。",y26Mod:"午年と亥は穏やかな相性。無理のないペースで進める物事ほど、確かな実りになります。"}
+];
+const LIFE=[
+{n:1,label:"道を拓く数",mod:"命数1は独立と始まりの数。組織の中でも「自分の担当領域」を持つことで金運が安定します。"},
+{n:2,label:"結ぶ数",mod:"命数2は協調と感受の数。人との連携が収入の経路になりやすく、パートナーシップの設計が金運を左右します。"},
+{n:3,label:"生み出す数",mod:"命数3は創造と表現の数。楽しさが伴う仕事ほど稼ぐ力が伸びます。発信と創作に金運の芽があります。"},
+{n:4,label:"築く数",mod:"命数4は安定と実務の数。コツコツ型の資産形成が向いています。仕組み化と自動化があなたの金庫を大きくします。"},
+{n:5,label:"動く数",mod:"命数5は変化と自由の数。複数の収入源、移動の多い働き方が金運を活性化させます。一点集中より分散が吉。"},
+{n:6,label:"育む数",mod:"命数6は愛と責任の数。人の役に立つ対価としてお金が巡る配置。家族や顧客への誠実さが長期の金運を作ります。"},
+{n:7,label:"探る数",mod:"命数7は探求と知性の数。専門知識の深さがそのまま単価になります。静かな環境への投資が金運の土台です。"},
+{n:8,label:"実らせる数",mod:"命数8は豊かさと実力の数。お金を扱うこと自体に縁があり、規模を扱うほど運が開けます。循環させる意識が鍵です。"},
+{n:9,label:"満たす数",mod:"命数9は完結と博愛の数。お金は目的でなく手段と捉えるほど巡りが良くなります。社会性の高い仕事に金運の実りがあります。"},
+{n:11,label:"ひらめきの数（マスターナンバー）",mod:"命数11は直感と霊感のマスターナンバー。ひらめきを形にする仕事で金運が開けます。感覚を信じる場面と、数字で確かめる場面の切り替えが鍵です。"},
+{n:22,label:"築き上げる数（マスターナンバー）",mod:"命数22は大きな構想を現実にするマスターナンバー。小さく始めて大きく育てる設計が、あなたの金運を最大化します。"}
+];
+const DAILY_MSGS=[
+{rel:"追い風",msg:"あなたの本質と今日の気がかみ合う、追い風の日。滞っていた話が動き出します。",act:"開運アクション： 先延ばしにしていた連絡を、午前中のうちに一件済ませる。"},
+{rel:"追い風",msg:"直感が冴える日。理屈より先に「これだ」と感じた選択が正解に近いはずです。",act:"開運アクション： 気になった本や情報を、その場で手に取る。"},
+{rel:"穏やか",msg:"穏やかに巡る日。大きな勝負より、丁寧な積み重ねが運を育てます。",act:"開運アクション： 机や鞄の中を整える。小さな整理が気の流れを変えます。"},
+{rel:"穏やか",msg:"人との縁が静かに深まる日。聞き役に回ることで、思わぬ情報を得られます。",act:"開運アクション： 感謝の言葉を、具体的に相手へ伝える。"},
+{rel:"注意",msg:"今日の気はあなたにとって少し逆風。無理に進めるより、守りを固める日に。",act:"開運アクション： 大事な決断は明日に回し、今日は確認と整理に使う。"},
+{rel:"注意",msg:"言葉が強く出やすい日。正しさより、伝え方にひと手間かけてください。",act:"開運アクション： 送信前のメッセージを、一度読み返してから送る。"},
+{rel:"転機",msg:"流れが切り替わる転機の日。小さな違和感は、新しい道の入り口かもしれません。",act:"開運アクション： いつもと違う道順・違う店・違うやり方を一つ試す。"}
+];
+const SEX_INTRO={f:"恋愛においてあなたは、受け取る愛より「育てる愛」で満たされる人です。",m:"恋愛においてあなたは、守ることで愛を示す人です。",x:"恋愛においてあなたは、性別や形式にとらわれず、心の響き合いを大切にする人です。"};
+</script>
+
+<script>
+/* ================= LOGIC ================= */
+const PAYMENT_LINK='https://buy.stripe.com/5kQdR138Aa8zgzvfEvabK06';
+const $=id=>document.getElementById(id);
+const isPaid=()=>localStorage.getItem('meishiki_paid')==='1';
+if(new URLSearchParams(location.search).get('paid')==='1'){localStorage.setItem('meishiki_paid','1');history.replaceState(null,'',location.pathname);}
+
+function jdn(y,m,d){const a=Math.floor((14-m)/12),y2=y+4800-a,m2=m+12*a-3;return d+Math.floor((153*m2+2)/5)+365*y2+Math.floor(y2/4)-Math.floor(y2/100)+Math.floor(y2/400)-32045;}
+function dayIndex(y,m,d){return (((jdn(y,m,d)-2415021+10)%60)+60)%60;}
+function stemOf(y,m,d){return dayIndex(y,m,d)%10;}
+function branchOf(y,m,d){return dayIndex(y,m,d)%12;}
+function yearBranch(y,m,d){let yy=y;if(m<2||(m===2&&d<4))yy=y-1;return ((yy-1984)%12+12)%12;}
+function yearStar(y,m,d){let yy=y;if(m<2||(m===2&&d<4))yy=y-1;let s=String(yy).split('').reduce((a,c)=>a+ +c,0);while(s>9)s=String(s).split('').reduce((a,c)=>a+ +c,0);let star=11-s;if(star>9)star-=9;if(star<1)star+=9;return star-1;}
+function digitSumReduce(n){while(n>9&&n!==11&&n!==22){n=String(n).split('').reduce((a,c)=>a+ +c,0);}return n;}
+function lifePath(y,m,d){const s=String(y)+String(m).padStart(2,'0')+String(d).padStart(2,'0');let total=s.split('').reduce((a,c)=>a+ +c,0);return digitSumReduce(total);}
+function lifeObj(lp){return LIFE.find(o=>o.n===lp)||LIFE[lp-1];}
+const EL_REL=(a,b)=>{ /* a=自分 el idx(木0火1土2金3水4), b=相手: 相生 cycle 木->火->土->金->水->木 */
+  const gen={0:1,1:2,2:3,3:4,4:0},ctl={0:2,1:3,2:4,3:0,4:1};
+  if(a===b)return 'same'; if(gen[a]===b)return 'gen_out'; if(gen[b]===a)return 'gen_in'; if(ctl[a]===b)return 'ctl_out'; return 'ctl_in';};
+const EL_IDX={"木":0,"火":1,"土":2,"金":3,"水":4};
+
+let CUR=null;
+function divine(){
+  const v=$('birth').value; if(!v){alert('生年月日を入力してください');return;}
+  const [y,m,d]=v.split('-').map(Number);
+  if(y<1940){alert('1940年以降の生年月日に対応しています');return;}
+  const sex=document.querySelector('input[name=sex]:checked').value;
+  const st=STEMS[stemOf(y,m,d)], star=STAR[yearStar(y,m,d)], zb=ZODIAC[yearBranch(y,m,d)], lp=lifeObj(lifePath(y,m,d));
+  CUR={y,m,d,sex,st,star,zb,lp};
+  localStorage.setItem('meishiki_birth',v);
+  $('mc-main').textContent=st.arch+'の人';
+  $('mc-code').textContent=`日干 ${st.n}（${st.r}）／ 本命星 ${star.n} ／ 干支 ${zb.n} ／ 命数 ${lp.n}`;
+  $('mc-tags').innerHTML=st.kw.map(k=>`<span>${k}</span>`).join('');
+  // daily
+  const t=new Date();const tStem=stemOf(t.getFullYear(),t.getMonth()+1,t.getDate());
+  const rel=EL_REL(EL_IDX[st.el],EL_IDX[STEMS[tStem].el]);
+  const seed=dayIndex(t.getFullYear(),t.getMonth()+1,t.getDate())+stemOf(y,m,d)*7;
+  let dm,score;
+  if(rel==='gen_out'||rel==='same'){dm=DAILY_MSGS[seed%2];score=82+(seed%15);}
+  else if(rel==='gen_in'){dm=DAILY_MSGS[2+(seed%2)];score=64+(seed%14);}
+  else if(rel==='ctl_out'){dm=DAILY_MSGS[6];score=58+(seed%12);}
+  else{dm=DAILY_MSGS[4+(seed%2)];score=44+(seed%13);}
+  $('d-score').textContent=score+'点（'+dm.rel+'）';
+  $('d-msg').textContent=dm.msg;
+  $('d-act').textContent=dm.act;
+  renderChapters();
+  $('result').style.display='block';
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+function lockWrap(inner){
+  if(isPaid())return inner;
+  return `<div class="lockwrap"><div class="lockbody">${inner}</div><div class="lockveil"><div class="lv-t">― この先は有料鑑定 ―</div><a href="#price-box">全文を解放する（¥480）</a></div></div>`;
+}
+function renderChapters(){
+  const {st,star,zb,lp,sex}=CUR;
+  const tocDef=[
+    ['ch1','第一章 本質と気質',false],['ch2','第二章 才能と適職',false],['ch3','第三章 恋愛と結婚',false],
+    ['ch4','第四章 仕事と金運',false],['ch5','第五章 対人運',false],['ch6','第六章 2026年の運勢',false],
+    ['ch7','第七章 2027年の展望',true],['ch8','第八章 開運の鍵',true]
+  ];
+  $('toc').innerHTML=tocDef.map(([id,t,paid])=>`<a href="#${id}"><span>${t}</span>${paid?'<span class="lk">有料限定</span>':(isPaid()?'<span class="free">解放済</span>':'<span class="lk">冒頭無料</span>')}</a>`).join('');
+  const months=[['1-2月','土台の確認と計画。焦らず設計に時間を。'],['3-4月','人の縁が動く時期。誘いは一度検討を。'],['5-6月','実行の季節。小さな挑戦が流れを作ります。'],['7-8月','熱量の管理が課題。休息を予定に入れて。'],['9-10月','収穫期。これまでの積み重ねが形に。'],['11-12月','総仕上げと来年への種まき。学び直しが吉。']];
+  const monthTable=`<table class="months"><tr><th>時期</th><th>流れ</th></tr>${months.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`;
+  const y27=`<p>2027年は丁未（ひのとひつじ）の年。火と土の気が重なり、2026年に仕掛けたことの「育成と定着」がテーマになります。${st.arch}のあなたにとっては、${st.el}の気を土が受け止める年――勢い任せだった物事を、仕組みと習慣に落とし込む好機です。</p><p>特に意識したいのは前半の人間関係の再編です。来年の飛躍は、今年誰と組むかで決まります。後半は学び直しと基盤づくりに充てると、2028年の大きな追い風に乗れます。金銭面では、2026年の成果を「守りの資産」と「次の挑戦の資金」に分けて管理することが、来年一年の安定を約束します。</p>`;
+  const kaiun=`<div class="kaiun">
+    <div class="k"><div class="kk">ラッキーカラー</div><div class="kv">${star.color}</div><p>${star.n}の気を取り込む色。小物や身近な道具から取り入れてください。</p></div>
+    <div class="k"><div class="kk">開運方位</div><div class="kv">${star.dir}</div><p>大切な用事や旅の向きとして縁起の良い方角。住まいのその方位を清潔に保つことも開運に。</p></div>
+    <div class="k"><div class="kk">ラッキーアイテム</div><div class="kv">${st.el==='木'?'観葉植物':st.el==='火'?'キャンドル':st.el==='土'?'陶器':st.el==='金'?'金属の文具':'ガラス製品'}</div><p>${st.arch}の気と響き合うアイテム。机の上など、毎日目に入る場所へ。</p></div>
+    <div class="k"><div class="kk">開運の鍵</div><div class="kv">${st.kw[0]}</div><p>あなたの命式の中心にある力。これを発揮できる場面を、意識的に増やしてください。</p></div>
+  </div>`;
+  const chapters=[
+    {id:'ch1',t:'第一章 本質と気質',sub:`日干 ${st.n} × ${star.n}`,
+     free:`<p>${st.e1}</p>`,lock:`<p>${st.e2}</p><p>${star.mod}</p>`},
+    {id:'ch2',t:'第二章 才能と適職',sub:'眠れる才能と、それが花開く場所',
+     free:`<p>${st.talent}</p>`,lock:`<p>${star.talentHint}</p><p>具体的な適職の例： ${st.jobs.join('／')}</p><p>逆に、あなたの良さが活きにくいのは、才能より「量と速さ」だけが評価される環境です。場所選びは、努力の方向と同じくらい重要です。</p>`},
+    {id:'ch3',t:'第三章 恋愛と結婚',sub:'愛し方と、結ばれる相手',
+     free:`<p>${SEX_INTRO[sex]}</p><p>${st.love}</p>`,lock:`<p>${zb.loveMod}</p><p>結婚運は、恋愛の熱量が落ち着いた後に本当の姿を見せます。あなたにとって良い伴侶は、あなたの「${st.kw[0]}」を尊重し、静かに並んで歩ける人。焦って選ぶより、日常の態度が一貫している人を見極めてください。</p>`},
+    {id:'ch4',t:'第四章 仕事と金運',sub:'稼ぎ方と、お金との付き合い方',
+     free:`<p>${st.work}</p>`,lock:`<p>${st.money}</p><p>${lp.mod}</p>`},
+    {id:'ch5',t:'第五章 対人運',sub:'縁の結び方と、距離の取り方',
+     free:`<p>${st.rel}</p>`,lock:`<p>${zb.relMod}</p><p>総じて、あなたの運気は「誰と組むか」で大きく変わります。良縁は派手な出会いより、日常の小さな信頼の積み重ねの中にあります。</p>`},
+    {id:'ch6',t:'第六章 2026年の運勢',sub:'丙午の年、あなたへの追い風と向かい風',
+     free:`<p>${st.y26}</p>`,lock:`<p>${zb.y26Mod}</p>${monthTable}<p>年間の合言葉は「${st.kw[1]||st.kw[0]}」。迷った時は、命式の中心にあるこの力に立ち返って判断してください。</p>`},
+    {id:'ch7',t:'第七章 2027年の展望',sub:'来年の流れを先に読む',paidOnly:true,
+     free:`<p>2027年――あなたの命式が来年どう動くか。本章は有料限定です。</p>`,lock:y27},
+    {id:'ch8',t:'第八章 開運の鍵',sub:'日常に取り入れる、運の整え方',paidOnly:true,
+     free:`<p>ラッキーカラー、方位、アイテム、そして命式の中心にある開運の鍵。本章は有料限定です。</p>`,lock:kaiun}
+  ];
+  $('chapters').innerHTML=chapters.map(c=>`
+    <div class="chapter panel" id="${c.id}">
+      <h3>${c.t}${c.paidOnly?'<span class="paidonly-tag">有料限定</span>':''}</h3>
+      <p class="ch-sub">${c.sub}</p>
+      ${c.free}
+      ${lockWrap(c.lock)}
+    </div>`).join('');
+  if(isPaid()){$('price-box').classList.add('hidden');$('paid-box').classList.remove('hidden');}
+  else{$('price-box').classList.remove('hidden');$('paid-box').classList.add('hidden');}
+  const bb=$('buy-btn');
+  if(PAYMENT_LINK!=='https://buy.stripe.com/5kQdR138Aa8zgzvfEvabK06'){bb.href=PAYMENT_LINK;}
+  else{bb.addEventListener('click',e=>{e.preventDefault();alert('決済リンクは準備中です。近日公開予定です。');});}
+}
+$('btn-divine').addEventListener('click',divine);
+const saved=localStorage.getItem('meishiki_birth');if(saved)$('birth').value=saved;
+
+/* compat */
+$('btn-compat').addEventListener('click',()=>{
+  const a=$('c-a').value,b=$('c-b').value;
+  if(!a||!b){alert('ふたりの生年月日を入力してください');return;}
+  const [ay,am,ad]=a.split('-').map(Number),[by,bm,bd]=b.split('-').map(Number);
+  const sa=STEMS[stemOf(ay,am,ad)],sb=STEMS[stemOf(by,bm,bd)];
+  const za=yearBranch(ay,am,ad),zbb=yearBranch(by,bm,bd);
+  const rel=EL_REL(EL_IDX[sa.el],EL_IDX[sb.el]);
+  let score={same:78,gen_out:88,gen_in:84,ctl_out:62,ctl_in:55}[rel];
+  const gou=[[0,1],[1,0],[2,11],[11,2],[3,10],[10,3],[4,9],[9,4],[5,8],[8,5],[6,7],[7,6]];
+  const san=[[0,4,8],[4,8,0],[8,0,4],[1,5,9],[5,9,1],[9,1,5],[2,6,10],[6,10,2],[10,2,6],[3,7,11],[7,11,3],[11,3,7]];
+  let ztxt='';
+  if(gou.some(p=>p[0]===za&&p[1]===zbb)){score+=9;ztxt='干支は「六合」の結びつき。一緒にいると物事が自然にまとまる相性です。';}
+  else if(san.some(t=>t.includes(za)&&t.includes(zbb)&&za!==zbb)){score+=6;ztxt='干支は「三合」の好相性。同じ方向を向いて力を合わせやすい組み合わせです。';}
+  else if(Math.abs(za-zbb)===6){score-=8;ztxt='干支は正反対の「冲」。刺激が強い分、ぶつかることもありますが、互いにないものを補い合える関係です。';}
+  else{ztxt='干支の関係は穏やか。派手な運命感より、日常の積み重ねで育つ相性です。';}
+  score=Math.max(30,Math.min(99,score+((stemOf(ay,am,ad)+stemOf(by,bm,bd))%5)-2));
+  const rtxt={same:'同じ五行を持つ者同士。価値観の芯が似ていて、言葉にしなくても通じ合える反面、似た弱点も共有します。',
+    gen_out:`${sa.arch}が${sb.arch}を育てる「相生」の関係。あなたのエネルギーが相手を伸ばし、相手の成長があなたの喜びになります。`,
+    gen_in:`${sb.arch}が${sa.arch}を育てる「相生」の関係。相手から受け取るものが大きい組み合わせ。素直に甘えることが絆を深めます。`,
+    ctl_out:'刺激の強い「相克」の要素があります。主導権争いを避け、役割を分け合えれば、互いを鍛え合う最強の組み合わせにもなります。',
+    ctl_in:'刺激の強い「相克」の要素があります。相手のペースに飲まれないよう、自分の境界線を穏やかに示すことが大切です。'}[rel];
+  $('compat-score').textContent='相性 '+score+'点';
+  $('compat-text').textContent=rtxt+' '+ztxt;
+  $('compat-result').classList.remove('hidden');
+  $('compat-result').scrollIntoView({behavior:'smooth',block:'center'});
+});
+</script>
+</body>
+</html>
