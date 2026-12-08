@@ -63,7 +63,7 @@
     box-shadow:var(--shadow);
     overflow:hidden;
   }
-  .logo-badge svg{width:100%;height:100%;display:block}
+  .logo-badge img{width:100%;height:100%;display:block;object-fit:cover}
   .site-name{
     font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;
     font-weight:900;
@@ -398,16 +398,8 @@
 <body>
 
 <header class="hero wrap">
-  <div class="logo-badge" role="img" aria-label="みみたぶラボのロゴ：オレンジ色のオメガ（Ω）に小さな顔">
-    <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
-      <rect width="240" height="240" fill="#FFF6DE"/>
-      <text x="120" y="182" text-anchor="middle"
-            font-family="'Arial Rounded MT Bold','Hiragino Maru Gothic ProN',Arial,sans-serif"
-            font-size="168" font-weight="900" fill="#F5820B">Ω</text>
-      <circle cx="93" cy="118" r="8.5" fill="#5C3708"/>
-      <circle cx="147" cy="118" r="8.5" fill="#5C3708"/>
-      <path d="M 105 143 Q 120 156 135 143" fill="none" stroke="#5C3708" stroke-width="7" stroke-linecap="round"/>
-    </svg>
+  <div class="logo-badge">
+    <img src="logo.svg" alt="みみたぶラボのロゴ：オレンジ色のオメガ（Ω）に小さな顔" width="336" height="336" />
   </div>
 
   <h1 class="site-name">みみたぶ<span class="accent">ラボ</span></h1>
