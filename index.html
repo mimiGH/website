@@ -134,6 +134,17 @@
   @media (prefers-color-scheme: dark){
     .hero-nav a.primary{color:#2A1A04}
   }
+  @media (max-width:720px){
+    .hero-nav{
+      display:grid;grid-template-columns:1fr 1fr;gap:8px;
+      margin-top:22px;
+    }
+    .hero-nav a{
+      justify-content:center;text-align:center;
+      min-height:48px;padding:8px 10px;
+      font-size:.82rem;line-height:1.35;
+    }
+  }
   .dot-live{
     width:9px;height:9px;border-radius:50%;background:#E5484D;flex:none;
     animation:pulse 1.8s ease-in-out infinite;
