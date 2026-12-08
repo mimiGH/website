@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>決断サポート鑑定 | 迷いの正体と、動くべき時を読む — みみたぶラボ</title>
+<meta name="description" content="生年月日と人生のテーマ（転職・恋愛・結婚・引っ越し・独立）から、あなたの決断スタイル、テーマ別の読み解き、2026年の動くべき月・待つべき月までを鑑定。迷いの背中を押す本格鑑定。">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-LV40HNLP6F');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12101F; --bg2:#0C0A18; --panel:#1D1A33; --panel2:#262141;
+  --gold:#C9A227; --gold-lt:#E7CE7A; --ink:#EFEAD9; --ink2:#B3ADD0; --ink3:#7E7799;
+  --line:#3A3560; --accent:#8E6FD8; --bad:#D8736F;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:radial-gradient(1100px 500px at 50% -120px,#2B2653 0%,var(--bg) 55%) ,var(--bg);
+  color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+h1,h2,h3,.serif{font-family:"Shippori Mincho B1",serif}
+a{color:var(--gold-lt)}
+/* hero */
+.hero{text-align:center;padding:54px 0 10px}
+.hero .kicker{letter-spacing:.5em;color:var(--gold);font-size:.78rem;font-weight:700;text-indent:.5em}
+.hero h1{font-size:2.3rem;margin:.25em 0 .1em;font-weight:800;letter-spacing:.08em}
+.hero h1 .thin{color:var(--gold-lt)}
+.hero .sub{color:var(--ink2);font-size:.95rem;max-width:560px;margin:10px auto 0}
+.hero .axes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.hero .axes span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:.8rem;color:var(--ink2);background:rgba(29,26,51,.7)}
+.gold-rule{width:120px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px auto 0}
+/* panels */
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin:26px 0;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.panel h2{margin:0 0 6px;font-size:1.35rem;letter-spacing:.06em}
+.panel .lead{color:var(--ink2);font-size:.9rem;margin:0 0 16px}
+/* form */
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.f-grid{grid-template-columns:1fr}}
+label.fl{display:block;font-size:.82rem;color:var(--ink2);font-weight:700;margin-bottom:6px;letter-spacing:.05em}
+input[type=date],input[type=text],select{
+  width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+  padding:12px 14px;font-size:1rem;font-family:inherit;
+}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1 1 30%;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:.88rem;cursor:pointer;color:var(--ink2);background:var(--bg2)}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:var(--gold);color:var(--gold-lt);background:rgba(201,162,39,.12);font-weight:700}
+.btn{
+  display:block;width:100%;margin-top:18px;padding:15px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#241C02;
+  font-family:"Shippori Mincho B1",serif;font-size:1.12rem;font-weight:800;letter-spacing:.14em;
+  box-shadow:0 8px 22px rgba(201,162,39,.35);
+}
+.btn:active{transform:translateY(1px)}
+.btn.sub2{background:var(--panel2);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:1rem}
+.note{font-size:.78rem;color:var(--ink3);margin-top:10px;text-align:center}
+/* result card */
+#result{display:none}
+.meishiki-card{
+  border:2px solid var(--gold);border-radius:16px;padding:26px 22px;text-align:center;
+  background:radial-gradient(500px 220px at 50% 0%,rgba(201,162,39,.16),transparent),var(--bg2);
+  position:relative;overflow:hidden;
+}
+.meishiki-card .mc-kicker{font-size:.75rem;letter-spacing:.4em;color:var(--gold);text-indent:.4em}
+.meishiki-card .mc-main{font-family:"Shippori Mincho B1",serif;font-size:2rem;font-weight:800;margin:.2em 0;line-height:1.4}
+.meishiki-card .mc-code{font-family:ui-monospace,Menlo,monospace;color:var(--ink2);font-size:.85rem;letter-spacing:.08em}
+.meishiki-card .mc-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.meishiki-card .mc-tags span{background:rgba(142,111,216,.16);border:1px solid var(--accent);color:#CDBCF2;border-radius:999px;padding:2px 12px;font-size:.8rem}
+.dtype{margin-top:18px;border:1px dashed var(--gold);border-radius:12px;padding:14px 16px;background:rgba(201,162,39,.06);text-align:left}
+.dtype .dt-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.dtype .dt-name{font-family:"Shippori Mincho B1",serif;font-size:1.25rem;color:var(--gold-lt);font-weight:700}
+.dtype p{margin:6px 0 0;font-size:.92rem}
+/* toc */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+@media(max-width:640px){.toc{grid-template-columns:1fr}}
+.toc a{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink);font-size:.92rem}
+.toc a .lk{font-size:.75rem;color:var(--gold)}
+.toc a .free{font-size:.75rem;color:#9BD29B}
+/* chapters */
+.chapter{margin:30px 0 0}
+.chapter h3{font-size:1.22rem;margin:0 0 4px;padding-left:12px;border-left:4px solid var(--gold);letter-spacing:.05em}
+.chapter .ch-sub{color:var(--ink3);font-size:.8rem;margin:0 0 10px;padding-left:16px}
+.chapter p{margin:0 0 12px;font-size:.97rem}
+.lockwrap{position:relative}
+.lockbody{filter:blur(7px);-webkit-filter:blur(7px);user-select:none;pointer-events:none;max-height:300px;overflow:hidden}
+.lockveil{
+  position:absolute;inset:auto 0 0 0;padding:38px 16px 14px;text-align:center;
+  background:linear-gradient(180deg,rgba(18,16,31,0),rgba(18,16,31,.94) 55%);
+}
+.lockveil .lv-t{font-family:"Shippori Mincho B1",serif;font-weight:700;color:var(--gold-lt)}
+.lockveil a{display:inline-block;margin-top:8px;background:var(--gold);color:#241C02;font-weight:900;text-decoration:none;padding:9px 22px;border-radius:999px;font-size:.9rem}
+.paidonly-tag{font-size:.72rem;background:var(--gold);color:#241C02;border-radius:4px;padding:1px 7px;font-weight:900;vertical-align:middle;margin-left:8px;letter-spacing:.06em}
+table.months{width:100%;border-collapse:collapse;font-size:.88rem}
+table.months td,table.months th{border:1px solid var(--line);padding:6px 9px;text-align:left}
+table.months th{background:var(--bg2);color:var(--gold-lt);font-weight:700}
+table.months td.mark{font-weight:700;white-space:nowrap}
+.push-word{font-family:"Shippori Mincho B1",serif;font-size:1.3rem;font-weight:800;color:var(--gold-lt);text-align:center;padding:10px 0 2px;line-height:1.7}
+.step-box{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px}
+.step-box .sk{font-size:.75rem;color:var(--gold);font-weight:700;letter-spacing:.1em}
+.step-box p{margin:4px 0 0}
+/* pricing */
+.price-box{text-align:center;border:2px solid var(--gold);border-radius:18px;padding:28px 22px;background:radial-gradient(500px 200px at 50% 0%,rgba(201,162,39,.14),transparent),var(--panel)}
+.price-box .amount{font-family:"Shippori Mincho B1",serif;font-size:2.3rem;font-weight:800;color:var(--gold-lt)}
+.price-box ul{text-align:left;max-width:430px;margin:14px auto;color:var(--ink2);font-size:.92rem;padding-left:1.2em}
+.price-box .buy{display:inline-block;margin-top:8px;background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#241C02;font-weight:900;text-decoration:none;padding:15px 44px;border-radius:12px;font-size:1.08rem;font-family:"Shippori Mincho B1",serif;letter-spacing:.1em;box-shadow:0 8px 22px rgba(201,162,39,.35)}
+.unlocked-msg{color:#9BD29B;font-weight:700}
+footer{margin:54px 0 40px;text-align:center;color:var(--ink3);font-size:.85rem}
+footer .backlink{display:inline-block;margin-bottom:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);padding:9px 20px;border-radius:999px;background:var(--panel)}
+.legal{font-size:.75rem;color:var(--ink3);border-top:1px solid var(--line);margin-top:34px;padding-top:16px;text-align:left}
+.legal p{margin:0 0 6px}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">決断サポート</div>
+    <h1>決断サポート<span class="thin">鑑定</span></h1>
+    <p class="sub">転職、告白、結婚、引っ越し、独立――人生の岐路で迷うのは、あなたに決める力がないからではありません。<strong>自分の決断の癖</strong>と<strong>動くべき時</strong>を知らないだけです。生年月日の命式から、その両方を読み解きます。</p>
+    <div class="axes"><span>決断タイプ ― 日干 × 命数</span><span>テーマ別鑑定 ― 5つの岐路</span><span>タイミング ― 2026年月別</span></div>
+    <div class="gold-rule"></div>
+  </header>
+
+  <section class="panel" id="form-panel">
+    <h2>鑑定をはじめる</h2>
+    <p class="lead">生年月日と、今まさに迷っているテーマを選んでください。入力情報は外部に送信されません（ブラウザ内で計算します）。</p>
+    <div>
+      <label class="fl" for="birth">あなたの生年月日（1940年〜）</label>
+      <input type="date" id="birth" min="1940-01-01" max="2026-12-31">
+    </div>
+    <div style="margin-top:16px">
+      <label class="fl">迷っているテーマ</label>
+      <div class="seg" id="themeseg">
+        <label><input type="radio" name="theme" value="job" checked>転職</label>
+        <label><input type="radio" name="theme" value="love">恋愛・告白</label>
+        <label><input type="radio" name="theme" value="marriage">結婚</label>
+        <label><input type="radio" name="theme" value="move">引っ越し</label>
+        <label><input type="radio" name="theme" value="biz">独立・副業</label>
+      </div>
+    </div>
+    <button class="btn" id="btn-divine">決断を鑑定する</button>
+    <p class="note">命式カードと「決断タイプ」は無料。全5章のレポート解放は買い切り ¥480 です。</p>
+  </section>
+
+  <section id="result">
+    <div class="meishiki-card">
+      <div class="mc-kicker">あなたの命式</div>
+      <div class="mc-main" id="mc-main">―</div>
+      <div class="mc-code" id="mc-code">―</div>
+      <div class="mc-tags" id="mc-tags"></div>
+      <div class="dtype" id="dtype-box">
+        <div class="dt-head"><strong>あなたの決断タイプ</strong><span class="dt-name" id="dt-name">―</span></div>
+        <p id="dt-text">―</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>鑑定項目</h2>
+      <p class="lead">各章の冒頭は無料で公開しています。🔒 の先は有料解放後に全文が読めます。</p>
+      <div class="toc" id="toc"></div>
+    </div>
+
+    <div id="chapters"></div>
+
+    <div class="panel price-box" id="price-box">
+      <div style="letter-spacing:.3em;color:var(--gold);font-size:.78rem;font-weight:700">FULL READING</div>
+      <h2 style="margin-top:6px">全レポートの解放</h2>
+      <div class="amount">¥480 <span style="font-size:.95rem;color:var(--ink2)">（税込・買い切り）</span></div>
+      <ul>
+        <li>全5章のレポートを、最後まで読めるようになります</li>
+        <li>選んだテーマ専用の読み解きと、2026年の月別タイミング表を解放</li>
+        <li>月額料金は一切かかりません。一度のお支払いでこの端末・ブラウザでずっと読めます</li>
+        <li>決済は Stripe の安全な決済ページで行われます</li>
+      </ul>
+      <a class="buy" id="buy-btn" href="#" rel="noopener">全レポートを解放する</a>
+      <p class="note">決済完了後、このページに自動で戻り、そのまま全文が開きます。</p>
+    </div>
+    <div class="panel hidden" id="paid-box">
+      <p class="unlocked-msg" style="text-align:center;margin:0">✓ 全レポートが解放されています。ごゆっくりお読みください。</p>
+    </div>
+  </section>
+
+  <div class="legal">
+    <p><strong>特定商取引法に基づく表記</strong></p>
+    <p>販売事業者： みみたぶラボ（個人事業）／ 所在地・連絡先： 請求があった場合に遅滞なく開示します（お問い合わせはサイト運営者まで）。／ 販売価格： ¥480（税込）／ 商品代金以外の必要料金： なし（通信料はお客様負担）／ 支払方法： クレジットカード（Stripe）／ 支払時期： 購入手続き完了時 ／ 商品の引渡時期： 決済完了後ただちに（ブラウザ上で解放）／ 返品・キャンセル： デジタルコンテンツの性質上、決済完了後の返金は原則お受けできません。解放が正常に行われない等の不具合がある場合はご連絡ください。</p>
+    <p>本鑑定は、暦と数にもとづく伝統的な解釈によるエンターテインメントであり、自分を見つめ直すための自己理解の材料です。医療・法律・税務・投資などに関する具体的な助言を行うものではなく、専門的判断に代わるものでもありません。大きな決断の際は、必要に応じて専門家の相談もあわせてご検討ください。</p>
+    <p>入力した生年月日は、お使いのブラウザ内でのみ処理され、サーバーへ送信・保存されることはありません（決済時の情報は Stripe が処理します）。</p>
+  </div>
+
+  <footer>
+    <a class="backlink" href="https://www.mimitabulab.org/">Ω みみたぶラボ トップへ戻る</a>
+    <div>© みみたぶラボ</div>
+  </footer>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const STEMS=[
+{n:"甲",r:"きのえ",arch:"大樹",el:"木",yy:"陽",kw:["まっすぐな向上心","大黒柱","理想主義"],
+ dtype:"決めたら一直線の旗手型",
+ dstyle:"あなたの決断は「根を張る決断」。一度腹を決めれば、周囲の反対や一時的な不調では揺らぎません。長期の視点で物事を見られるため、人生の大きな選択――進路、住まい、パートナー――では、時間をかけてでも納得解にたどり着く強さがあります。決断の材料として重視するのは「これを育てていけるか」。成長の物語を描ける選択には、迷いなく身を投じられます。",
+ dquirk:"迷いの癖は「決めるまでの助走の長さ」と「決めた後の不可逆性」。慎重に検討するあまり、好機の入口で立ち止まることがあります。そして一度決めると、今度は状況が変わっても軌道修正を「負け」と感じてしまう。幹は強いが、枝の剪定が苦手なタイプです。",
+ drisk:"典型的な失敗パターンは、義理や見栄で引き受けた大きな決断を、合わないと分かっても続け続けてしまうこと。「やる」と言った手前、引くに引けない状況が一番のリスクです。備えは単純で、決める前に「やめる条件」を一つだけ紙に書いておくこと。撤退の基準を先に持つ人ほど、大胆に決められます。"},
+{n:"乙",r:"きのと",arch:"草花",el:"木",yy:"陰",kw:["しなやかな適応力","共感力","芸術感覚"],
+ dtype:"空気を読んで最適解に寄せる調整型",
+ dstyle:"あなたの決断は「しなやかな決断」。絶対の正解を一つに決め打ちするのではなく、状況と人の気持ちを読みながら、最も無理のない形に寄せていく調整力に長けています。環境適応力が高いため、転機のたびに形を変えて生き延び、結果的に遠くまで行けるタイプです。",
+ dquirk:"迷いの癖は「合わせすぎ」。相手の希望やその場の空気を優先するあまり、自分の本音が最後尾に回ります。決めた後も「あの人はどう思うだろう」と他人の評価で揺れ続けることが。優しさが決断の軸を曖昧にする、あなた特有の癖です。",
+ drisk:"失敗パターンは、自分の望まない選択を「みんなが喜ぶから」と受け入れ、静かに枯れていくこと。備えは、決断の前に「誰も見ていなかったら、自分はどっちを選ぶか」を一度だけ自問すること。その答えが、あなたの本当の軸です。"},
+{n:"丙",r:"ひのえ",arch:"太陽",el:"火",yy:"陽",kw:["明るさ","表現力","リーダーシップ"],
+ dtype:"熱量で決める直感型",
+ dstyle:"あなたの決断は「点火の決断」。理屈を並べるより先に、心が燃えるかどうかで判断します。その初速は誰にも真似できず、周囲を巻き込む推進力になります。好き・嫌いのセンサーは驚くほど正確で、直感で選んだ道が結果的に正解だった、という経験が多いはずです。",
+ dquirk:"迷いの癖は「熱の持続」。決めるのは速いのに、熱が冷めた途端に興味を失い、決断そのものを疑い始めます。逆に、人の目がある場所では見栄が点火剤になり、本心でない大胆な決断をしてしまうことも。決断の質は、体温ではなく翌朝の気持ちで測る必要があります。",
+ drisk:"失敗パターンは、勢いで始めて飽きて投げ出す、の繰り返し。備えは「一晩寝かせる」ルールを大きな決断にだけ課すこと。太陽にも沈む時間があります。朝になっても燃えているものだけが、あなたの本命です。"},
+{n:"丁",r:"ひのと",arch:"灯火",el:"火",yy:"陰",kw:["洞察力","情の深さ","職人気質"],
+ dtype:"本質を見抜いて静かに決める洞察型",
+ dstyle:"あなたの決断は「灯火の決断」。派手な情報より、相手の本音や物事の芯を静かに見極めてから動きます。決断の回数自体は少なくても、一つひとつの精度が高いのが特徴。心から納得した選択については、誰に何を言われても静かに貫く芯の強さがあります。",
+ dquirk:"迷いの癖は「考えすぎて動けなくなる」こと。見えすぎるがゆえに、リスクの枝葉まで数えてしまい、最初の一歩が重くなります。また決断を先延ばししている間、周囲には「何も考えていない」ように見えてしまうことも。内心の嵐を、外に少しだけ出す練習が必要です。",
+ drisk:"失敗パターンは、不安の正体を確かめないまま、最も安全そうな選択に逃げて後悔すること。備えは、迷いの材料を「事実」と「想像」に分けて書き出すこと。灯火は闇を照らす道具です。漠然とした不安は、言語化した瞬間に半分消えます。"},
+{n:"戊",r:"つちのえ",arch:"山岳",el:"土",yy:"陽",kw:["安定感","包容力","忍耐強さ"],
+ dtype:"石橋を叩いて渡る堅実型",
+ dstyle:"あなたの決断は「山の決断」。軽々に動かず、基盤が固まってから重い腰を上げます。その分、決断の失敗率は低く、決めたことは長期にわたって維持できる持続力が武器。人生の土台――仕事、住まい、資産――に関する選択では、あなたの慎重さはそのまま正解率になります。",
+ dquirk:"迷いの癖は「変化そのものへの抵抗」。今の安定を守る気持ちが強く、目の前の好機を「まだ早い」と見送りがちです。そして動き出す頃には、環境のほうが先に変わってしまうことも。変えないことにもコストがある、という視点があなたの盲点です。",
+ drisk:"失敗パターンは、石橋を叩きすぎて橋の向こうの景色が変わってしまうこと。備えは、決断に「期限」を設定すること。山は動かなくても、登る時期は選べます。検討の締切を先に決めるだけで、あなたの決断は見違えて速くなります。"},
+{n:"己",r:"つちのと",arch:"大地",el:"土",yy:"陰",kw:["育む力","実務能力","面倒見の良さ"],
+ dtype:"人のために決める献身型",
+ dstyle:"あなたの決断は「大地の決断」。自分の得より先に、「これを選べば周りがどう育つか」を考える、面倒見の良い決断者です。実務的な段取りに強く、決めたことを日々の運用に落とし込む力は随一。派手さはなくても、あなたの決断は確実に実を結びます。",
+ dquirk:"迷いの癖は「自分の希望の後回し」。家族や仲間の事情を優先するあまり、自分の本命が常に第二候補になります。頼まれると断れず、気づけば人の決断ばかり肩代わりしていることも。あなたの畑にも、種まきの順番が必要です。",
+ drisk:"失敗パターンは、情に流されて条件の悪い話を引き受け、自分の土壌が痩せていくこと。備えは、引き受ける前に「これは誰の決断か」を確認すること。あなたの優しさは、線引きがあってこそ長持ちします。"},
+{n:"庚",r:"かのえ",arch:"鋼鉄",el:"金",yy:"陽",kw:["決断力","正義感","突破力"],
+ dtype:"即断即決の突破型",
+ dstyle:"あなたの決断は「鋼の決断」。白黒をはっきりさせ、決めたら即実行。十人中九人が様子を見る場面でも、あなたは突破口に身を投じられます。その速さと潔さが、停滞した状況を何度も動かしてきたはずです。修羅場ほど判断が冴える、戦闘力の高い決断者です。",
+ dquirk:"迷いの癖は、迷いが少ない代わりに「決めた後の検証をしない」こと。間違えたと気づいても、引き返すことを敗北と感じて突き進んでしまう。刀は振るう強さと同じくらい、鞘に収める判断が価値を決めます。",
+ drisk:"失敗パターンは、負けを取り返そうとする再勝負と、感情で放つ最後通告。備えは、大きな決断の前に「一度だけ他者の意見を聞く」儀式を入れること。最速の判断とは、最後の確認を含んだ判断のことです。"},
+{n:"辛",r:"かのと",arch:"宝石",el:"金",yy:"陰",kw:["美的感覚","繊細なプライド","洗練"],
+ dtype:"美意識で選ぶ審美型",
+ dstyle:"あなたの決断は「宝石の決断」。損得より先に「美しいか、心地よいか、誇れるか」という審美の物差しで選びます。その感覚は精密で、選んだものの質は常に高い水準。妥協のない選択は、あなたの人生全体の品位を静かに底上げしてきました。",
+ dquirk:"迷いの癖は「完璧な選択肢を待ち続ける」こと。七割の正解では物足りず、決断のハードルが上がりすぎて機会を逃すことがあります。また、他人の何気ない一言で決断が揺らぐ繊細さも。評価のノイズと、本質の欠陥は別のものです。",
+ drisk:"失敗パターンは、理想との差に幻滅して、良い選択を途中で手放してしまうこと。備えは「七割の完成で世に出す」と先に決めておくこと。宝石は原石のままでは光りませんが、磨きすぎても小さくなります。"},
+{n:"壬",r:"みずのえ",arch:"大海",el:"水",yy:"陽",kw:["自由","包容力とスケール","情報感度"],
+ dtype:"流れを読んで乗る大海型",
+ dstyle:"あなたの決断は「大海の決断」。一つの答えに固執せず、世の中の流れと情報の潮目を読んで、最も自然なコースに乗ります。スケールの大きな発想ができ、常識的な選択肢の外側にある第三の道を見つけるのが得意。変化の激しい時代ほど、あなたの決断力は冴えます。",
+ dquirk:"迷いの癖は「焦点の拡散」。可能性が見えすぎて、あれもこれもと手を広げ、決断が「保留の束」になることがあります。海は深さがあってこそ海。広げる決断より、深く掘る決断のほうが、今のあなたには不足しています。",
+ drisk:"失敗パターンは、流れ任せで期限を決めず、本命の船を乗り逃がすこと。備えは、選択肢を「三つまで」に絞るルールと、決断の締切を潮の満ち引きのように先に置くこと。情報収集には終わりの時刻を決めてください。"},
+{n:"癸",r:"みずのと",arch:"雨露",el:"水",yy:"陰",kw:["知性","慈しみ","浸透力"],
+ dtype:"調べて納得してから動く研究型",
+ dstyle:"あなたの決断は「雨露の決断」。情報を集め、静かに考え抜き、納得してから一歩を踏み出します。その一歩は小さく見えても、浸透力が高く、後になって効いてくる選択が多いのが特徴。派手な勝負より、確実に根を張る決断があなたの人生を形づくってきました。",
+ dquirk:"迷いの癖は「七割の確信を待てずに止まる」こと。調べても調べても残る三割の不確実さが、あなたの足を止めます。雨は考えて降るのではなく、満ちたら降るもの。完璧な情報は、動き出した先でしか手に入りません。",
+ drisk:"失敗パターンは、慎重さのあまり「様子見」が常態化し、気づけば何年も同じ場所にいること。備えは、決断を「取り返しのつく実験」として設計すること。まずは小さく試し、結果を見てから大きく動く。二段構えがあなたの最適解です。"}
+];
+const STAR=[
+{n:"一白水星",el:"水",mod:"気質は一白水星。柔軟で思慮深く、人の心の機微に敏感です。決断の場面では、相手の感情の機微まで材料に入れるため、選んだ道に人がついてきやすい配置です。",color:"白・紺・水色",dir:"北",talentHint:"水の気は「流れるもの」――情報、言葉、人脈を扱う分野でさらに伸びます。"},
+{n:"二黒土星",el:"土",mod:"気質は二黒土星。地道な努力を厭わない勤勉さが、決断の実行力を下支えします。決めたことを毎日続ける力は、十二分に信頼できます。",color:"茶・ベージュ・黄色",dir:"南西",talentHint:"土の気は「育てるもの」――人や組織を育成する分野でさらに伸びます。"},
+{n:"三碧木星",el:"木",mod:"気質は三碧木星。雷のように素早く、若々しい行動力が決断に勢いを与えます。思いつきを即実行に移す速さが、あなたのチャンスの掴み方です。",color:"青・緑・エメラルド",dir:"東",talentHint:"木の気は「伸びるもの」――新規開拓や発信、若い市場でさらに伸びます。"},
+{n:"四緑木星",el:"木",mod:"気質は四緑木星。風のように人と人を結び、信用で物事を動かす力があります。決断の材料として「誰の紹介か」「縁があるか」を大切にする配置です。",color:"緑・若草色・ベージュ",dir:"南東",talentHint:"木の気は「結ぶもの」――仲介、調整、広報の分野でさらに伸びます。"},
+{n:"五黄土星",el:"土",mod:"気質は五黄土星。中心に座る帝王の星で、周囲を自然と引き寄せる求心力があります。あなたの決断は良くも悪くも増幅されるため、自分を律するほど大きく開運します。",color:"黄金・山吹色・茶",dir:"中央（自宅・本拠地）",talentHint:"土の気は「中心」――組織の要、まとめ役の位置でさらに伸びます。"},
+{n:"六白金星",el:"金",mod:"気質は六白金星。天の星で、高い理想と完璧を求める精神性が決断に品格を与えます。目上の人からの引き立てが、決断の追い風になりやすい配置です。",color:"白・金・銀",dir:"北西",talentHint:"金の気は「極めるもの」――専門性と権威が問われる分野でさらに伸びます。"},
+{n:"七赤金星",el:"金",mod:"気質は七赤金星。沢の星で、愛嬌と楽しませる才能が決断に華やかさを添えます。「楽しいかどうか」が、あなたの正直な判断基準です。",color:"白・ピンク・赤",dir:"西",talentHint:"金の気は「実るもの」――実利と楽しさが直結する分野でさらに伸びます。"},
+{n:"八白土星",el:"土",mod:"気質は八白土星。山の星で、転機に強く、蓄積と継承に縁があります。切り替えの局面でこそ決断が光る配置で、変化は味方です。",color:"白・アイボリー・茶",dir:"北東",talentHint:"土の気は「蓄えるもの」――資産形成や継承が関わる分野でさらに伸びます。"},
+{n:"九紫火星",el:"火",mod:"気質は九紫火星。火の星で、直感と知性、華やかさが決断に灯ります。第一印象のひらめきの精度が高く、美と知の分野で才が花開く配置です。",color:"紫・赤・オレンジ",dir:"南",talentHint:"火の気は「照らすもの」――学問、芸術、発信の分野でさらに伸びます。"}
+];
+const ZODIAC=[
+{n:"子",loveMod:"干支の子は、機転と愛嬌で相手の心を掴む星。決断の場面では、小まめな連絡と情報収集が武器になります。",relMod:"子年は人当たりの良さで輪が広がります。広さより回数を重ねる付き合いが吉。",y26Mod:"午年と子は正反対（冲）の関係。変化の多い年ですが、変化こそ次の跳躍の助走になります。"},
+{n:"丑",loveMod:"干支の丑は、ゆっくりと確実に愛を育てる星。決断は急がず、信頼の実績を積んでからが近道です。",relMod:"丑年は義理堅さが信頼を生みます。約束を守る姿勢が、静かに評価を高めていきます。",y26Mod:"午年と丑は害の関係で、すれ違いに注意。小さな確認の積み重ねが摩擦を防ぎます。"},
+{n:"寅",loveMod:"干支の寅は、情熱と勢いの星。決断は真っ直ぐに。ただし相手の歩幅を尊重できれば、物事は長く続きます。",relMod:"寅年は存在感で場を引っ張ります。力を抜く場面を作ると、周囲がついてきます。",y26Mod:"午年と寅は三合の好相性。火の気が味方し、行動が結果に直結しやすい年です。"},
+{n:"卯",loveMod:"干支の卯は、穏やかさと品の良さで愛される星。本音を優しい言葉に変換する力が、決断を通します。",relMod:"卯年は場の調和を生む人。あなたの穏やかさが、対立の緩衝材になります。",y26Mod:"午年と卯は破の関係で、計画の細部にほころびが出やすい年。確認を丁寧に。"},
+{n:"辰",loveMod:"干支の辰は、大きな夢を語る魅力の星。未来の絵を共有できると、決断への賛同が一気に集まります。",relMod:"辰年はスケールの大きさで人を惹きつけます。細部は任せ、大枠を示す役が似合います。",y26Mod:"午年と辰は穏やかな相性。地に足のついた前進が可能な年で、基盤づくりに最適です。"},
+{n:"巳",loveMod:"干支の巳は、知性と洞察の星。決断の前に相手の本質を見抜く力が、失敗を未然に防ぎます。",relMod:"巳年は洞察力で人の本質を見抜きます。見抜いたことを口にするタイミングが信頼を左右します。",y26Mod:"午年と巳は火の気が重なる関係。熱量が高まる年で、集中すれば大きな成果、散らせば空回りです。"},
+{n:"午",loveMod:"干支の午は、明るさと行動力の星。楽しむ姿そのものが、周囲を決断に巻き込む最大の説得力になります。",relMod:"午年は太陽のような人。周囲を元気にする分、自分の休息も予定に入れてください。",y26Mod:"2026年は午年――あなたにとって本命年。気が高ぶりやすく、主役運と過熱が同居します。意識的にクールダウンを。"},
+{n:"未",loveMod:"干支の未は、思いやりと協調の星。相手の幸せを自分の幸せと感じられる、深い愛の持ち主です。",relMod:"未年は和を生む人。チームの潤滑油として、あなたの存在は思われている以上に大きいものです。",y26Mod:"午年と未は六合の大吉相性。協力者や伴侶との絆が深まり、共同の物事が実を結びます。"},
+{n:"申",loveMod:"干支の申は、機知と遊び心の星。決断の場面でも、機転の利いた一手が状況を好転させます。",relMod:"申年は頭の回転で場を救う人。あなたの機転が、思わぬところで感謝されます。",y26Mod:"午年と申は穏やかな相性。学びと移動に縁があり、視野の拡大が運を開きます。"},
+{n:"酉",loveMod:"干支の酉は、美意識と誠実さの星。正確さと身だしなみ――あなたの当たり前が、決断の信頼性を静かに裏付けます。",relMod:"酉年は正確さと品の良さで評価される人。細部への配慮が、あなたの信用残高です。",y26Mod:"午年と酉は破の気配があり、言葉の行き違いに注意。確認の一手間が運を守ります。"},
+{n:"戌",loveMod:"干支の戌は、忠実で情に厚い星。一度決めた絆は簡単には解けません。心配性な面は、愛情の裏返しです。",relMod:"戌年は仲間を守る人。あなたの誠実さは、時間をかけて本物の味方を作ります。",y26Mod:"午年と戌は三合の好相性。火の気が循環し、協力関係から成果が生まれやすい年です。"},
+{n:"亥",loveMod:"干支の亥は、まっすぐで純粋な星。決断に嘘がなく、その一途さが相手の心を動かします。",relMod:"亥年は情の深さで人を惹きつける人。損得を越えた付き合いが、人生の財産になります。",y26Mod:"午年と亥は穏やかな相性。無理のないペースで進める物事ほど、確かな実りになります。"}
+];
+const LIFE=[
+{n:1,label:"道を拓く数",mod:"命数1は独立と始まりの数。決断では「自分の担当領域」を持つことで迷いが消えます。他人の正解より、自分の旗を立てる決断が吉。"},
+{n:2,label:"結ぶ数",mod:"命数2は協調と感受の数。決断は一人のときより、信頼できる相手と対話した後に冴えます。パートナーシップの設計が、決断の質を左右します。"},
+{n:3,label:"生み出す数",mod:"命数3は創造と表現の数。楽しさを感じる決断ほど成功率が上がります。「面白そう」という感覚を、判断材料として正式に採用してください。"},
+{n:4,label:"築く数",mod:"命数4は安定と実務の数。決断は仕組み化とセットで。続ける仕組みまで設計できた決断は、あなたの手で確実に実ります。"},
+{n:5,label:"動く数",mod:"命数5は変化と自由の数。縛られない決断、複数の選択肢を残す決断が運気を活性化させます。一点集中より、動ける余地を残す設計が吉。"},
+{n:6,label:"育む数",mod:"命数6は愛と責任の数。誰かの役に立つ決断ほど、巡り巡って自分に返ってきます。ただし「自分のため」の決断にも、同じ重みを与えてください。"},
+{n:7,label:"探る数",mod:"命数7は探求と知性の数。情報の深さが決断の精度に直結します。調べ切ったという実感が、あなたの背中を最も強く押します。"},
+{n:8,label:"実らせる数",mod:"命数8は豊かさと実力の数。規模の大きい決断ほど運が開けます。小さくまとまろうとするほど、かえって巡りが悪くなる配置です。"},
+{n:9,label:"満たす数",mod:"命数9は完結と博愛の数。損得を超えた「意味のある決断」が巡りを良くします。締めくくりと手放しの決断にも強い配置です。"},
+{n:11,label:"ひらめきの数（マスターナンバー）",mod:"命数11は直感と霊感のマスターナンバー。ひらめきの瞬間に下した決断が、後から理屈を追いつかせるタイプ。感覚で決める場面と数字で確かめる場面の切り替えが鍵です。"},
+{n:22,label:"築き上げる数（マスターナンバー）",mod:"命数22は大きな構想を現実にするマスターナンバー。小さく始めて大きく育てる二段構えの決断が、あなたの力を最大化します。"}
+];
+const THEMES={
+job:{label:"転職",head:"今の場所か、次の場所か",
+ intro:"転職の決断で最も大切なのは、「今の仕事の不満」ではなく「次の場所で何を育てるか」で選ぶことです。不満は逃げる理由にはなっても、進む理由にはなりません。あなたの命式が示すのは、環境を変えた時にこそ伸びる力と、環境のせいにしてはいけない課題の両方です。",
+ point:"見るべきポイントは三つ。第一に、次の職場であなたの強みが「主役」になるかどうか。第二に、通勤や勤務形態など、毎日の土壌が自分に合っているか。第三に、三年後の自分を想像したとき、今より根が張れているか。この三つが揃う転職は、多少の不安があっても進む価値があります。",
+ risk:"このテーマの落とし穴は、不満のピークで辞表を出すことと、逆に慣れのために好機を逃すこと。退職の申し出は、感情が最も高ぶった日ではなく、翌週の冷静な日に。条件交渉は、内定後の一週間が最も強い立場です。",
+ push:"居場所は、我慢して守るものではなく、自分が育つために選ぶものです。",
+ step:"求人を見る前に、A4一枚に「今の仕事で手放したくないもの3つ／もう限界なもの3つ」を書き出してください。転職の軸は、この紙の中にあります。",
+ elAdvice:{"木":"木の気を持つあなたには、「育つ余地」が最重要。若い組織や新規事業など、伸びしろのある環境が合います。","火":"火の気を持つあなたには、「表に出られるか」が鍵。評価が人目に触れる環境ほど、転職の満足度が上がります。","土":"土の気を持つあなたには、「基盤の安定」が先決。制度と実績のある組織でこそ、あなたの堅実さが報われます。","金":"金の気を持つあなたには、「専門性の単価」が物差し。肩書きより、腕が値段になる市場を選んでください。","水":"水の気を持つあなたには、「自由度と情報量」が決め手。場所や時間に縛られない働き方が、力を最大化します。"}},
+love:{label:"恋愛・告白",head:"伝えるか、待つか",
+ intro:"告白の成否を分けるのは、勇気の量ではなく「タイミングと形」です。あなたの命式は、恋愛における決断の癖――踏み出す速さ、迷うポイント、後悔の仕方――をそのまま映します。相手の気持ちを変えることはできませんが、自分の気持ちの「届け方」は選べます。",
+ point:"見るべきポイントは三つ。第一に、相手との日常の接点が既にあるか（告白は関係の延長でこそ実ります）。第二に、言葉にするなら短く、結論から。第三に、結果がどちらでも自分が壊れない心の準備があるか。この準備ができた告白は、たとえ実らなくても、あなたを前に進ませます。",
+ risk:"このテーマの落とし穴は、気持ちが最大値の日に衝動的に伝えることと、逆に「完璧な瞬間」を待ち続けて何も言えないこと。伝える日は、相手の予定に余裕のある日を。長文の手紙より、短い言葉と、その後の穏やかな態度が効きます。",
+ push:"伝えなかった後悔は、伝えた後悔より長く残ります。",
+ step:"今週、相手に一つだけ「具体的で小さな好意」を言葉にしてください（「この前の○○、ありがとう」の形）。告白の前に、好意の通り道を作るのが先です。",
+ elAdvice:{"木":"木の気を持つあなたは、まっすぐさが魅力。飾らない一言が、相手の心に最も深く根を張ります。","火":"火の気を持つあなたは、熱量が武器であり諸刃。伝えるなら、熱の頂点ではなく、温かさが続いている日に。","土":"土の気を持つあなたは、実績型。告白の前に、日々の小さな信頼を積むことが最速の近道です。","金":"金の気を持つあなたは、品格が魅力。場所と形に少しだけこだわると、あなたの本気度が正確に伝わります。","水":"水の気を持つあなたは、空気づくりが上手。結論を急がず、二人の時間を増やす流れの中で自然に伝えてください。"}},
+marriage:{label:"結婚",head:"この人と、人生を組むか",
+ intro:"結婚の決断は、恋愛の延長ではなく「人生の共同経営」の決断です。情熱の量ではなく、日常の相性――お金、時間、家族、困ったときの態度――で測るもの。あなたの命式は、伴侶に求めるべき資質と、あなた自身が持ち込みやすい課題を示しています。",
+ point:"見るべきポイントは三つ。第一に、体調が悪い日や機嫌が悪い日の相手の態度。第二に、お金の話を冷静にできる関係かどうか。第三に、喧嘩の「終わらせ方」が二人で共有できているか。この三つに合格する相手となら、多少の不安は共同生活の中で解けていきます。",
+ risk:"このテーマの落とし穴は、周囲の年齢や時期の圧力で決めることと、逆に減点法で相手を見続けて決めきれないこと。結婚は「満点の相手」を探す作業ではなく、「一緒に問題を解ける相手」かどうかを見極める作業です。契約や費用の具体的な条件は、専門家や公的機関の情報でも確認を。",
+ push:"結婚はゴールではなく、二人で始める新しい根の張り方です。",
+ step:"次の週末、相手と「お互いの実家との距離感」か「お金の使い方」のどちらか一つだけ、軽く話してみてください。重いテーマを軽く話せるか自体が、最大の適性検査です。",
+ elAdvice:{"木":"木の気を持つあなたには、成長を一緒に楽しめる相手が吉。あなたの向上心を、脅威でなく喜びと感じる人です。","火":"火の気を持つあなたには、熱を受け止める器のある相手を。あなたの光を眩しいと言わず、隣で温まれる人が長続きします。","土":"土の気を持つあなたには、約束を守る地味な誠実さのある相手が最良。派手さより、日常の安定感で選んでください。","金":"金の気を持つあなたには、価値観の細部が合う相手を。お金と美意識の基準が近いことが、長い平和を作ります。","水":"水の気を持つあなたには、自由を尊重し合える相手が吉。干渉の少なさが、そのまま信頼の深さになります。"}},
+move:{label:"引っ越し",head:"場所を変えるか、ここで深めるか",
+ intro:"引っ越しは、人生の決断の中で最も「環境の力」を借りる選択です。場所が変われば、毎日の動線、人との距離、財布の出入りまで連鎖的に変わります。あなたの命式は、新しい土地で伸びるタイプか、今の土地で深く根を張るタイプかを示しています。",
+ point:"見るべきポイントは三つ。第一に、引っ越しの目的が「逃避」か「前進」か。第二に、家賃だけでなく、移動時間と日用品の利便性まで含めた生活コスト。第三に、その土地に「週一回は行きたい場所」があるか。暮らしの満足は、部屋の広さより日常の動線で決まります。",
+ risk:"このテーマの落とし穴は、不満が最大の日に物件を決めてしまうことと、逆に好条件の物件を検討している間に逃すこと。内見は午前と夜の二回、騒音と日当たりは現地でしか分かりません。契約条件の細部は、宅地建物取引の専門家の説明を必ず受けてください。",
+ push:"場所を変えることは、運の水路を変えることです。",
+ step:"候補エリアに、平日の朝と休日の昼、一度ずつ実際に足を運んでください。地図の上ではなく、足の裏で決めるのが引っ越しです。",
+ elAdvice:{"木":"木の気を持つあなたには、緑と学びの環境が吉。公園や図書館の近さが、運気の養分になります。","火":"火の気を持つあなたには、日当たりと賑わいが鍵。光の入らない部屋は、あなたの熱を静かに奪います。","土":"土の気を持つあなたには、地盤の安定と生活基盤の充実が先決。商店と医療の近さが安心を作ります。","金":"金の気を持つあなたには、静けさと品の良さが合います。騒音の少ない環境で、感性が研ぎ澄まされます。","水":"水の気を持つあなたには、水辺と交通の流れが吉。駅や川に近い土地で、情報と人の流れに乗れます。"}},
+biz:{label:"独立・副業",head:"自分の旗を立てるか",
+ intro:"独立・副業の決断は、「才能があるか」ではなく「続けられる設計があるか」で成否が決まります。あなたの命式は、自分の看板を掲げたときに伸びる力と、会社という枠の中でこそ守られていたものを、両方示しています。勢いではなく設計で勝つための鑑定です。",
+ point:"見るべきポイントは三つ。第一に、最初の顧客のあてがあるか（技術より先に需要）。第二に、本業や生活費との両立設計――副業なら週何時間、独立なら何か月分の生活費を確保するか。第三に、やめる条件を先に決めているか。この三つが揃えば、規模は小さくても始める価値があります。税務や開業手続きの具体的な進め方は、税務署や専門家の相談もあわせてご検討ください。",
+ risk:"このテーマの落とし穴は、SNSの成功談と自分を比べて焦ることと、準備の名のもとに永遠に始めないこと。最初の商品は「七割の完成」で世に出し、反応を見て磨くのが現代の正解です。大きな初期投資は、売上の実績が出てから。",
+ push:"旗は、大きく振る前に、まず立てるものです。",
+ step:"今週中に「売るものの名前と値段」を一行で書いてください。商品が一行で言えないうちは、まだ始める段階ではありません。一行で言えたら、それがあなたの旗です。",
+ elAdvice:{"木":"木の気を持つあなたには、育てる型の事業が合います。教育、育成、長期契約型のサービスで根を張ってください。","火":"火の気を持つあなたには、発信が燃料。表に出る仕事、顔の見える商売で熱量がそのまま売上になります。","土":"土の気を持つあなたには、地味で確実な需要が天職。管理、代行、基盤系のサービスは長く続きます。","金":"金の気を持つあなたには、高単価・高品質の一品型が吉。数を追わず、腕の値段を上げる設計を。","水":"水の気を持つあなたには、場所に縛られない形が合います。オンライン、情報商材、越境型の仕事で流れに乗れます。"}}
+};
+</script>
+
+<script>
+/* ================= LOGIC ================= */
+const PAYMENT_LINK='https://buy.stripe.com/7sY6ozgZqdkL1EB8c3abK0a';
+const $=id=>document.getElementById(id);
+const isPaid=()=>localStorage.getItem('ketsudan_paid')==='1';
+if(new URLSearchParams(location.search).get('paid')==='1'){localStorage.setItem('ketsudan_paid','1');history.replaceState(null,'',location.pathname);}
+
+function jdn(y,m,d){const a=Math.floor((14-m)/12),y2=y+4800-a,m2=m+12*a-3;return d+Math.floor((153*m2+2)/5)+365*y2+Math.floor(y2/4)-Math.floor(y2/100)+Math.floor(y2/400)-32045;}
+function dayIndex(y,m,d){return (((jdn(y,m,d)-2415021+10)%60)+60)%60;}
+function stemOf(y,m,d){return dayIndex(y,m,d)%10;}
+function branchOf(y,m,d){return dayIndex(y,m,d)%12;}
+function yearBranch(y,m,d){let yy=y;if(m<2||(m===2&&d<4))yy=y-1;return ((yy-1984)%12+12)%12;}
+function yearStar(y,m,d){let yy=y;if(m<2||(m===2&&d<4))yy=y-1;let s=String(yy).split('').reduce((a,c)=>a+ +c,0);while(s>9)s=String(s).split('').reduce((a,c)=>a+ +c,0);let star=11-s;if(star>9)star-=9;if(star<1)star+=9;return star-1;}
+function digitSumReduce(n){while(n>9&&n!==11&&n!==22){n=String(n).split('').reduce((a,c)=>a+ +c,0);}return n;}
+function lifePath(y,m,d){const s=String(y)+String(m).padStart(2,'0')+String(d).padStart(2,'0');let total=s.split('').reduce((a,c)=>a+ +c,0);return digitSumReduce(total);}
+function lifeObj(lp){return LIFE.find(o=>o.n===lp)||LIFE[lp-1];}
+const EL_REL=(a,b)=>{ /* a=自分 el idx(木0火1土2金3水4), b=相手: 相生 cycle 木->火->土->金->水->木 */
+  const gen={0:1,1:2,2:3,3:4,4:0},ctl={0:2,1:3,2:4,3:0,4:1};
+  if(a===b)return 'same'; if(gen[a]===b)return 'gen_out'; if(gen[b]===a)return 'gen_in'; if(ctl[a]===b)return 'ctl_out'; return 'ctl_in';};
+const EL_IDX={"木":0,"火":1,"土":2,"金":3,"水":4};
+
+let CUR=null;
+function divine(){
+  const v=$('birth').value; if(!v){alert('生年月日を入力してください');return;}
+  const [y,m,d]=v.split('-').map(Number);
+  if(y<1940){alert('1940年以降の生年月日に対応しています');return;}
+  const theme=document.querySelector('input[name=theme]:checked').value;
+  const st=STEMS[stemOf(y,m,d)], star=STAR[yearStar(y,m,d)], zb=ZODIAC[yearBranch(y,m,d)], lp=lifeObj(lifePath(y,m,d));
+  CUR={y,m,d,theme,st,star,zb,lp};
+  localStorage.setItem('ketsudan_birth',v);
+  localStorage.setItem('ketsudan_theme',theme);
+  $('mc-main').textContent=st.arch+'の人';
+  $('mc-code').textContent=`日干 ${st.n}（${st.r}）／ 本命星 ${star.n} ／ 干支 ${zb.n} ／ 命数 ${lp.n}`;
+  $('mc-tags').innerHTML=st.kw.map(k=>`<span>${k}</span>`).join('');
+  $('dt-name').textContent=st.dtype;
+  $('dt-text').textContent=`${st.arch}の本質に、命数${lp.n}「${lp.label}」が重なった決断タイプです。${lp.mod}`;
+  renderChapters();
+  $('result').style.display='block';
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+function lockWrap(inner){
+  if(isPaid())return inner;
+  return `<div class="lockwrap"><div class="lockbody">${inner}</div><div class="lockveil"><div class="lv-t">― この先は有料鑑定 ―</div><a href="#price-box">全文を解放する（¥480）</a></div></div>`;
+}
+function timingData(){
+  /* 2026年 各月15日の干支から、その月の気と自分の日干との五行関係を算出 */
+  const myEl=EL_IDX[CUR.st.el];
+  const rows=[];let best=null,wait=null;
+  for(let mo=1;mo<=12;mo++){
+    const mStem=STEMS[stemOf(2026,mo,15)];
+    const rel=EL_REL(myEl,EL_IDX[mStem.el]);
+    let mark,note;
+    if(rel==='gen_out'||rel==='same'){mark='◎ 動くべき月';note=`あなたの${CUR.st.el}の気が、そのまま力になる月。決断と実行に最適です。`;}
+    else if(rel==='gen_in'){mark='○ 追い風の月';note='周囲からの支援や情報が入りやすい月。相談と調整を進めるのに向きます。';}
+    else if(rel==='ctl_out'){mark='△ 慎重に進める月';note='主導権は握れますが、摩擦も生まれやすい月。大事な交渉は準備を厚く。';}
+    else{mark='× 待つべき月';note='逆風の月。大きな決断は避け、情報収集と土台の整備に使ってください。';}
+    rows.push({mo,mark,note,rel});
+    if(!best&&(rel==='gen_out'||rel==='same'))best=mo;
+    if(!wait&&rel==='ctl_in')wait=mo;
+  }
+  return {rows,best,wait};
+}
+function renderChapters(){
+  const {st,star,zb,lp,theme}=CUR;
+  const th=THEMES[theme];
+  const tocDef=[
+    ['ch1','第一章 決断スタイル詳細'],['ch2',`第二章 ${th.label}の読み解き`],['ch3','第三章 決断のタイミング'],
+    ['ch4','第四章 リスクと備え'],['ch5','第五章 背中を押す一言']
+  ];
+  $('toc').innerHTML=tocDef.map(([id,t])=>`<a href="#${id}"><span>${t}</span>${isPaid()?'<span class="free">解放済</span>':'<span class="lk">冒頭無料</span>'}</a>`).join('');
+  const td=timingData();
+  const monthTable=`<table class="months"><tr><th>2026年</th><th>判定</th><th>読み解き</th></tr>${td.rows.map(r=>`<tr><td>${r.mo}月</td><td class="mark">${r.mark}</td><td>${r.note}</td></tr>`).join('')}</table>`;
+  const bestTxt=td.best?`${td.best}月`:'年後半';
+  const waitTxt=td.wait?`${td.wait}月`:'逆風の強い月';
+  const chapters=[
+    {id:'ch1',t:'第一章 あなたの決断スタイル詳細',sub:`日干 ${st.n}（${st.arch}）× 命数${lp.n}`,
+     free:`<p>${st.dstyle}</p>`,
+     lock:`<p><strong>迷いの癖：</strong>${st.dquirk}</p><p>${star.mod}</p><p>${lp.mod}</p><p>総じて、あなたの決断力は「ない」のではなく「偏っている」だけです。強みの出る場面と、癖が出る場面を知っている人は、迷いの時間を半分にできます。次の章からは、選んだテーマ「${th.label}」に絞って読み解きます。</p>`},
+    {id:'ch2',t:`第二章 テーマ別読み解き ― ${th.label}`,sub:th.head,
+     free:`<p>${th.intro}</p>`,
+     lock:`<p>${th.point}</p><p><strong>${st.arch}のあなたへの読み解き：</strong>${th.elAdvice[st.el]} あなたの決断タイプ「${st.dtype}」の強みは、このテーマでもそのまま武器になります。逆に、迷いの癖（${st.dquirk.split('。')[0]}）が出やすい場面では、一度立ち止まって第三章のタイミング表を確認してください。</p>`},
+    {id:'ch3',t:'第三章 決断のタイミング ― 2026年',sub:'動くべき月と、待つべき月',
+     free:`<p>あなたの日干「${st.el}」の気と、2026年各月の気との五行関係から算出しました。結論を先に言えば、<strong>最も動くべき月は${bestTxt}</strong>、逆に<strong>大きな決断を避けたいのは${waitTxt}</strong>です。月ごとの判定と理由は、以下の表にまとめました。</p>`,
+     lock:`${monthTable}<p>使い方の注意： 「待つべき月」は何もしない月ではありません。情報収集、相談、下調べ、条件の整備など、次の「動くべき月」に向けた準備に最適な月です。決断の実行日だけを表に合わせる、それだけで成功率は静かに上がります。</p><p>${zb.y26Mod}</p>`},
+    {id:'ch4',t:'第四章 リスクと備え',sub:'失敗パターンを、先に知っておく',
+     free:`<p>${st.drisk}</p>`,
+     lock:`<p><strong>テーマ「${th.label}」固有の注意：</strong>${th.risk}</p><p>一般論として、大きな決断の前には三つの備えを。「お金の備え」――想定外の出費があっても三か月は持ちこたえる余裕。「人の備え」――利害のない相談相手を一人。「情報の備え」――契約や条件は、口頭でなく文書で確認すること。健康・法律・お金そのものに関わる判断は、本鑑定の範囲を超えます。必要に応じて医師・弁護士・税理士などの専門家の相談もあわせてご検討ください。</p>`},
+    {id:'ch5',t:'第五章 背中を押す一言',sub:'そして、最初の一歩',
+     free:`<div class="push-word">「${th.push}」</div><p>${st.arch}のあなたにとって、この言葉は他人事ではありません。あなたの命式の中心にある力は「${st.kw[0]}」。${th.label}の決断で迷うとき、最後はこの力に立ち返ってください。</p>`,
+     lock:`<div class="step-box"><div class="sk">最初の一歩 ― 今週やること</div><p>${th.step}</p></div><p>決断とは、大きな勇気を出すことではありません。正しい方向に、小さな一歩を「日付を決めて」置くことです。第三章の表で、あなたの「動くべき月」を確認し、その月の第一週にこの一歩を置いてください。迷いは、動いた後にしか消えません。あなたの決断が、良い実りにつながることを願っています。</p>`}
+  ];
+  $('chapters').innerHTML=chapters.map(c=>`
+    <div class="chapter panel" id="${c.id}">
+      <h3>${c.t}</h3>
+      <p class="ch-sub">${c.sub}</p>
+      ${c.free}
+      ${lockWrap(c.lock)}
+    </div>`).join('');
+  if(isPaid()){$('price-box').classList.add('hidden');$('paid-box').classList.remove('hidden');}
+  else{$('price-box').classList.remove('hidden');$('paid-box').classList.add('hidden');}
+  const bb=$('buy-btn');
+  if(PAYMENT_LINK.indexOf('http')===0){bb.href=PAYMENT_LINK;}
+  else{bb.addEventListener('click',e=>{e.preventDefault();alert('決済リンクは準備中です。近日公開予定です。');});}
+}
+$('btn-divine').addEventListener('click',divine);
+const savedB=localStorage.getItem('ketsudan_birth');if(savedB)$('birth').value=savedB;
+const savedT=localStorage.getItem('ketsudan_theme');
+if(savedT){const r=document.querySelector(`input[name=theme][value="${savedT}"]`);if(r)r.checked=true;}
+</script>
+</body>
+</html>
