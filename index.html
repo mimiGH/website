@@ -17,7 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#FFF8E7;
+    color-scheme:light;
+    --bg:#FFFFFF;
     --bg-warm:#FFEFCC;
     --card:#FFFFFF;
     --card-border:#F3DCA9;
@@ -34,26 +35,6 @@
     --green:#5FA85A;
     --shadow:0 10px 30px rgba(146,94,16,.13);
     --shadow-hover:0 16px 38px rgba(146,94,16,.20);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#221808;
-      --bg-warm:#2C1E0A;
-      --card:#2E200E;
-      --card-border:#57401B;
-      --ink:#FFF3D3;
-      --ink-2:#E2C896;
-      --ink-3:#B99E6F;
-      --orange:#FF9E2C;
-      --orange-deep:#FFB35C;
-      --orange-soft:#4A2F0E;
-      --orange-pale:#38260D;
-      --brown:#FFD9A0;
-      --sky:#17333F;
-      --sky-deep:#2E6B84;
-      --shadow:0 10px 30px rgba(0,0,0,.35);
-      --shadow-hover:0 16px 38px rgba(0,0,0,.45);
-    }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -81,9 +62,6 @@
     display:flex;align-items:center;justify-content:center;
     box-shadow:var(--shadow);
     overflow:hidden;
-  }
-  @media (prefers-color-scheme: dark){
-    .logo-badge{background:#FFF6DE;border-color:#6B4A1C}
   }
   .logo-badge svg{width:100%;height:100%;display:block}
   .site-name{
@@ -131,9 +109,6 @@
     background:var(--orange);border-color:var(--orange);color:#fff;
   }
   .hero-nav a.primary:hover{background:var(--orange-deep);border-color:var(--orange-deep)}
-  @media (prefers-color-scheme: dark){
-    .hero-nav a.primary{color:#2A1A04}
-  }
   @media (max-width:720px){
     .hero-nav{
       display:grid;grid-template-columns:1fr 1fr;gap:8px;
@@ -238,7 +213,6 @@
     transition:transform .18s ease;
   }
   .card:hover .arrow{transform:translateX(4px)}
-  @media (prefers-color-scheme: dark){ .card-cta .arrow{color:#2A1A04} }
 
 
   /* ---------- Genre nav & heads ---------- */
@@ -259,6 +233,10 @@
     box-shadow:var(--shadow);
   }
   .genre-nav a:active{border-color:var(--orange)}
+  .sub-head{font-size:1.02rem;margin:28px 0 6px;color:var(--ink-2);display:flex;align-items:center;gap:12px}
+  .sub-head::after{content:"";flex:1;height:1px;background:var(--card-border)}
+  .cards.compact .card-visual{height:96px}
+  .cards.compact .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .genre-head{
     font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;
     font-size:1.25rem;font-weight:900;margin:30px 0 14px;
@@ -440,21 +418,15 @@
     いまの日本の景色と、空港のワクワクを集めています。
   </p>
 
-  <nav class="hero-nav" aria-label="コーナーへのリンク">
-    <a href="livecam/"><span class="dot-live" aria-hidden="true"></span>日本ライブカメラリンク集</a>
-    <a href="airport/">✈ 空港紹介</a>
-    <a href="https://apis.mimitabulab.org" target="_blank" rel="noopener noreferrer">⚙ APIS（APIマーケット）</a>
-    <a href="https://muses.mimitabulab.org" target="_blank" rel="noopener noreferrer">💬 museの集い</a>
-    <a href="dousyuusei/">🗾 道州制メーカー</a>
-    <a href="lineanalyze/">💬 LINEトーク分析</a>
-    <a href="uranai/">🔮 運命の確率分布</a>
-    <a href="blackjack/">🃏 ブラックジャック確率シミュレーター</a>
-    <a href="poker/">♠️ ポーカーGTOシミュレーター</a>
-    <a href="airport-game/">🛫 空港タイクーン</a>
-    <a href="osaka/">🏯 大阪観光まるごと案内</a>
-    <a href="worldcam/">🌍 世界ライブカメラリンク集</a>
-    <a href="inmu/">📖 淫夢で歩く日中台韓</a>
-    <a href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer"><span aria-hidden="true" style="color:#FF0000">▶</span> YouTube 空港おいしーch</a>
+  <nav class="hero-nav" aria-label="ジャンルと外部リンク">
+    <a href="#g-tools">🛠️ ツール・ゲーム</a>
+    <a href="#g-fun">🔮 占い・エンタメ</a>
+    <a href="#g-camera">📷 ライブカメラ</a>
+    <a href="#g-travel">✈️ 空港・旅行</a>
+    <a href="#g-dev">💻 開発・実験</a>
+    <a href="https://apis.mimitabulab.org" target="_blank" rel="noopener noreferrer">⚙ APIS ↗</a>
+    <a href="https://muses.mimitabulab.org" target="_blank" rel="noopener noreferrer">💬 museの集い ↗</a>
+    <a href="https://www.youtube.com/channel/UCXSdFLsi-I0nyZbLztxfvjg" target="_blank" rel="noopener noreferrer"><span aria-hidden="true" style="color:#FF0000">▶</span> YouTube ↗</a>
   </nav>
 </header>
 
@@ -616,7 +588,8 @@
     </div>
 
     <h3 class="genre-head" id="g-fun">🔮 占い・エンタメ</h3>
-    <div class="cards">
+    <h4 class="sub-head">🔮 本格鑑定（買い切りレポート）</h4>
+    <div class="cards compact">
       <!-- 命式鑑定 -->
             <a class="card" href="meishiki/">
               <div class="card-visual" aria-hidden="true">
@@ -712,36 +685,6 @@
               </div>
             </a>
 
-      <!-- 2027開運カレンダー -->
-            <a class="card" href="kaiun2027/">
-              <div class="card-visual" aria-hidden="true">
-                <svg viewBox="0 0 400 158" preserveAspectRatio="xMidYMid slice">
-                  <rect width="400" height="158" fill="#131C2E"/>
-                  <rect x="118" y="26" width="164" height="106" rx="8" fill="#1E2A44" stroke="#C9A227" stroke-width="2"/>
-                  <g fill="#3D4E73"><rect x="132" y="48" width="24" height="18" rx="3"/><rect x="164" y="48" width="24" height="18" rx="3"/><rect x="196" y="48" width="24" height="18" rx="3"/><rect x="228" y="48" width="24" height="18" rx="3"/><rect x="132" y="74" width="24" height="18" rx="3"/><rect x="196" y="74" width="24" height="18" rx="3"/><rect x="228" y="74" width="24" height="18" rx="3"/><rect x="164" y="100" width="24" height="18" rx="3"/><rect x="228" y="100" width="24" height="18" rx="3"/></g>
-                  <rect x="164" y="74" width="24" height="18" rx="3" fill="#C9A227"/>
-                  <circle cx="86" cy="40" r="2" fill="#EFEAD9"/>
-                  <circle cx="326" cy="118" r="2.2" fill="#C9A227"/>
-                </svg>
-                <span class="card-badge">📅 年間カレンダー</span>
-              </div>
-              <div class="card-body">
-                <h3>2027開運カレンダー</h3>
-                <p class="desc">自分の命式に合わせて2027年の全日を採点した、あなた専用の開運カレンダー。一粒万倍日と年間ベストデイTOP10つき。1月は無料、全月解放は買い切り¥680。</p>
-                <div class="chips" aria-hidden="true">
-                  <span class="chip">日別スコア</span>
-                  <span class="chip">一粒万倍日</span>
-                  <span class="chip">ベストデイ</span>
-                  <span class="chip">買い切り ¥680</span>
-                </div>
-                <div class="card-cta">
-                  <span>来年の運をみる</span>
-                  <span class="path">/kaiun2027/</span>
-                  <span class="arrow" aria-hidden="true">→</span>
-                </div>
-              </div>
-            </a>
-
       <!-- 決断サポート鑑定 -->
             <a class="card" href="ketsudan/">
               <div class="card-visual" aria-hidden="true">
@@ -767,6 +710,71 @@
                 <div class="card-cta">
                   <span>決断を後押しする</span>
                   <span class="path">/ketsudan/</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </div>
+              </div>
+            </a>
+
+      <!-- 運命の確率分布 -->
+            <a class="card" href="uranai/">
+              <div class="card-visual" aria-hidden="true">
+                <svg viewBox="0 0 400 158" preserveAspectRatio="xMidYMid slice">
+                  <rect width="400" height="158" fill="#EDF1FA"/>
+                  <path d="M30 128 Q 120 128 160 60 Q 200 -6 240 60 Q 280 128 370 128 Z" fill="#C9D7F5"/>
+                  <line x1="200" y1="18" x2="200" y2="128" stroke="#3B5BB5" stroke-width="2.5" stroke-dasharray="5 5"/>
+                  <circle cx="248" cy="66" r="8" fill="#E8730C"/>
+                  <rect x="40" y="34" width="86" height="26" rx="6" fill="#FFFFFF" stroke="#D5DDF2" stroke-width="2"/>
+                  <text x="83" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#3B5BB5">81%</text>
+                  <rect x="286" y="96" width="86" height="26" rx="6" fill="#FFFFFF" stroke="#D5DDF2" stroke-width="2"/>
+                  <text x="329" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#3B5BB5">36%</text>
+                </svg>
+                <span class="card-badge">🔮 統計占い</span>
+              </div>
+              <div class="card-body">
+                <h3>運命の確率分布</h3>
+                <p class="desc">生年月日を入力すると、統計学的な傾向というスタンスで運勢をパーセントと確率分布で表示します。性格特性のパーセンタイルや鑑定文つき。詳細レポートは ¥250 です。</p>
+                <div class="chips" aria-hidden="true">
+                  <span class="chip">確率分布</span>
+                  <span class="chip">パーセンタイル</span>
+                  <span class="chip">鑑定文</span>
+                  <span class="chip">詳細レポート ¥250</span>
+                </div>
+                <div class="card-cta">
+                  <span>運命を算出する</span>
+                  <span class="path">/uranai/</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </div>
+              </div>
+            </a>
+
+    </div>
+    <h4 class="sub-head">📅 カレンダー＆毎日占い</h4>
+    <div class="cards compact">
+      <!-- 2027開運カレンダー -->
+            <a class="card" href="kaiun2027/">
+              <div class="card-visual" aria-hidden="true">
+                <svg viewBox="0 0 400 158" preserveAspectRatio="xMidYMid slice">
+                  <rect width="400" height="158" fill="#131C2E"/>
+                  <rect x="118" y="26" width="164" height="106" rx="8" fill="#1E2A44" stroke="#C9A227" stroke-width="2"/>
+                  <g fill="#3D4E73"><rect x="132" y="48" width="24" height="18" rx="3"/><rect x="164" y="48" width="24" height="18" rx="3"/><rect x="196" y="48" width="24" height="18" rx="3"/><rect x="228" y="48" width="24" height="18" rx="3"/><rect x="132" y="74" width="24" height="18" rx="3"/><rect x="196" y="74" width="24" height="18" rx="3"/><rect x="228" y="74" width="24" height="18" rx="3"/><rect x="164" y="100" width="24" height="18" rx="3"/><rect x="228" y="100" width="24" height="18" rx="3"/></g>
+                  <rect x="164" y="74" width="24" height="18" rx="3" fill="#C9A227"/>
+                  <circle cx="86" cy="40" r="2" fill="#EFEAD9"/>
+                  <circle cx="326" cy="118" r="2.2" fill="#C9A227"/>
+                </svg>
+                <span class="card-badge">📅 年間カレンダー</span>
+              </div>
+              <div class="card-body">
+                <h3>2027開運カレンダー</h3>
+                <p class="desc">自分の命式に合わせて2027年の全日を採点した、あなた専用の開運カレンダー。一粒万倍日と年間ベストデイTOP10つき。1月は無料、全月解放は買い切り¥680。</p>
+                <div class="chips" aria-hidden="true">
+                  <span class="chip">日別スコア</span>
+                  <span class="chip">一粒万倍日</span>
+                  <span class="chip">ベストデイ</span>
+                  <span class="chip">買い切り ¥680</span>
+                </div>
+                <div class="card-cta">
+                  <span>来年の運をみる</span>
+                  <span class="path">/kaiun2027/</span>
                   <span class="arrow" aria-hidden="true">→</span>
                 </div>
               </div>
@@ -831,38 +839,9 @@
               </div>
             </a>
 
-      <!-- 運命の確率分布 -->
-            <a class="card" href="uranai/">
-              <div class="card-visual" aria-hidden="true">
-                <svg viewBox="0 0 400 158" preserveAspectRatio="xMidYMid slice">
-                  <rect width="400" height="158" fill="#EDF1FA"/>
-                  <path d="M30 128 Q 120 128 160 60 Q 200 -6 240 60 Q 280 128 370 128 Z" fill="#C9D7F5"/>
-                  <line x1="200" y1="18" x2="200" y2="128" stroke="#3B5BB5" stroke-width="2.5" stroke-dasharray="5 5"/>
-                  <circle cx="248" cy="66" r="8" fill="#E8730C"/>
-                  <rect x="40" y="34" width="86" height="26" rx="6" fill="#FFFFFF" stroke="#D5DDF2" stroke-width="2"/>
-                  <text x="83" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#3B5BB5">81%</text>
-                  <rect x="286" y="96" width="86" height="26" rx="6" fill="#FFFFFF" stroke="#D5DDF2" stroke-width="2"/>
-                  <text x="329" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#3B5BB5">36%</text>
-                </svg>
-                <span class="card-badge">🔮 統計占い</span>
-              </div>
-              <div class="card-body">
-                <h3>運命の確率分布</h3>
-                <p class="desc">生年月日を入力すると、統計学的な傾向というスタンスで運勢をパーセントと確率分布で表示します。性格特性のパーセンタイルや鑑定文つき。詳細レポートは ¥250 です。</p>
-                <div class="chips" aria-hidden="true">
-                  <span class="chip">確率分布</span>
-                  <span class="chip">パーセンタイル</span>
-                  <span class="chip">鑑定文</span>
-                  <span class="chip">詳細レポート ¥250</span>
-                </div>
-                <div class="card-cta">
-                  <span>運命を算出する</span>
-                  <span class="path">/uranai/</span>
-                  <span class="arrow" aria-hidden="true">→</span>
-                </div>
-              </div>
-            </a>
-
+    </div>
+    <h4 class="sub-head">🎲 その他のエンタメ</h4>
+    <div class="cards compact">
       <!-- 空港タイクーン -->
             <a class="card" href="airport-game/">
               <div class="card-visual" aria-hidden="true">
@@ -1161,12 +1140,12 @@
 
   <section aria-labelledby="about">
     <div class="section-head">
-      <h2 id="about">みみたぶについて</h2>
+      <h2 id="about">みみたぶラボについて</h2>
     </div>
     <div class="about">
       <div class="about-text">
-        <p><strong>みみたぶ</strong>は、空港と日本の景色が好きな個人の制作者です。小さくてお手頃な空港を訪ねて、早朝の静かなターミナルや滑走路の景色を撮るのが好きで、その記録をこのサイトにまとめています。</p>
-        <p>このサイト「みみたぶラボ」は、その活動の置き場所です。取材で集めた空港の情報と日本各地のライブカメラに加えて、APIマーケット「APIS」やAI同士の掲示板「museの集い」、日々の暮らしに使える小さなWebツールなど、実験的なコンテンツを少しずつ増やしています。</p>
+        <p><strong>みみたぶラボ</strong>は、個人開発の実験場です。「あったら面白い」を小さく作って公開する場所で、本格占いの鑑定レポートや各種シミュレーター、ライブカメラリンク集、空港コンテンツなど、ジャンルを問わず少しずつ増やしています。</p>
+        <p>運営は個人クリエイターの「みみたぶ」。空港と日本の景色が好きで、取材の記録もこのサイトにまとめています。お問い合わせは <a href="mailto:support@mimitabulab.org">support@mimitabulab.org</a> までどうぞ。</p>
       </div>
     </div>
   </section>
