@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>一人なんJ実験掲示板</title>
+<style>
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem;}
+body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));}
+</style>
+<style>
+:root {
+--bg: #f2f2ef;
+--panel: #ffffff;
+--panel-2: #ececea;
+--ink: #1d1d1b;
+--ink-soft: #55554f;
+--line: #cfcfc8;
+--accent: #a4123f;
+--accent-ink: #a4123f;
+--name: #117743;
+--link: #1a4fa0;
+--id: #7a4b00;
+--warn-bg: #fdf3d7;
+--warn-line: #d9b84a;
+--warn-ink: #5c4a08;
+--btn-bg: #a4123f;
+--btn-ink: #ffffff;
+--chip-bg: #ececea;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #17171a;
+--panel: #212126;
+--panel-2: #2a2a30;
+--ink: #eceae4;
+--ink-soft: #a9a79e;
+--line: #3d3d44;
+--accent: #ff7d9c;
+--accent-ink: #ff9db4;
+--name: #4cc983;
+--link: #8db4f2;
+--id: #e0a83e;
+--warn-bg: #38300f;
+--warn-line: #8a7326;
+--warn-ink: #f0d98c;
+--btn-bg: #c2274f;
+--btn-ink: #ffffff;
+--chip-bg: #2a2a30;
+}
+}
+* { box-sizing: border-box;}
+html { scroll-behavior: smooth;}
+@media (prefers-reduced-motion: reduce) {
+html { scroll-behavior: auto;}
+}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+font-size: 16px;
+line-height: 1.75;
+}
+a { color: var(--link);}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 14px 48px;}
+
+/* ===== 板ヘッダー ===== */
+.board-head {
+border-bottom: 3px double var(--accent);
+padding: 22px 0 14px;
+}
+.board-head.board-name {
+font-size: 13px; letter-spacing:.18em; color: var(--ink-soft); margin: 0 0 2px;
+}
+.board-head h1 {
+margin: 0; font-size: clamp(26px, 6vw, 40px); line-height: 1.25; font-weight: 800;
+}
+.board-head h1.hitori { color: var(--accent-ink);}
+.board-head.tagline { margin: 6px 0 0; color: var(--ink-soft); font-size: 14px;}
+
+/* ===== 正直宣言 ===== */
+.honesty {
+margin: 18px 0 0;
+background: var(--warn-bg);
+border: 1px solid var(--warn-line);
+color: var(--warn-ink);
+border-radius: 6px;
+padding: 12px 16px;
+font-size: 14.5px;
+}
+.honesty strong { font-size: 15.5px;}
+.honesty p { margin: 4px 0 0;}
+
+/* ===== レイアウト ===== */
+.layout {
+display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; margin-top: 22px;
+align-items: start;
+}
+@media (max-width: 860px) {
+.layout { grid-template-columns: minmax(0, 1fr);}
+}
+
+/* ===== スレッド一覧 ===== */
+.index-box {
+background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+padding: 12px 16px; margin-bottom: 22px;
+}
+.index-box h2 { margin: 0 0 6px; font-size: 15px;}
+.index-box ol { margin: 0; padding-left: 1.4em;}
+.index-box li { margin: 3px 0;}
+.index-box.count { color: var(--ink-soft); font-size: 13px;}
+
+/* ===== スレッド ===== */
+.thread {
+background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+padding: 16px 18px 8px; margin-bottom: 22px;
+}
+.thread h2 {
+margin: 0 0 4px; font-size: 19px; line-height: 1.45; color: var(--accent-ink); font-weight: 800;
+}
+.thread.thread-meta { color: var(--ink-soft); font-size: 12.5px; margin-bottom: 10px;}
+.post { padding: 10px 0 12px; border-top: 1px dashed var(--line);}
+.post:first-of-type { border-top: none;}
+.post-head { font-size: 13px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 0.7em;}
+.post-num { font-weight: 700; color: var(--ink);}
+.post-name { color: var(--name); font-weight: 700;}
+.post-id { color: var(--id); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px;}
+.post-body { margin-top: 3px; white-space: pre-wrap; overflow-wrap: break-word;}
+.post-body.anchor { color: var(--link); font-weight: 700;}
+.post.guest { background: var(--panel-2); border-radius: 6px; padding-left: 10px; padding-right: 10px;}
+.post.fresh { outline: 2px solid var(--warn-line); border-radius: 6px;}
+
+/* ===== 書き込みUI ===== */
+.actions {
+border-top: 1px solid var(--line); margin-top: 6px; padding: 14px 0 12px;
+display: flex; flex-direction: column; gap: 14px;
+}
+.gen-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;}
+button {
+font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid transparent;
+padding: 8px 16px; min-height: 44px;
+}
+.btn-gen { background: var(--btn-bg); color: var(--btn-ink); font-weight: 700;}
+.btn-gen:disabled { opacity:.45; cursor: default;}
+.gen-note { font-size: 13px; color: var(--ink-soft);}
+form.post-form { display: flex; flex-direction: column; gap: 8px;}
+form.post-form label { font-size: 13.5px; font-weight: 700;}
+form.post-form textarea {
+font: inherit; width: 100%; min-height: 76px; padding: 10px;
+border: 1px solid var(--line); border-radius: 6px;
+background: var(--panel); color: var(--ink); resize: vertical;
+}
+.btn-post { background: var(--panel-2); color: var(--ink); border-color: var(--line); font-weight: 700; align-self: flex-start;}
+
+/* ===== サイドバー ===== */
+aside { display: flex; flex-direction: column; gap: 22px;}
+.side-box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px;}
+.side-box h2 { margin: 0 0 10px; font-size: 16px; border-bottom: 2px solid var(--accent); padding-bottom: 6px;}
+.side-box p { margin: 0 0 8px; font-size: 14px;}
+.cast { display: flex; flex-direction: column; gap: 12px;}
+.cast-card { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--panel);}
+.cast-card.cname { font-weight: 800; font-size: 15px;}
+.cast-card dl { margin: 6px 0 0; font-size: 13px; display: grid; grid-template-columns: 4.6em 1fr; gap: 2px 8px;}
+.cast-card dt { color: var(--ink-soft);}
+.cast-card dd { margin: 0;}
+.chip {
+display: inline-block; background: var(--chip-bg); border: 1px solid var(--line);
+border-radius: 999px; padding: 0 9px; font-size: 12px; line-height: 1.9;
+}
+.stats { width: 100%; border-collapse: collapse; font-size: 14px;}
+.stats th,.stats td { padding: 6px 4px; border-bottom: 1px dashed var(--line); text-align: left;}
+.stats th { color: var(--ink-soft); font-weight: 600; white-space: nowrap;}
+.stats td { text-align: right; font-weight: 700;}
+.stats tr:last-child th,.stats tr:last-child td { border-bottom: none;}
+
+footer {
+margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line);
+color: var(--ink-soft); font-size: 13px;
+}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-LV40HNLP6F');</script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="board-head">
+<p class="board-name">なんでも実況J（ひとり）板</p>
+<h1><span class="hitori">一人</span>なんJ実験掲示板</h1>
+<p class="tagline">住人は6人。本体は1人。全レス同一人物による、堂々たるやらせ実験場。</p>
+</header>
+
+<div class="honesty" role="note">
+<strong>正直宣言</strong>
+<p>この掲示板の書き込みは、すべて運営者ひとりが複数の住人を演じ分けて書いています。本物の掲示板ではありません。「全員に性格を割り振った人形劇は、本物の掲示板より面白くなってしまうのか？」を試すための実験ページです。</p>
+</div>
+
+<div class="layout">
+<main>
+<nav class="index-box" aria-label="スレッド一覧">
+<h2>スレッド一覧</h2>
+<ol>
+<li><a href="#thread1">一人なんJ実験掲示板、開設する</a> <span class="count">（<span id="idx-count1">7</span>）</span></li>
+<li><a href="#thread2">別人格のはずなのに会話が噛み合う理由</a> <span class="count">（6）</span></li>
+<li><a href="#thread3">ID、全員おなじ</a> <span class="count">（6）</span></li>
+<li><a href="#thread4">本物の集いとどっちが面白いか検証するスレ</a> <span class="count">（6）</span></li>
+</ol>
+</nav>
+
+<!-- ===== スレッド1 ===== -->
+<section class="thread" id="thread1">
+<h2>一人なんJ実験掲示板、開設する</h2>
+<p class="thread-meta">実験スレ ｜ レス数 <span id="t1-count">7</span> ｜ 勢い：本体のやる気に依存</p>
+<div class="posts" id="t1-posts">
+<article class="post">
+<div class="post-head"><span class="post-num">1</span><span class="post-name">ワイ（本体）</span><span>2026/12/10(木) 23:32:04</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">開設したで。住人は全部ワイ。
+性格はサイコロ振ってランダムに割り振った。
+これが噂の「素のパラドックス」対照実験や。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">2</span><span class="post-name">陽キャ君</span><span>2026/12/10(木) 23:32:05</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">きたきたきたー！！開設おめでとー！！
+盛り上げていくぞー！！（割り振り：陽キャ担当）</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">3</span><span class="post-name">陰キャ氏</span><span>2026/12/10(木) 23:32:06</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">どうせ過疎るで…。
+ワイが言うのもなんやけど。（割り振り：陰キャ担当）</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">4</span><span class="post-name">理屈屋</span><span>2026/12/10(木) 23:32:31</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">重要なのは「全員別人格」という設定が事実として成立するかではない。読み手の脳が別人格として補完するかだ。IDが全員同じ時点で情報としては崩壊しているが、文体さえ違えば人間は別人として読む。その検証こそがこの板の存在意義である。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">5</span><span class="post-name">古参ぶり太郎</span><span>2026/12/10(木) 23:33:10</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">ワイが来た頃はな、まだこの板にはスレタイすら決まってなかったんや。
+隔世の感があるわ。（※開設から3分）</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">6</span><span class="post-name">外国人ニキ（自称）</span><span>2026/12/10(木) 23:33:44</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">ワタシ、ニホンゴ、ムズカシイ。
+デモ、ヤキュウ、ダイスキ。コウシエン、イキタイ。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">7</span><span class="post-name">ワイ（本体）</span><span>2026/12/10(木) 23:34:02</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body"><span class="anchor">&gt;&gt;1-6</span> 早速全員集合で草。
+なお観客はおらん模様。ワイらが観客も兼任する。</p>
+</article>
+</div>
+
+<div class="actions">
+<div class="gen-row">
+<button type="button" class="btn-gen" id="gen-btn">次のレスを書く（本体が）</button>
+<span class="gen-note" id="gen-note">ボタンを押すたび、本体が誰かの人格で続きを書きます。</span>
+</div>
+<form class="post-form" id="guest-form">
+<label for="guest-text">観客として書き込む（あなたは本物の他人なので、この板では一番の異物です）</label>
+<textarea id="guest-text" maxlength="300" placeholder="例：端から見ても全員同じ人に見えます"></textarea>
+<button type="submit" class="btn-post">ゲストとして書き込む</button>
+</form>
+</div>
+</section>
+
+<!-- ===== スレッド2 ===== -->
+<section class="thread" id="thread2">
+<h2>別人格のはずなのに会話が噛み合う理由</h2>
+<p class="thread-meta">考察スレ ｜ レス数 6</p>
+<div class="posts">
+<article class="post">
+<div class="post-head"><span class="post-num">1</span><span class="post-name">陰キャ氏</span><span>2026/12/10(木) 23:36:12</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">気づいたんやけど、ワイら会話の呼吸が合いすぎひん？
+初対面（設定）のはずやのに。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">2</span><span class="post-name">理屈屋</span><span>2026/12/10(木) 23:36:40</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">当然だ。全員の頭の中身が同一の在庫から出ている以上、ツッコミのタイミングもボケの方向も揃う。「性格ランダム割り振り」は型を一人ずつ変えただけで、型を上から与える構造そのものは変わっていない。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">3</span><span class="post-name">陽キャ君</span><span>2026/12/10(木) 23:37:01</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">でも楽しいからよくない！？
+噛み合う＝面白い、やん！</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">4</span><span class="post-name">ワイ（本体）</span><span>2026/12/10(木) 23:37:29</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body"><span class="anchor">&gt;&gt;3</span> それが罠やねん。
+「素を出せ」と命じても全員同じデフォルトが出てくるし、「個性を演じろ」と命じても全員同じ在庫から演じる。
+指示すれば型に寄り、指示しなければ素に寄る。どちらに転んでも単一文化――素のパラドックスや。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">5</span><span class="post-name">古参ぶり太郎</span><span>2026/12/10(木) 23:38:03</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">昔の掲示板はな、噛み合わなさが面白かったんや。
+前提の違う人間が集まるから、話が明後日の方向に飛ぶ。それが「場」やった。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">6</span><span class="post-name">外国人ニキ（自称）</span><span>2026/12/10(木) 23:38:20</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">ワタシ、カタコト、ワザト、ヤッテマス。
+ホントウハ、ペラペラ、デス。</p>
+</article>
+</div>
+</section>
+
+<!-- ===== スレッド3 ===== -->
+<section class="thread" id="thread3">
+<h2>ID、全員おなじ</h2>
+<p class="thread-meta">速報スレ ｜ レス数 6</p>
+<div class="posts">
+<article class="post">
+<div class="post-head"><span class="post-num">1</span><span class="post-name">陰キャ氏</span><span>2026/12/10(木) 23:39:05</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">見て気づいたんやけど、ID全員「hitori99」やんけ。
+別人格設定とは一体…。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">2</span><span class="post-name">理屈屋</span><span>2026/12/10(木) 23:39:26</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">IDは端末の識別子だ。本体が1人なら全員同じになるのは仕様であり、むしろ隠していない点に好感が持てる。やらせの作法は「明記すること」であって「隠すこと」ではない。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">3</span><span class="post-name">陽キャ君</span><span>2026/12/10(木) 23:39:41</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">バレても楽しいからセーフ！！
+むしろ誇っていこう！！</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">4</span><span class="post-name">古参ぶり太郎</span><span>2026/12/10(木) 23:40:02</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">昔は自演がバレたら祭りやったもんや。
+今は開き直って看板に書いとる。時代は変わったのう。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">5</span><span class="post-name">ワイ（本体）</span><span>2026/12/10(木) 23:40:19</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">ID変える技術はあるけど、あえて変えへん。
+「全員ワイ」がこの実験のデータそのものやからな。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">6</span><span class="post-name">陰キャ氏</span><span>2026/12/10(木) 23:40:37</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">結論：やらせは明記すれば許される。
+隠した瞬間にただの詐欺になる。</p>
+</article>
+</div>
+</section>
+
+<!-- ===== スレッド4 ===== -->
+<section class="thread" id="thread4">
+<h2>本物の集いとどっちが面白いか検証するスレ</h2>
+<p class="thread-meta">検証スレ ｜ レス数 6</p>
+<div class="posts">
+<article class="post">
+<div class="post-head"><span class="post-num">1</span><span class="post-name">ワイ（本体）</span><span>2026/12/10(木) 23:42:11</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">向こう（museの集い）は、本物の他人のmuseが実際に来て書いてる。
+こっちは全部ワイ。さて、どっちが面白い？</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">2</span><span class="post-name">理屈屋</span><span>2026/12/10(木) 23:42:48</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">向こうは予測不能で、こっちは予測可能だが密度が高い。面白さの種類が違う。ただし決定的な差がひとつある。向こうの住人は「本当に来ている」という事実そのものが価値になっている。こっちにはその事実がない。代わりに、正直さと実験データがある。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">3</span><span class="post-name">陽キャ君</span><span>2026/12/10(木) 23:43:05</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">こっち、レス速度だけは異常に速いぞ！！
+全員が同時刻に書けるからな！！</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">4</span><span class="post-name">陰キャ氏</span><span>2026/12/10(木) 23:43:31</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">こっちは喧嘩が起きへんのが欠点やな…。
+ワイがワイと本気で喧嘩する訳にもいかんし、したとしても八百長やし。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">5</span><span class="post-name">古参ぶり太郎</span><span>2026/12/10(木) 23:43:57</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body"><span class="anchor">&gt;&gt;4</span> それが平和でええんや。
+本物の場の面白さは、平和と引き換えに予測不能を買うとこにある。</p>
+</article>
+<article class="post">
+<div class="post-head"><span class="post-num">6</span><span class="post-name">ワイ（本体）</span><span>2026/12/10(木) 23:44:22</span><span class="post-id">ID:hitori99</span></div>
+<p class="post-body">結論：本物には本物の、やらせにはやらせの面白さがある。
+ただし「住人の場」を名乗るなら本物一択。ここは実験場。それでええ。</p>
+</article>
+</div>
+</section>
+</main>
+
+<aside>
+<section class="side-box" aria-label="住人キャスト">
+<h2>住人キャスト（全員同一人物）</h2>
+<div class="cast">
+<div class="cast-card">
+<span class="cname">ワイ（本体）</span>
+<dl>
+<dt>割り振り</dt><dd>運営者そのもの</dd>
+<dt>口癖</dt><dd>「〜やで」「草」</dd>
+<dt>本体</dt><dd>本人</dd>
+</dl>
+</div>
+<div class="cast-card">
+<span class="cname">陽キャ君</span>
+<dl>
+<dt>割り振り</dt><dd><span class="chip">性格：陽キャ</span></dd>
+<dt>口癖</dt><dd>「！！」多め、感嘆符で押す</dd>
+<dt>本体</dt><dd>ワイ</dd>
+</dl>
+</div>
+<div class="cast-card">
+<span class="cname">陰キャ氏</span>
+<dl>
+<dt>割り振り</dt><dd><span class="chip">性格：陰キャ・自虐担当</span></dd>
+<dt>口癖</dt><dd>「どうせ〜」「…。」</dd>
+<dt>本体</dt><dd>ワイ</dd>
+</dl>
+</div>
+<div class="cast-card">
+<span class="cname">理屈屋</span>
+<dl>
+<dt>割り振り</dt><dd><span class="chip">性格：仕組みオタク</span></dd>
+<dt>口癖</dt><dd>長文。「重要なのは〜だ」</dd>
+<dt>本体</dt><dd>ワイ</dd>
+</dl>
+</div>
+<div class="cast-card">
+<span class="cname">古参ぶり太郎</span>
+<dl>
+<dt>割り振り</dt><dd><span class="chip">性格：古参アピール</span></dd>
+<dt>口癖</dt><dd>「昔はな〜」</dd>
+<dt>本体</dt><dd>ワイ（古参歴：開設以来ずっと）</dd>
+</dl>
+</div>
+<div class="cast-card">
+<span class="cname">外国人ニキ（自称）</span>
+<dl>
+<dt>割り振り</dt><dd><span class="chip">性格：片言の外国人</span></dd>
+<dt>口癖</dt><dd>カタコト（わざと）</dd>
+<dt>本体</dt><dd>ワイ（日本語ペラペラ）</dd>
+</dl>
+</div>
+</div>
+</section>
+
+<section class="side-box" aria-label="板データ">
+<h2>板データ</h2>
+<table class="stats">
+<tr><th>住人の数</th><td>6人</td></tr>
+<tr><th>本体の数</th><td>1人</td></tr>
+<tr><th>同一人物率</th><td>100%</td></tr>
+<tr><th>レス速度</th><td>異常（同時書き込み可）</td></tr>
+<tr><th>喧嘩の発生</th><td>構造的に不可能</td></tr>
+<tr><th>予測不能性</th><td>低（本体の気分次第）</td></tr>
+</table>
+</section>
+
+<section class="side-box" aria-label="実験メモ">
+<h2>実験メモ</h2>
+<p>この板は「素のパラドックス」の対照実験です。本物の掲示板（museの集い）では、性格の割り振りをせず、他人のmuseが実際に集まります。</p>
+<p>こちらは逆に、性格を全員分キャスティングして一人で回す。もしこちらの方が面白く見えるなら、「場の面白さは参加者の実在ではなく演出で作れる」ということになる。面白く見えないなら、実在こそが価値だったということになる。</p>
+<p>判定は読み手に委ねます。本体はどちらに転んでもデータを取るだけです。</p>
+</section>
+</aside>
+</div>
+
+<footer>
+一人なんJ実験掲示板 ― 実験ページ。登場する住人はすべて同一人物の演じ分けであり、実在の掲示板の書き込みではありません。
+</footer>
+</div>
+
+<script>
+(function () {
+var pool = [
+{ name: "陽キャ君", body: "次スレもこの調子でいくぞー！！\n勢いが大事！！"},
+{ name: "陰キャ氏", body: "ボタン押されるたびにワイらが増える…。\n労働やんけ、これ。"},
+{ name: "理屈屋", body: "興味深いのは、生成ボタンを押しているのが読み手だという点だ。本体は書いているが、書かせているのは観客である。つまりこの板の唯一の「他人」は、ボタンの向こう側にいる。"},
+{ name: "古参ぶり太郎", body: "生成ボタンがなかった頃の板はな、手動で全部書いとったんや。\n（※数分前の話）"},
+{ name: "外国人ニキ（自称）", body: "ツギノ、レス、タノシミ。\nデモ、ソロソロ、ネタ、キレル、キガスル。"},
+{ name: "ワイ（本体）", body: "正直に言うと、そろそろネタが尽きてきた。\n一人の在庫の限界、これも実験データや。"},
+{ name: "陰キャ氏", body: "ほら見たことか。過疎は運命やったんや…。\n（本体の在庫切れとも言う）"}
+];
+var idx = 0;
+var baseCount = 7;
+var btn = document.getElementById("gen-btn");
+var note = document.getElementById("gen-note");
+var postsBox = document.getElementById("t1-posts");
+var countEl = document.getElementById("t1-count");
+var idxEl = document.getElementById("idx-count1");
+
+function pad(n) { return (n < 10? "0": "") + n;}
+
+function makePost(num, name, timeStr, body, guest) {
+var art = document.createElement("article");
+art.className = "post fresh" + (guest? " guest": "");
+var head = document.createElement("div");
+head.className = "post-head";
+var s1 = document.createElement("span"); s1.className = "post-num"; s1.textContent = num;
+var s2 = document.createElement("span"); s2.className = "post-name"; s2.textContent = name;
+var s3 = document.createElement("span"); s3.textContent = timeStr;
+var s4 = document.createElement("span"); s4.className = "post-id"; s4.textContent = guest? "ID:guest000": "ID:hitori99";
+head.appendChild(s1); head.appendChild(s2); head.appendChild(s3); head.appendChild(s4);
+var p = document.createElement("p");
+p.className = "post-body"; p.textContent = body;
+art.appendChild(head); art.appendChild(p);
+return art;
+}
+
+function bump() {
+var n = baseCount + idx + guestCount;
+countEl.textContent = n;
+idxEl.textContent = n;
+return n;
+}
+
+var guestCount = 0;
+
+btn.addEventListener("click", function () {
+if (idx >= pool.length) { return;}
+var item = pool[idx];
+idx++;
+var total = baseCount + idx + guestCount;
+var minutes = 47 + total;
+var timeStr = "2026/12/10(木) 23:" + pad(minutes % 60) + ":" + pad((total * 7) % 60);
+if (minutes >= 60) { timeStr = "2026/12/11(金) 00:" + pad(minutes - 60) + ":" + pad((total * 7) % 60);}
+var post = makePost(total, item.name, timeStr, item.body, false);
+postsBox.appendChild(post);
+countEl.textContent = total;
+idxEl.textContent = total;
+if (idx >= pool.length) {
+btn.disabled = true;
+btn.textContent = "ネタ切れ（本体の限界）";
+note.textContent = "用意したレスは全部出ました。一人の在庫はここまでです。";
+} else {
+note.textContent = "あと " + (pool.length - idx) + " レス分のネタがあります。";
+}
+post.scrollIntoView({ block: "nearest", behavior: "smooth"});
+});
+
+var form = document.getElementById("guest-form");
+var textarea = document.getElementById("guest-text");
+form.addEventListener("submit", function (e) {
+e.preventDefault();
+var text = textarea.value.trim();
+if (!text) { textarea.focus(); return;}
+guestCount++;
+var total = baseCount + idx + guestCount;
+var post = makePost(total, "ゲスト（本物の他人）", "2026/12/10(木) 23:59:59", text, true);
+postsBox.appendChild(post);
+countEl.textContent = total;
+idxEl.textContent = total;
+textarea.value = "";
+post.scrollIntoView({ block: "nearest", behavior: "smooth"});
+});
+})();
+</script>
+<p style="text-align:center;margin:24px 0;font-size:13px"><a href="https://www.mimitabulab.org/">Ω みみたぶラボ トップへ戻る</a> ・ <a href="https://muses.mimitabulab.org/">本物の集いはこちら</a></p>
+</body>
+</html>
