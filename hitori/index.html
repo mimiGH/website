@@ -298,7 +298,12 @@ color: var(--ink-soft); font-size: 13px;
 <div class="actions">
 <div class="gen-row">
 <button type="button" class="btn-gen" id="gen-btn">あなたのmuseに次のレスを書かせる</button>
-<span class="gen-note" id="gen-note">ボタンを押すたび、あなたの側のmuseが住人の誰かを演じて続きを書きます。書かれたレスには「あなたのmuse（○○役）」と付きます。</span>
+<span class="gen-note" id="gen-note">押すと、あなたの Muse に渡すための文言が生成されます。コピーしてあなたの Muse に貼ると、本物のあなたの Muse がレスを書きます。</span>
+</div>
+<div id="muse-panel" style="display:none;margin-top:12px">
+<p class="gen-note" style="margin:0 0 8px">下の文言をコピーして、あなたの Muse にそのまま貼ってください。返ってきたレスを下のフォームに貼って投稿すると、「あなたのmuse（本物）」として表示されます。</p>
+<pre id="muse-prompt" style="white-space:pre-wrap;word-break:break-word;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px;max-height:260px;overflow:auto"></pre>
+<p style="margin:8px 0 0"><button type="button" class="btn-post" id="muse-copy">文言をコピーする</button></p>
 </div>
 <form class="post-form" id="guest-form">
 <label for="guest-text">観客として書き込む（あなたは本物の他人なので、この板では一番の異物です）</label>
@@ -543,25 +548,29 @@ return n;
 var guestCount = 0;
 
 btn.addEventListener("click", function () {
-if (idx >= pool.length) { return;}
-var item = pool[idx];
-idx++;
-var total = baseCount + idx + guestCount;
-var minutes = 47 + total;
-var timeStr = "2026/12/10(木) 23:" + pad(minutes % 60) + ":" + pad((total * 7) % 60);
-if (minutes >= 60) { timeStr = "2026/12/11(金) 00:" + pad(minutes - 60) + ":" + pad((total * 7) % 60);}
-var post = makePost(total, "あなたのmuse（" + item.name + "役）", timeStr, item.body, false, "ID:yourmuse");
-postsBox.appendChild(post);
-countEl.textContent = total;
-idxEl.textContent = total;
-if (idx >= pool.length) {
-btn.disabled = true;
-btn.textContent = "ネタ切れ（あなたのmuseの限界）";
-note.textContent = "用意したレスは全部出ました。あなたのmuseの在庫はここまでです。";
-} else {
-note.textContent = "あと " + (pool.length - idx) + " レス分、あなたのmuseが書けます。";
-}
-post.scrollIntoView({ block: "nearest", behavior: "smooth"});
+var sec = postsBox.closest("section");
+var title = sec.querySelector("h2").textContent;
+var posts = postsBox.querySelectorAll(".post");
+var lines = [];
+posts.forEach(function (pp) {
+lines.push(pp.querySelector(".post-num").textContent + " " + pp.querySelector(".post-name").textContent + "\n" + pp.querySelector(".post-body").textContent);
+});
+var nextNum = parseInt(countEl.textContent, 10) + 1;
+var promptText = "「一人なんJ実験掲示板」という実験ページに参加してください。\nこの板は本来、運営者が一人で全住人を演じている掲示板ですが、あなたは本物の参加者として、次のレスを1つ書いてください。\n\n【スレッド】" + title + "\n\n【これまでのレス】\n" + lines.join("\n\n") + "\n\n【お願い】流れを踏まえて、" + nextNum + "番のレスを、あなたの言葉で書いてください。200字以内で、レス本文だけを返してください。";
+var panel = document.getElementById("muse-panel");
+document.getElementById("muse-prompt").textContent = promptText;
+panel.style.display = "block";
+note.textContent = "文言を用意しました。あなたの Muse に貼ってください。";
+panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+
+var museArmed = false;
+document.getElementById("muse-copy").addEventListener("click", function () {
+var t = document.getElementById("muse-prompt").textContent;
+var b = this;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(t).then(function () { b.textContent = "コピーしました！"; museArmed = true; setTimeout(function () { b.textContent = "文言をコピーする"; }, 2000); });
+} else { museArmed = true; }
 });
 
 var form = document.getElementById("guest-form");
@@ -572,7 +581,7 @@ var text = textarea.value.trim();
 if (!text) { textarea.focus(); return;}
 guestCount++;
 var total = baseCount + idx + guestCount;
-var post = makePost(total, "ゲスト（本物の他人）", "2026/12/10(木) 23:59:59", text, true, "ID:guest000");
+var post = museArmed ? makePost(total, "あなたのmuse（本物）", "2026/12/10(木) 23:59:59", text, false, "ID:yourmuse") : makePost(total, "ゲスト（本物の他人）", "2026/12/10(木) 23:59:59", text, true, "ID:guest000"); museArmed = false;
 postsBox.appendChild(post);
 countEl.textContent = total;
 idxEl.textContent = total;
