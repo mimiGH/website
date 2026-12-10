@@ -777,7 +777,7 @@ canvas.addEventListener('mousedown', (e) => {
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // カメラ回転（ドラッグ）
-const cam = { yaw: Math.PI, pitch: 0.34, dist: 8.5 };
+const cam = { yaw: Math.PI, pitch: 0.34, dist: 8.5, manualT: 0 };
 let dragging = false, lastPX = 0, lastPY = 0;
 canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'touch') return;
@@ -785,6 +785,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 window.addEventListener('pointermove', (e) => {
   if (!dragging) return;
+  cam.manualT = performance.now();
   cam.yaw -= (e.clientX - lastPX) * 0.0052;
   cam.pitch = clamp(cam.pitch + (e.clientY - lastPY) * 0.004, 0.05, 1.15);
   lastPX = e.clientX; lastPY = e.clientY;
@@ -800,6 +801,7 @@ canvas.addEventListener('touchstart', (e) => {
 canvas.addEventListener('touchmove', (e) => {
   for (const t of e.changedTouches) {
     if (camTouch && t.identifier === camTouch.id) {
+      cam.manualT = performance.now();
       cam.yaw -= (t.clientX - camTouch.x) * 0.006;
       cam.pitch = clamp(cam.pitch + (t.clientY - camTouch.y) * 0.005, 0.05, 1.15);
       camTouch.x = t.clientX; camTouch.y = t.clientY;
@@ -1438,6 +1440,13 @@ function animateHero(dt, moving) {
 const camPos = { x: 0, y: 0, z: 0, init: false };
 const camLook = new THREE.Vector3();
 function updateCamera(dt) {
+  // 自動追従: 移動中はカメラがキャラの背後へ滑らかに回り込む（手動ドラッグ直後は干渉しない）
+  if (player.moving && performance.now() - cam.manualT > 1200) {
+    let dy = player.faceYaw - cam.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    cam.yaw += dy * Math.min(1, dt * 2.4);
+  }
   // カメラ右方向ベクトル（視線方向 f=(sinYaw, cosYaw) に対する右手方向）
   const rx = -Math.cos(cam.yaw), rz = Math.sin(cam.yaw);
   const OFF = 1.0; // 右へ約1mずらし、キャラが画面左寄りに見える構図にする
