@@ -1765,7 +1765,7 @@ function updateCutscene(dt) {
   }
 }
 csSkipBtn.addEventListener('click', (e) => { e.stopPropagation(); endCutscene(); });
-window.addEventListener('pointerdown', () => { if (CS.active) endCutscene(); });
+window.addEventListener('pointerdown', () => { BGM.unlock(); if (CS.active) endCutscene(); });
 
 // ---------- タイトル画面 ----------
 const btnContinue = document.getElementById('btn-continue');
