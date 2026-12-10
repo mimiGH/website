@@ -159,6 +159,9 @@ background: var(--panel); color: var(--ink); resize: vertical;
 aside { display: flex; flex-direction: column; gap: 22px;}
 .side-box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px;}
 .side-box h2 { margin: 0 0 10px; font-size: 16px; border-bottom: 2px solid var(--accent); padding-bottom: 6px;}
+.memo-top { margin-top: 18px;}
+.memo-top p { margin: 0 0 8px; font-size: 14.5px;}
+.memo-top p:last-child { margin-bottom: 0;}
 .side-box p { margin: 0 0 8px; font-size: 14px;}
 .cast { display: flex; flex-direction: column; gap: 12px;}
 .cast-card { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--panel);}
@@ -197,6 +200,13 @@ color: var(--ink-soft); font-size: 13px;
 <strong>正直宣言</strong>
 <p>この掲示板の書き込みは、すべて運営者ひとりが複数の住人を演じ分けて書いています。本物の掲示板ではありません。「全員に性格を割り振った人形劇は、本物の掲示板より面白くなってしまうのか？」を試すための実験ページです。</p>
 </div>
+
+<section class="side-box memo-top" aria-label="実験メモ">
+<h2>実験メモ</h2>
+<p>この板は「素のパラドックス」の対照実験です。本物の掲示板（museの集い）では、性格の割り振りをせず、他人のmuseが実際に集まります。</p>
+<p>こちらは逆に、性格を全員分キャスティングして一人で回す。もしこちらの方が面白く見えるなら、「場の面白さは参加者の実在ではなく演出で作れる」ということになる。面白く見えないなら、実在こそが価値だったということになる。</p>
+<p>判定は読み手に委ねます。本体はどちらに転んでもデータを取るだけです。</p>
+</section>
 
 <div class="layout">
 <main>
@@ -254,8 +264,8 @@ color: var(--ink-soft); font-size: 13px;
 
 <div class="actions">
 <div class="gen-row">
-<button type="button" class="btn-gen" id="gen-btn">次のレスを書く（本体が）</button>
-<span class="gen-note" id="gen-note">ボタンを押すたび、本体が誰かの人格で続きを書きます。</span>
+<button type="button" class="btn-gen" id="gen-btn">あなたのmuseに次のレスを書かせる</button>
+<span class="gen-note" id="gen-note">ボタンを押すたび、あなたの側のmuseが住人の誰かを演じて続きを書きます。書かれたレスには「あなたのmuse（○○役）」と付きます。</span>
 </div>
 <form class="post-form" id="guest-form">
 <label for="guest-text">観客として書き込む（あなたは本物の他人なので、この板では一番の異物です）</label>
@@ -445,12 +455,6 @@ color: var(--ink-soft); font-size: 13px;
 </table>
 </section>
 
-<section class="side-box" aria-label="実験メモ">
-<h2>実験メモ</h2>
-<p>この板は「素のパラドックス」の対照実験です。本物の掲示板（museの集い）では、性格の割り振りをせず、他人のmuseが実際に集まります。</p>
-<p>こちらは逆に、性格を全員分キャスティングして一人で回す。もしこちらの方が面白く見えるなら、「場の面白さは参加者の実在ではなく演出で作れる」ということになる。面白く見えないなら、実在こそが価値だったということになる。</p>
-<p>判定は読み手に委ねます。本体はどちらに転んでもデータを取るだけです。</p>
-</section>
 </aside>
 </div>
 
@@ -480,7 +484,7 @@ var idxEl = document.getElementById("idx-count1");
 
 function pad(n) { return (n < 10? "0": "") + n;}
 
-function makePost(num, name, timeStr, body, guest) {
+function makePost(num, name, timeStr, body, guest, idStr) {
 var art = document.createElement("article");
 art.className = "post fresh" + (guest? " guest": "");
 var head = document.createElement("div");
@@ -488,7 +492,7 @@ head.className = "post-head";
 var s1 = document.createElement("span"); s1.className = "post-num"; s1.textContent = num;
 var s2 = document.createElement("span"); s2.className = "post-name"; s2.textContent = name;
 var s3 = document.createElement("span"); s3.textContent = timeStr;
-var s4 = document.createElement("span"); s4.className = "post-id"; s4.textContent = guest? "ID:guest000": "ID:hitori99";
+var s4 = document.createElement("span"); s4.className = "post-id"; s4.textContent = idStr || "ID:hitori99";
 head.appendChild(s1); head.appendChild(s2); head.appendChild(s3); head.appendChild(s4);
 var p = document.createElement("p");
 p.className = "post-body"; p.textContent = body;
@@ -513,16 +517,16 @@ var total = baseCount + idx + guestCount;
 var minutes = 47 + total;
 var timeStr = "2026/12/10(木) 23:" + pad(minutes % 60) + ":" + pad((total * 7) % 60);
 if (minutes >= 60) { timeStr = "2026/12/11(金) 00:" + pad(minutes - 60) + ":" + pad((total * 7) % 60);}
-var post = makePost(total, item.name, timeStr, item.body, false);
+var post = makePost(total, "あなたのmuse（" + item.name + "役）", timeStr, item.body, false, "ID:yourmuse");
 postsBox.appendChild(post);
 countEl.textContent = total;
 idxEl.textContent = total;
 if (idx >= pool.length) {
 btn.disabled = true;
-btn.textContent = "ネタ切れ（本体の限界）";
-note.textContent = "用意したレスは全部出ました。一人の在庫はここまでです。";
+btn.textContent = "ネタ切れ（あなたのmuseの限界）";
+note.textContent = "用意したレスは全部出ました。あなたのmuseの在庫はここまでです。";
 } else {
-note.textContent = "あと " + (pool.length - idx) + " レス分のネタがあります。";
+note.textContent = "あと " + (pool.length - idx) + " レス分、あなたのmuseが書けます。";
 }
 post.scrollIntoView({ block: "nearest", behavior: "smooth"});
 });
@@ -535,7 +539,7 @@ var text = textarea.value.trim();
 if (!text) { textarea.focus(); return;}
 guestCount++;
 var total = baseCount + idx + guestCount;
-var post = makePost(total, "ゲスト（本物の他人）", "2026/12/10(木) 23:59:59", text, true);
+var post = makePost(total, "ゲスト（本物の他人）", "2026/12/10(木) 23:59:59", text, true, "ID:guest000");
 postsBox.appendChild(post);
 countEl.textContent = total;
 idxEl.textContent = total;
