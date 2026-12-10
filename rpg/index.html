@@ -148,6 +148,7 @@ footer a { color:#ffd98a; text-decoration:none; font-weight:700;}
 ・移動: WASD / 左スティック　・カメラ: ドラッグ / 右スティック側スワイプ<br>
 ・剣攻撃: Jキー / 左クリック / ⚔ボタン　・魔法: Kキー / 右クリック / ✦ボタン<br>
 ・話す・調べる: Eキー / 「話す」ボタン　・ポーション: Hキー / 「薬」ボタン<br>
+・ジャンプ: スペースキー / 「跳ぶ」ボタン<br>
 街の長老の頼みを聞き、洞窟の宝を手に入れ、魔王のダンジョンへ挑もう。
 </div>
 </div>
@@ -191,6 +192,7 @@ footer a { color:#ffd98a; text-decoration:none; font-weight:700;}
 <button id="btn-magic">✦魔法</button>
 <button id="btn-talk">話す</button>
 <button id="btn-potion">薬</button>
+<button id="btn-jump">跳ぶ</button>
 </div>
 
 <div id="gameover" class="fullscreen-msg">
@@ -735,6 +737,7 @@ const player = {
   vel: new THREE.Vector3(),
   faceYaw: 0, radius: 0.55,
   atkCd: 0, magicCd: 0, hurtCd: 0, swingT: 0, walkPhase: 0, moving: false,
+  yOff: 0, vy: 0, jumpQueued: false,
 };
 
 // ---------- ゾーン切替 ----------
@@ -763,6 +766,7 @@ window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
   if (!state.started) return;
+  if (e.code === 'Space' && !e.repeat) player.jumpQueued = true;
   if (e.code === 'KeyJ') doAttack();
   if (e.code === 'KeyK') doMagic();
   if (e.code === 'KeyE') doInteractKey();
@@ -847,6 +851,7 @@ bindBtn('btn-attack', () => doAttack());
 bindBtn('btn-magic', () => doMagic());
 bindBtn('btn-talk', () => doInteractKey());
 bindBtn('btn-potion', () => usePotion());
+bindBtn('btn-jump', () => { player.jumpQueued = true; });
 
 // ---------- NPC ----------
 const npcs = [];
@@ -1416,6 +1421,13 @@ function updatePlayer(dt) {
   }
   resolveCollisions(player.pos, player.radius, state.zone);
   player.pos.y = state.zone === 'field' ? groundH(player.pos.x, player.pos.z) : 0;
+  // ジャンプ（重力つき放物線、着地でリセット）
+  if (player.jumpQueued) { player.jumpQueued = false; if (player.yOff <= 0) player.vy = 9.2; }
+  if (player.vy !== 0 || player.yOff > 0) {
+    player.vy -= 30 * dt;
+    player.yOff += player.vy * dt;
+    if (player.yOff <= 0) { player.yOff = 0; player.vy = 0; }
+  }
   heroGroup.position.copy(player.pos);
   animateHero(dt, player.moving);
 }
@@ -1432,8 +1444,11 @@ function animateHero(dt, moving) {
   } else {
     heroParts.armR.rotation.x = sw * 0.8;
   }
+  if (player.yOff > 0.03) { // 滞空ポーズ（脚をたたむ）
+    heroParts.legL.rotation.x = -0.55; heroParts.legR.rotation.x = 0.35;
+  }
   heroGroup.rotation.y = player.faceYaw;
-  heroGroup.position.y = player.pos.y + (moving ? Math.abs(Math.sin(player.walkPhase)) * 0.06 : 0);
+  heroGroup.position.y = player.pos.y + player.yOff + (moving ? Math.abs(Math.sin(player.walkPhase)) * 0.06 : 0);
 }
 
 // ---------- カメラ（ウィッチャー3風オーバーショルダー） ----------
