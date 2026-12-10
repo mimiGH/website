@@ -108,6 +108,27 @@ color:#f5ecd7; text-align:center; padding:24px;}
 #toast { position:fixed; top:106px; left:50%; transform:translateX(-50%); z-index:35;
 padding:10px 22px; font-size:16px; font-weight:700; color:#ffe9a8; display:none; text-align:center;}
 
+/* ===== 絵本風ビネット ===== */
+#vignette { position:fixed; inset:0; z-index:10; pointer-events:none;
+background:radial-gradient(ellipse at center, transparent 52%, rgba(120,80,30,.15) 88%, rgba(90,55,20,.27) 100%);}
+
+/* ===== BGMミュートボタン ===== */
+#btn-mute { position:fixed; right:12px; bottom:44px; z-index:60; width:46px; height:46px; border-radius:50%;
+font-size:21px; line-height:1; background:rgba(20,16,10,.78); border:2px solid #c9a86a; color:#fff;}
+
+/* ===== カットシーン（レターボックス＋字幕） ===== */
+.lb { position:fixed; left:0; right:0; height:0; background:#000; z-index:46; transition:height .9s ease;}
+#lb-top { top:0;}
+#lb-bottom { bottom:0;}
+body.cutscene .lb { height:11vh;}
+#cs-subtitle { position:fixed; left:50%; transform:translateX(-50%); bottom:2.4vh; z-index:47;
+width:min(860px,92vw); text-align:center; color:#fff; font-size:clamp(15px,2.6vw,21px);
+line-height:1.8; letter-spacing:.03em; text-shadow:0 2px 8px #000, 0 0 2px #000; display:none; pointer-events:none;}
+#cs-skip { position:fixed; right:14px; top:calc(11vh + 12px); z-index:48; display:none;
+padding:8px 16px; font-size:14px; font-weight:700; color:#f5ecd7;
+background:rgba(20,16,10,.78); border:2px solid #c9a86a; border-radius:999px;}
+body.cutscene #joystick, body.cutscene #touch-btns, body.cutscene footer { display:none!important;}
+
 footer { position:fixed; left:0; right:0; bottom:0; z-index:15; text-align:center;
 padding:6px 4px; font-size:12.5px; background:rgba(0,0,0,.45);}
 footer a { color:#ffd98a; text-decoration:none; font-weight:700;}
@@ -186,6 +207,13 @@ footer a { color:#ffd98a; text-decoration:none; font-weight:700;}
 
 <div id="fade"></div>
 
+<div id="vignette"></div>
+<div class="lb" id="lb-top"></div>
+<div class="lb" id="lb-bottom"></div>
+<div id="cs-subtitle"></div>
+<button id="cs-skip">スキップ ▶▶</button>
+<button id="btn-mute" title="BGM ON/OFF">🔊</button>
+
 <footer><a href="https://www.mimitabulab.org/">Ω みみたぶラボ トップへ戻る</a></footer>
 
 <script type="importmap">
@@ -234,7 +262,7 @@ const state = {
 started: false, paused: false, zone: 'field',
 quest: 0, // 0:長老に聞く 1:洞窟へ 2:ダンジョン解放 3:ボス撃破後
 hasSteelSword: false, bossDefeated: false,
-kills: 0, playSec: 0, dialogOpen: false, gameCleared: false,
+kills: 0, playSec: 0, dialogOpen: false, gameCleared: false, cutscene: false,
 };
 // プレイヤーステータス
 const P = {
@@ -265,19 +293,19 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 
 // ---------- 共有マテリアル/ジオメトリ ----------
 const MAT = {
-  grass: new THREE.MeshLambertMaterial({ color: 0x69a84f }),
-  dirt: new THREE.MeshLambertMaterial({ color: 0x9a7b4f }),
-  trunk: new THREE.MeshLambertMaterial({ color: 0x7a5230 }),
-  leaf: new THREE.MeshLambertMaterial({ color: 0x3e7d32 }),
-  leaf2: new THREE.MeshLambertMaterial({ color: 0x55a047 }),
-  rock: new THREE.MeshLambertMaterial({ color: 0x8d8d94 }),
-  wood: new THREE.MeshLambertMaterial({ color: 0xa9743f }),
-  woodDark: new THREE.MeshLambertMaterial({ color: 0x6e4a26 }),
-  wall: new THREE.MeshLambertMaterial({ color: 0xe8dcc0 }),
-  roof: new THREE.MeshLambertMaterial({ color: 0xb5502e }),
-  roofBlue: new THREE.MeshLambertMaterial({ color: 0x3e6da8 }),
-  stone: new THREE.MeshLambertMaterial({ color: 0x77777f }),
-  stoneDark: new THREE.MeshLambertMaterial({ color: 0x55555e }),
+  grass: new THREE.MeshLambertMaterial({ color: 0x7cc464 }),
+  dirt: new THREE.MeshLambertMaterial({ color: 0xb08e5e }),
+  trunk: new THREE.MeshLambertMaterial({ color: 0x9a6b42 }),
+  leaf: new THREE.MeshLambertMaterial({ color: 0x55a04a }),
+  leaf2: new THREE.MeshLambertMaterial({ color: 0x74bc5e }),
+  rock: new THREE.MeshLambertMaterial({ color: 0xa8a8b2 }),
+  wood: new THREE.MeshLambertMaterial({ color: 0xbf8a52 }),
+  woodDark: new THREE.MeshLambertMaterial({ color: 0x86603a }),
+  wall: new THREE.MeshLambertMaterial({ color: 0xf3e8cd }),
+  roof: new THREE.MeshLambertMaterial({ color: 0xe05a2b }),
+  roofBlue: new THREE.MeshLambertMaterial({ color: 0x4a90d9 }),
+  stone: new THREE.MeshLambertMaterial({ color: 0x92929c }),
+  stoneDark: new THREE.MeshLambertMaterial({ color: 0x6d6d77 }),
   gold: new THREE.MeshLambertMaterial({ color: 0xf2c230, emissive: 0x664d00 }),
 };
 const GEO = {
@@ -292,6 +320,33 @@ function box(mat, sx, sy, sz, x, y, z, parent) {
   if (parent) parent.add(m);
   return m;
 }
+
+// ---------- 水彩ムラテクスチャ（Canvas生成・淡い滲み模様） ----------
+function makeWatercolorTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 70; i++) {           // 明暗の柔らかいムラ
+    const x = Math.random() * 256, y = Math.random() * 256, r = 20 + Math.random() * 60;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const v = 222 + Math.floor(Math.random() * 30);
+    gr.addColorStop(0, `rgba(${v},${v},${v},0.22)`);
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 40; i++) {           // 淡いグレーの滲み
+    const x = Math.random() * 256, y = Math.random() * 256, r = 8 + Math.random() * 26;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(205,200,185,0.10)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+const WC_TEX = makeWatercolorTexture();
+Object.values(MAT).forEach(m => { m.map = WC_TEX; m.needsUpdate = true; });
 
 // ---------- ゾーン管理 ----------
 const zones = {};          // name -> THREE.Group
@@ -339,7 +394,7 @@ function groundH(x, z) {
 // ---------- 平原ゾーン構築 ----------
 let fieldSun = null, pondWater = null;
 const fieldClouds = [];
-const fieldGroup = makeZone('field', 0xbdd9ec, 55, 190, 0xbdd9ec);
+const fieldGroup = makeZone('field', 0xd8eef9, 55, 190, 0xd8eef9);
 {
   // 空と光
   const sun = new THREE.DirectionalLight(0xfff2d0, 1.6);
@@ -353,12 +408,12 @@ const fieldGroup = makeZone('field', 0xbdd9ec, 55, 190, 0xbdd9ec);
   fieldGroup.add(sun);
   fieldGroup.add(sun.target);
   fieldSun = sun;
-  // グラデーションスカイ（地平線色はフォグ色 0xbdd9ec に一致）
+  // グラデーションスカイ（地平線色はフォグ色 0xd8eef9 に一致・パステル寄せ）
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(420, 24, 12),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
-      uniforms: { cTop: { value: new THREE.Color(0x3a74c4) }, cBottom: { value: new THREE.Color(0xbdd9ec) } },
+      uniforms: { cTop: { value: new THREE.Color(0x74a9dd) }, cBottom: { value: new THREE.Color(0xd8eef9) } },
       vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform vec3 cTop; uniform vec3 cBottom; varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 1.7 + 0.1, 0.0, 1.0); gl_FragColor = vec4(mix(cBottom, cTop, pow(h, 0.75)), 1.0); }',
     }));
@@ -371,8 +426,8 @@ const fieldGroup = makeZone('field', 0xbdd9ec, 55, 190, 0xbdd9ec);
   gGeo.rotateX(-Math.PI / 2);
   const pos = gGeo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cGrass = new THREE.Color(0x69a84f), cDry = new THREE.Color(0x8fb45a), cDirt = new THREE.Color(0x9a7b4f);
-  const cRock = new THREE.Color(0x8d8d94), cSnow = new THREE.Color(0xeef3f6);
+  const cGrass = new THREE.Color(0x7cc464), cDry = new THREE.Color(0xa9cf74), cDirt = new THREE.Color(0xb08e5e);
+  const cRock = new THREE.Color(0xa8a8b2), cSnow = new THREE.Color(0xf2f7fa);
   const tmpC = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
@@ -394,7 +449,7 @@ const fieldGroup = makeZone('field', 0xbdd9ec, 55, 190, 0xbdd9ec);
   }
   gGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   gGeo.computeVertexNormals();
-  const ground = new THREE.Mesh(gGeo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const ground = new THREE.Mesh(gGeo, new THREE.MeshLambertMaterial({ vertexColors: true, map: WC_TEX }));
   ground.receiveShadow = true;
   fieldGroup.add(ground);
 
@@ -515,9 +570,9 @@ function makeSign(parent, x, z, color) {
 // 街と村（field ゾーンに配置）
 state.buildZone = 'field';
 makeHouse(fieldGroup, TOWN.x - 8, TOWN.z - 7, 0.5);                       // 宿屋
-makeSign(fieldGroup, TOWN.x - 8, TOWN.z - 3.4, 0x3e6da8);
+makeSign(fieldGroup, TOWN.x - 8, TOWN.z - 3.4, 0x4a90d9);
 makeHouse(fieldGroup, TOWN.x + 9, TOWN.z - 6, -0.4, MAT.roofBlue);        // 道具屋
-makeSign(fieldGroup, TOWN.x + 9, TOWN.z - 2.4, 0xb5502e);
+makeSign(fieldGroup, TOWN.x + 9, TOWN.z - 2.4, 0xe05a2b);
 makeHouse(fieldGroup, TOWN.x - 11, TOWN.z + 6, 1.2);
 makeHouse(fieldGroup, TOWN.x + 11, TOWN.z + 7, -1.1, MAT.roofBlue);
 makeHouse(fieldGroup, TOWN.x + 1, TOWN.z - 13, 0.1);                      // 長老の家
@@ -550,7 +605,7 @@ const caveGroup = makeZone('cave', 0x0a0a14, 4, 42, 0x05050a);
 let caveChest = null, caveChestPos = { x: 0, z: -34 };
 {
   caveGroup.add(new THREE.HemisphereLight(0x334, 0x000, 0.5));
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 90), new THREE.MeshLambertMaterial({ color: 0x4a4038 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 90), new THREE.MeshLambertMaterial({ color: 0x5d5044, map: WC_TEX }));
   floor.rotation.x = -Math.PI / 2; floor.position.z = -10;
   caveGroup.add(floor);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(70, 90), MAT.stoneDark);
@@ -599,7 +654,7 @@ const dungeonGroup = makeZone('dungeon', 0x12060a, 5, 55, 0x0a0408);
 let bossRoomPos = { x: 0, z: -58 };
 {
   dungeonGroup.add(new THREE.HemisphereLight(0x553333, 0x110505, 0.8));
-  const floorMat = new THREE.MeshLambertMaterial({ color: 0x5a5350 });
+  const floorMat = new THREE.MeshLambertMaterial({ color: 0x6d625c, map: WC_TEX });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 130), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.position.z = -25;
   dungeonGroup.add(floor);
@@ -650,13 +705,14 @@ function makeHumanoid(clothColor, skinColor = 0xf2c79b) {
   const g = new THREE.Group();
   const cloth = new THREE.MeshLambertMaterial({ color: clothColor });
   const skin = new THREE.MeshLambertMaterial({ color: skinColor });
-  const body = box(cloth, 0.85, 1.0, 0.5, 0, 1.15, 0, g);
-  const head = box(skin, 0.55, 0.55, 0.55, 0, 1.95, 0, g);
-  box(new THREE.MeshLambertMaterial({ color: 0x5a4020 }), 0.6, 0.18, 0.6, 0, 2.28, 0, g); // 髪
-  const armL = box(cloth, 0.24, 0.85, 0.24, -0.56, 1.25, 0, g);
-  const armR = box(cloth, 0.24, 0.85, 0.24, 0.56, 1.25, 0, g);
-  const legL2 = box(new THREE.MeshLambertMaterial({ color: 0x4a3826 }), 0.3, 0.7, 0.3, -0.22, 0.35, 0, g);
-  const legR2 = box(new THREE.MeshLambertMaterial({ color: 0x4a3826 }), 0.3, 0.7, 0.3, 0.22, 0.35, 0, g);
+  // ちびキャラ比率（約2.5頭身: 大きな頭＋小さな体）
+  const body = box(cloth, 0.82, 0.72, 0.48, 0, 0.81, 0, g);
+  const head = box(skin, 0.84, 0.82, 0.82, 0, 1.58, 0, g);
+  box(new THREE.MeshLambertMaterial({ color: 0x5a4020 }), 0.9, 0.2, 0.9, 0, 2.04, 0, g); // 髪
+  const armL = box(cloth, 0.22, 0.6, 0.22, -0.54, 0.92, 0, g);
+  const armR = box(cloth, 0.22, 0.6, 0.22, 0.54, 0.92, 0, g);
+  const legL2 = box(new THREE.MeshLambertMaterial({ color: 0x4a3826 }), 0.28, 0.45, 0.28, -0.21, 0.225, 0, g);
+  const legR2 = box(new THREE.MeshLambertMaterial({ color: 0x4a3826 }), 0.28, 0.45, 0.28, 0.21, 0.225, 0, g);
   return { group: g, body, head, armL, armR, legL: legL2, legR: legR2 };
 }
 const heroParts = makeHumanoid(0x2e6da8);
@@ -670,7 +726,7 @@ const swordGroup = new THREE.Group();
   blade.name = 'blade';
   box(MAT.gold, 0.3, 0.08, 0.08, 0, 0.16, 0, swordGroup);
   box(MAT.woodDark, 0.09, 0.22, 0.09, 0, 0, 0, swordGroup);
-  swordGroup.position.set(0, -0.45, 0.1);
+  swordGroup.position.set(0, -0.33, 0.1);
   swordGroup.rotation.x = Math.PI / 2.2;
   heroParts.armR.add(swordGroup);
 }
@@ -928,6 +984,7 @@ function fadeTransition(midFn) {
   setTimeout(() => { midFn(); fadeEl.style.opacity = '0'; }, 480);
 }
 function doInteractKey() {
+  if (state.cutscene) return;
   if (state.dialogOpen) { advanceDialog(); return; }
   if (!nearTarget || !state.started) return;
   const t = nearTarget;
@@ -1000,33 +1057,33 @@ function makeBossMesh() {
 const g = new THREE.Group();
 const skin = new THREE.MeshLambertMaterial({ color: 0x8a2432});
 const dark = new THREE.MeshLambertMaterial({ color: 0x3a0f16});
-const body = box(skin, 2.4, 2.8, 1.5, 0, 2.6, 0, g);
-box(dark, 2.6, 0.8, 1.6, 0, 1.35, 0, g);
-const head = box(skin, 1.3, 1.3, 1.3, 0, 4.7, 0, g);
+const body = box(skin, 2.5, 2.3, 1.6, 0, 2.15, 0, g);
+box(dark, 2.7, 0.8, 1.7, 0, 1.1, 0, g);
+const head = box(skin, 1.75, 1.65, 1.7, 0, 4.15, 0, g);
 const hornGeo = new THREE.ConeGeometry(0.22, 1.3, 5);
 const hornMat = new THREE.MeshLambertMaterial({ color: 0xe8dcc0});
-const h1 = new THREE.Mesh(hornGeo, hornMat); h1.position.set(-0.8, 5.6, 0); h1.rotation.z = 0.5; g.add(h1);
-const h2 = h1.clone(); h2.position.x = 0.8; h2.rotation.z = -0.5; g.add(h2);
+const h1 = new THREE.Mesh(hornGeo, hornMat); h1.position.set(-1.0, 5.35, 0); h1.rotation.z = 0.5; g.add(h1);
+const h2 = h1.clone(); h2.position.x = 1.0; h2.rotation.z = -0.5; g.add(h2);
 const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffdd33});
-const e1 = new THREE.Mesh(GEO.sphere, eyeMat); e1.scale.setScalar(0.16); e1.position.set(-0.32, 4.8, 0.66); g.add(e1);
-const e2 = e1.clone(); e2.position.x = 0.32; g.add(e2);
-box(skin, 0.55, 2.2, 0.55, -1.5, 3.1, 0, g);
-box(skin, 0.55, 2.2, 0.55, 1.5, 3.1, 0, g);
-box(dark, 0.7, 1.6, 0.7, -0.7, 0.8, 0, g);
-box(dark, 0.7, 1.6, 0.7, 0.7, 0.8, 0, g);
+const e1 = new THREE.Mesh(GEO.sphere, eyeMat); e1.scale.setScalar(0.2); e1.position.set(-0.42, 4.3, 0.87); g.add(e1);
+const e2 = e1.clone(); e2.position.x = 0.42; g.add(e2);
+box(skin, 0.55, 2.2, 0.55, -1.55, 2.6, 0, g);
+box(skin, 0.55, 2.2, 0.55, 1.55, 2.6, 0, g);
+box(dark, 0.7, 1.1, 0.7, -0.7, 0.55, 0, g);
+box(dark, 0.7, 1.1, 0.7, 0.7, 0.55, 0, g);
 // 背中の翼
 const wingGeo = new THREE.PlaneGeometry(2.6, 1.4);
 const wingMat = new THREE.MeshLambertMaterial({ color: 0x5a1622, side: THREE.DoubleSide});
-const w1 = new THREE.Mesh(wingGeo, wingMat); w1.position.set(-1.9, 4.1, -0.5); w1.rotation.set(0.3, 0.5, 0.4); g.add(w1);
-const w2 = new THREE.Mesh(wingGeo, wingMat); w2.position.set(1.9, 4.1, -0.5); w2.rotation.set(0.3, -0.5, -0.4); g.add(w2);
+const w1 = new THREE.Mesh(wingGeo, wingMat); w1.position.set(-1.9, 3.6, -0.5); w1.rotation.set(0.3, 0.5, 0.4); g.add(w1);
+const w2 = new THREE.Mesh(wingGeo, wingMat); w2.position.set(1.9, 3.6, -0.5); w2.rotation.set(0.3, -0.5, -0.4); g.add(w2);
 return { group: g, body};
 }
 const ENEMY_TYPES = {
 slime: { hp: 16, atk: 4, speed: 2.6, exp: 9, gold: 8, range: 1.5, atkCd: 1.1, radius: 0.85, barY: 1.9, make: () => makeSlime(0x53c94f, 1)},
 blueslime: { hp: 34, atk: 7, speed: 3.0, exp: 18, gold: 16, range: 1.7, atkCd: 1.1, radius: 1.05, barY: 2.3, make: () => makeSlime(0x3f8fd4, 1.3)},
-goblin: { hp: 26, atk: 6, speed: 3.6, exp: 14, gold: 12, range: 1.6, atkCd: 1.0, radius: 0.6, barY: 2.7, make: () => makeGoblin()},
-skeleton: { hp: 58, atk: 11, speed: 3.4, exp: 30, gold: 26, range: 1.7, atkCd: 1.2, radius: 0.6, barY: 2.7, make: () => makeSkeleton()},
-boss: { hp: 340, atk: 16, speed: 3.1, exp: 200, gold: 500, range: 3.0, atkCd: 1.4, radius: 1.7, barY: 6.6, make: () => makeBossMesh()},
+goblin: { hp: 26, atk: 6, speed: 3.6, exp: 14, gold: 12, range: 1.6, atkCd: 1.0, radius: 0.6, barY: 2.45, make: () => makeGoblin()},
+skeleton: { hp: 58, atk: 11, speed: 3.4, exp: 30, gold: 26, range: 1.7, atkCd: 1.2, radius: 0.6, barY: 2.45, make: () => makeSkeleton()},
+boss: { hp: 340, atk: 16, speed: 3.1, exp: 200, gold: 500, range: 3.0, atkCd: 1.4, radius: 1.7, barY: 6.3, make: () => makeBossMesh()},
 };
 function spawnEnemy(type, zoneName, x, z, home = null) {
 const t = ENEMY_TYPES[type];
@@ -1085,7 +1142,7 @@ aoeEffects.push({ mesh, t: 0, max: 1.5, x, z, r: 5.2, dmg: 20, hitDone: false});
 
 // ---------- 戦闘アクション ----------
 function doAttack() {
-if (!state.started || state.dialogOpen || player.atkCd > 0 || P.hp <= 0) return;
+if (!state.started || state.cutscene || state.dialogOpen || player.atkCd > 0 || P.hp <= 0) return;
 player.atkCd = 0.42; player.swingT = 0.22;
 // 前方扇形判定
 const fx = Math.sin(player.faceYaw), fz = Math.cos(player.faceYaw);
@@ -1098,7 +1155,7 @@ if (dot > 0.25) damageEnemy(e, P.atk + Math.floor(rand(0, 4)), fx, fz);
 }
 }
 function doMagic() {
-if (!state.started || state.dialogOpen || player.magicCd > 0 || P.hp <= 0) return;
+if (!state.started || state.cutscene || state.dialogOpen || player.magicCd > 0 || P.hp <= 0) return;
 if (P.mp < 4) { toast('MPが足りない！'); return;}
 P.mp -= 4; player.magicCd = 0.55;
 const fx = Math.sin(player.faceYaw), fz = Math.cos(player.faceYaw);
@@ -1106,7 +1163,7 @@ fireProjectile('player', player.pos.x + fx, player.pos.y + 1.5, player.pos.z + f
 updateHUD();
 }
 function usePotion() {
-if (!state.started || P.hp <= 0) return;
+if (!state.started || state.cutscene || P.hp <= 0) return;
 if (P.potions <= 0) { toast('ポーションがない！'); return;}
 if (P.hp >= P.maxHp) { toast('HPは満タンだ'); return;}
 P.potions--;
@@ -1429,8 +1486,19 @@ let saveTimer = 0;
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (state.started && state.cutscene) {
+    // カットシーン中: 通常AI・プレイヤー更新を止め、カメラパスと字幕だけを進める
+    updateCutscene(dt);
+    const ct = clock.elapsedTime;
+    for (const p of [cavePortal, dungeonPortal]) { if (p) { p.ring.rotation.z = ct * 0.9; p.disc.rotation.z = -ct * 0.6; } }
+    for (const c of fieldClouds) { c.position.x += dt * 0.9; if (c.position.x > 210) c.position.x = -210; }
+    BGM.update();
+    renderer.render(scene, camera);
+    return;
+  }
   if (state.started) {
     state.playSec += dt;
+    BGM.update();
     updatePlayer(dt);
     for (const e of enemies) updateEnemy(e, dt);
     updateProjectiles(dt);
@@ -1474,10 +1542,236 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+// ---------- BGM（WebAudio 手続き生成・外部ファイルなし） ----------
+const BGM = (() => {
+  const MUTE_KEY = 'heigen_yusha_muted';
+  let ctx = null, master = null, fade = null, noiseBuf = null;
+  let muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* ignore */ }
+  let cur = null, step = 0, nextT = 0, timer = null;
+  const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+  // 32ステップ（8分音符×4小節）のループ。mel は MIDI ノート番号（0=休符）、roots は小節ごとのベース根音
+  const TRACKS = {
+    // a) タイトル/街: 穏やかな長調・オルゴール風
+    town: { bpm: 76, melWave: 'triangle', melDecay: 1.15, melVol: 0.20, bassVol: 0.15, bassStyle: 'long', hat: false,
+      mel: [76,0,79,0,81,0,79,0, 76,0,74,0,72,0,74,0, 76,0,79,0,81,0,84,0, 83,0,79,0,81,0,0,0],
+      roots: [48, 43, 45, 41] },
+    // b) 平原: 明るい冒険風・中テンポ
+    field: { bpm: 116, melWave: 'triangle', melDecay: 0.5, melVol: 0.16, bassVol: 0.14, bassStyle: 'bounce', hat: true,
+      mel: [72,0,76,0,79,0,76,0, 81,0,79,0,76,0,74,0, 72,0,76,0,79,0,81,0, 84,0,81,0,79,0,0,0],
+      roots: [48, 41, 45, 43] },
+    // c) 洞窟/ダンジョン: 短調・低音ドローン＋まばらな単音
+    cave: { bpm: 60, melWave: 'sine', melDecay: 2.6, melVol: 0.15, bassVol: 0.0, bassStyle: 'drone', hat: false, drone: 45,
+      mel: [69,0,0,0,0,0,72,0, 0,0,0,0,71,0,0,0, 69,0,0,0,0,64,0,0, 65,0,0,0,0,0,0,0],
+      roots: [45, 45, 41, 43] },
+    // d) ボス戦: 短調・速め・刻むベース
+    boss: { bpm: 142, melWave: 'square', melDecay: 0.3, melVol: 0.075, bassVol: 0.19, bassStyle: 'drive', hat: true,
+      mel: [74,0,74,0,77,0,74,0, 73,0,0,74,0,0,0,0, 74,0,74,0,81,0,77,0, 76,0,73,0,74,0,0,0],
+      roots: [38, 38, 41, 37] },
+  };
+  function makeNoise() {
+    const len = ctx.sampleRate;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function tone(freq, t, decay, type, vol) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + decay + 0.05);
+  }
+  function hat(t, vol) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start(t); s.stop(t + 0.08);
+  }
+  function drone(freq, t, dur, vol) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    o2.type = 'triangle'; o2.frequency.value = freq * 2.005; g2.gain.value = 0.22;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 1.4);
+    g.gain.setValueAtTime(vol, Math.max(t + 1.4, t + dur - 1.4));
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur); o2.start(t); o2.stop(t + dur);
+  }
+  function scheduleStep(s, t) {
+    const tr = TRACKS[cur]; if (!tr) return;
+    const bar = Math.floor(s / 8) % 4, st = s % 8;
+    const m = tr.mel[s % 32];
+    if (m) tone(mf(m), t, tr.melDecay, tr.melWave, tr.melVol);
+    const root = tr.roots[bar];
+    if (tr.bassStyle === 'long') {
+      if (st === 0) tone(mf(root), t, 2.8, 'sine', tr.bassVol);
+    } else if (tr.bassStyle === 'bounce') {
+      if (st === 0 || st === 4) tone(mf(root), t, 0.32, 'triangle', tr.bassVol);
+      if (st === 6) tone(mf(root + 7), t, 0.3, 'triangle', tr.bassVol * 0.9);
+    } else if (tr.bassStyle === 'drive') {
+      tone(mf(root), t, 0.17, 'sawtooth', tr.bassVol * (st % 2 === 0 ? 1 : 0.68));
+    } else if (tr.bassStyle === 'drone') {
+      if (s % 32 === 0) drone(mf(tr.drone), t, (60 / tr.bpm) * 16, 0.13);
+    }
+    if (tr.hat && s % 2 === 1) hat(t, cur === 'boss' ? 0.045 : 0.03);
+  }
+  function schedulerTick() {
+    if (!ctx || !cur) return;
+    const stepDur = 60 / TRACKS[cur].bpm / 2;
+    while (nextT < ctx.currentTime + 0.15) {
+      scheduleStep(step, nextT);
+      nextT += stepDur;
+      step = (step + 1) % 32;
+    }
+  }
+  function startScheduler() {
+    if (timer) return;
+    step = 0; nextT = ctx.currentTime + 0.08;
+    timer = setInterval(schedulerTick, 40);
+  }
+  function setTrack(name) {
+    if (!ctx || cur === name) return;
+    if (!cur) { cur = name; startScheduler(); return; }
+    // フェードアウト→切替→フェードイン（クロスフェード的遷移）
+    const t = ctx.currentTime;
+    fade.gain.cancelScheduledValues(t);
+    fade.gain.setValueAtTime(fade.gain.value, t);
+    fade.gain.linearRampToValueAtTime(0, t + 0.6);
+    setTimeout(() => {
+      if (!ctx) return;
+      cur = name; step = 0; nextT = ctx.currentTime + 0.05;
+      const t2 = ctx.currentTime;
+      fade.gain.cancelScheduledValues(t2);
+      fade.gain.setValueAtTime(0, t2);
+      fade.gain.linearRampToValueAtTime(1, t2 + 0.9);
+    }, 630);
+  }
+  function desired() {
+    if (!state.started || state.cutscene) return 'town';
+    if (state.zone === 'dungeon') {
+      return (boss.alive && dist2d(player.pos.x, player.pos.z, boss.x, boss.z) < 30) ? 'boss' : 'cave';
+    }
+    if (state.zone === 'cave') return 'cave';
+    if (dist2d(player.pos.x, player.pos.z, TOWN.x, TOWN.z) < 34) return 'town';
+    if (dist2d(player.pos.x, player.pos.z, VILLAGE.x, VILLAGE.z) < 26) return 'town';
+    return 'field';
+  }
+  function applyMute() {
+    if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.42, ctx.currentTime, 0.05);
+  }
+  const btn = document.getElementById('btn-mute');
+  function paintBtn() { btn.textContent = muted ? '🔇' : '🔊'; }
+  function unlock() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.42;
+      fade = ctx.createGain(); fade.gain.value = 1;
+      master.connect(fade); fade.connect(ctx.destination);
+      noiseBuf = makeNoise();
+      cur = 'town'; startScheduler();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+  btn.addEventListener('click', () => {
+    unlock();
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) { /* ignore */ }
+    applyMute(); paintBtn();
+  });
+  paintBtn();
+  return {
+    unlock,
+    update() { if (ctx) { const d = desired(); if (d !== cur) setTrack(d); } },
+  };
+})();
+
+// ---------- カットシーン（インエンジン・冒頭ストーリー） ----------
+const CS = { active: false, t: 0, shotIdx: 0, shots: [] };
+const csSubEl = document.getElementById('cs-subtitle');
+const csSkipBtn = document.getElementById('cs-skip');
+const _cv1 = new THREE.Vector3(), _cv2 = new THREE.Vector3();
+function csShot(camFrom, camTo, lookFrom, lookTo, dur, text) { return { camFrom, camTo, lookFrom, lookTo, dur, text }; }
+function buildShots() {
+  const hx = player.pos.x, hz = player.pos.z, hy = groundH(hx, hz);
+  return [
+    csShot([90, 58, 150], [28, 24, 66], [0, 2, 0], [0, 2, 6], 9,
+      'かつて、緑豊かな平原に囲まれた、平和な王国があった。人々は笑い、鳥は歌い——その日々は、永遠に続くかに思われた。'),
+    csShot([26, 20, 28], [7, 7, -3], [1, 2, -13], [1, 2, -13], 9,
+      'しかし、北東のダンジョンに魔王ガルドラが蘇り、平和は脅かされようとしていた。始まりの街の長老は、一人の若き勇者を呼び寄せた。'),
+    csShot([-50, 10, 94], [-69, 3.5, 73], [-78, 3, 62], [-78, 3, 62], 8,
+      '魔王の結界を破る鍵は、西の洞窟に眠る伝説の「鋼の剣」。恐ろしい魔物たちが、その宝を守っているという。'),
+    csShot([98, 13, 120], [119, 4, 98], [128, 3, 88], [128, 3, 88], 8,
+      'そして北東の果て、決戦の地——魔王のダンジョン。鋼の剣を手にした者だけが、その門をくぐることができる。'),
+    csShot([hx + 3.2, hy + 3.4, hz + 8.5], [hx + 0.8, hy + 2.1, hz + 5.4], [hx, hy + 1.4, hz - 6], [hx, hy + 1.4, hz - 6], 8,
+      '若き勇者の旅が、今始まる。剣を取れ。平原の未来は、君の手に託された——'),
+  ];
+}
+function startCutscene() {
+  CS.shots = buildShots(); CS.shotIdx = 0; CS.t = 0; CS.active = true;
+  state.cutscene = true;
+  // 主人公を街の入口に立たせ、街（-Z方向）を向かせる
+  player.faceYaw = Math.PI;
+  heroGroup.position.copy(player.pos);
+  heroGroup.position.y = groundH(player.pos.x, player.pos.z);
+  heroGroup.rotation.y = Math.PI;
+  toastEl.style.display = 'none'; toastTimer = 0;
+  document.getElementById('hud').style.display = 'none';
+  document.body.classList.add('cutscene');
+  csSubEl.style.display = 'block'; csSubEl.textContent = '';
+  csSkipBtn.style.display = 'block';
+}
+function endCutscene() {
+  if (!CS.active) return;
+  CS.active = false; state.cutscene = false;
+  document.body.classList.remove('cutscene');
+  csSubEl.style.display = 'none';
+  csSkipBtn.style.display = 'none';
+  fadeEl.style.opacity = '1';
+  setTimeout(() => {
+    document.getElementById('hud').style.display = 'block';
+    camPos.init = false;   // 通常カメラへスナップ復帰
+    fadeEl.style.opacity = '0';
+    toast('🏘 始まりの街に着いた', 2);
+  }, 500);
+}
+function updateCutscene(dt) {
+  const shot = CS.shots[CS.shotIdx];
+  if (!shot) { endCutscene(); return; }
+  CS.t += dt;
+  const k = clamp(CS.t / shot.dur, 0, 1);
+  const e = k * k * (3 - 2 * k);   // smoothstep補間
+  _cv1.fromArray(shot.camFrom); _cv2.fromArray(shot.camTo);
+  camera.position.lerpVectors(_cv1, _cv2, e);
+  _cv1.fromArray(shot.lookFrom); _cv2.fromArray(shot.lookTo);
+  _cv1.lerp(_cv2, e);
+  camera.lookAt(_cv1);
+  // 字幕タイプライタ表示
+  const n = Math.min(shot.text.length, Math.floor(CS.t * 16));
+  const txt = shot.text.slice(0, n);
+  if (csSubEl.textContent !== txt) csSubEl.textContent = txt;
+  if (CS.t >= shot.dur) {
+    CS.t = 0; CS.shotIdx++;
+    if (CS.shotIdx >= CS.shots.length) endCutscene();
+  }
+}
+csSkipBtn.addEventListener('click', (e) => { e.stopPropagation(); endCutscene(); });
+window.addEventListener('pointerdown', () => { if (CS.active) endCutscene(); });
+
 // ---------- タイトル画面 ----------
 const btnContinue = document.getElementById('btn-continue');
 if (!loadSave()) btnContinue.disabled = true;
 function startGame(fromSave) {
+  BGM.unlock();   // ユーザー操作起点でAudioContextを開始（自動再生ポリシー遵守）
   const s = fromSave ? loadSave() : null;
   if (s) {
     P.level = s.level; P.exp = s.exp; P.gold = s.gold; P.potions = s.potions;
@@ -1501,7 +1795,7 @@ function startGame(fromSave) {
   updateQuestText(); updateHUD();
   toast(state.quest === 0 ? '🏘 始まりの街に着いた' : '冒険を再開した', 2);
 }
-document.getElementById('btn-new').addEventListener('click', () => startGame(false));
+document.getElementById('btn-new').addEventListener('click', () => { startGame(false); startCutscene(); });
 btnContinue.addEventListener('click', () => startGame(true));
 
 // 初期表示（タイトル背景として平原を描画）
