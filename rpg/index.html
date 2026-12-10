@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>平原の勇者 〜剣と魔法の冒険〜 | みみたぶラボ</title>
+<meta name="description" content="ブラウザで遊べる本格3D RPG。平原を歩き、剣と魔法で戦い、街から街へ、洞窟からラスボスのダンジョンへ。">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5214298671128934" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-LV40HNLP6F');
+</script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html, body { width:100%; height:100%; overflow:hidden; background:#000;
+font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
+#game-canvas { position:fixed; inset:0; display:block; touch-action:none;}
+
+/* ===== 共通パネル ===== */
+.panel { background:rgba(20,16,10,.82); border:2px solid #c9a86a; border-radius:10px;
+color:#f5ecd7; box-shadow:0 4px 18px rgba(0,0,0,.5);}
+button { font-family:inherit; cursor:pointer;}
+
+/* ===== タイトル画面 ===== */
+#title-screen { position:fixed; inset:0; z-index:40; display:flex; flex-direction:column;
+align-items:center; justify-content:center; gap:18px;
+background:linear-gradient(180deg,#1a2f4a 0%,#3d6b35 78%,#2c5226 100%); color:#fff; text-align:center; padding:20px;}
+#title-screen h1 { font-size:clamp(26px,6vw,52px); letter-spacing:.08em; color:#ffe9a8;
+text-shadow:0 3px 0 #7a5a17, 0 6px 18px rgba(0,0,0,.6);}
+#title-screen.sub { font-size:clamp(13px,2.6vw,18px); color:#e8f3d8; text-shadow:0 2px 6px rgba(0,0,0,.7);}
+.title-btn { width:min(300px,80vw); padding:14px 10px; font-size:19px; font-weight:700; color:#3a2a08;
+background:linear-gradient(180deg,#ffe9a8,#e8b64c); border:2px solid #8a6a1f; border-radius:10px;
+box-shadow:0 4px 0 #8a6a1f, 0 8px 16px rgba(0,0,0,.4);}
+.title-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #8a6a1f;}
+.title-btn:disabled { filter:grayscale(.8); opacity:.55; cursor:not-allowed;}
+#title-help { max-width:560px; font-size:13px; line-height:1.8; color:#dfe9d2;
+background:rgba(0,0,0,.35); border-radius:10px; padding:12px 16px; text-align:left;}
+
+/* ===== HUD ===== */
+#hud { position:fixed; inset:0; z-index:20; pointer-events:none; display:none;}
+#status { position:absolute; top:10px; left:10px; padding:10px 12px; min-width:210px;}
+#status.lvline { font-size:14px; font-weight:700; color:#ffe9a8; margin-bottom:6px;
+display:flex; justify-content:space-between; gap:12px;}
+.bar { height:13px; background:#2a2118; border:1px solid #000; border-radius:6px; overflow:hidden; margin:3px 0;}
+.bar > div { height:100%; transition:width.18s;}
+#hp-fill { background:linear-gradient(180deg,#ff7b6b,#d42a1e);}
+#mp-fill { background:linear-gradient(180deg,#6bb8ff,#1e56d4);}
+.bar-label { font-size:11px; color:#e8dcbb; display:flex; justify-content:space-between;}
+#quest-box { position:absolute; top:10px; right:10px; padding:9px 12px; max-width:min(300px,44vw);
+font-size:12.5px; line-height:1.6;}
+#quest-box.q-title { color:#ffe9a8; font-weight:700; font-size:13px; margin-bottom:2px;}
+#boss-bar-wrap { position:absolute; top:10px; left:50%; transform:translateX(-50%);
+width:min(480px,60vw); padding:8px 12px; display:none; text-align:center;}
+#boss-bar-wrap.bname { font-size:13px; font-weight:700; color:#ffb3a7; margin-bottom:4px;}
+#boss-fill { background:linear-gradient(180deg,#c06bff,#7b1ed4);}
+
+/* ===== 会話ダイアログ ===== */
+#dialog { position:fixed; left:50%; transform:translateX(-50%); bottom:118px; z-index:30;
+width:min(680px,92vw); padding:16px 18px 12px; display:none; pointer-events:auto;}
+#dialog.speaker { color:#ffe9a8; font-weight:700; font-size:15px; margin-bottom:6px;}
+#dialog.text { font-size:16px; line-height:1.75; min-height:56px; white-space:pre-wrap;}
+#dialog.next { text-align:right; font-size:12px; color:#cbbd93; margin-top:4px; animation:blink 1.2s infinite;}
+@keyframes blink { 50% { opacity:.25;}}
+
+/* ===== インタラクト表示 ===== */
+#interact-prompt { position:fixed; left:50%; transform:translateX(-50%); bottom:210px; z-index:25;
+padding:8px 18px; font-size:15px; font-weight:700; color:#ffe9a8; display:none;}
+
+/* ===== モバイル操作 ===== */
+#joystick { position:fixed; left:22px; bottom:96px; z-index:26; width:124px; height:124px;
+border-radius:50%; background:rgba(255,255,255,.10); border:2px solid rgba(255,255,255,.35);
+display:none; pointer-events:auto; touch-action:none;}
+#joy-knob { position:absolute; left:50%; top:50%; width:54px; height:54px; border-radius:50%;
+background:rgba(255,255,255,.45); border:2px solid rgba(255,255,255,.6); transform:translate(-50%,-50%);}
+#touch-btns { position:fixed; right:16px; bottom:96px; z-index:26; display:none;
+grid-template-columns:64px 64px; gap:10px; pointer-events:auto;}
+#touch-btns button { width:64px; height:64px; border-radius:50%; font-size:14px; font-weight:700;
+color:#fff; border:2px solid rgba(255,255,255,.5); background:rgba(30,24,14,.72); touch-action:none;}
+#touch-btns button:active { background:rgba(120,90,30,.85);}
+#btn-attack { background:rgba(150,40,25,.78)!important;}
+#btn-magic { background:rgba(35,70,170,.78)!important;}
+@media (pointer:coarse) { #joystick, #touch-btns { display:grid;} #joystick { display:block;}}
+
+/* ===== フェード・全画面メッセージ ===== */
+#fade { position:fixed; inset:0; background:#000; z-index:50; opacity:0; pointer-events:none; transition:opacity.45s;}
+.fullscreen-msg { position:fixed; inset:0; z-index:45; display:none; flex-direction:column;
+align-items:center; justify-content:center; gap:16px; background:rgba(5,5,8,.88);
+color:#f5ecd7; text-align:center; padding:24px;}
+.fullscreen-msg h2 { font-size:clamp(26px,6vw,44px); color:#ffe9a8; letter-spacing:.1em;}
+.fullscreen-msg p { font-size:16px; line-height:1.9; max-width:560px; white-space:pre-wrap;}
+#toast { position:fixed; top:64px; left:50%; transform:translateX(-50%); z-index:35;
+padding:10px 22px; font-size:16px; font-weight:700; color:#ffe9a8; display:none; text-align:center;}
+
+footer { position:fixed; left:0; right:0; bottom:0; z-index:15; text-align:center;
+padding:6px 4px; font-size:12.5px; background:rgba(0,0,0,.45);}
+footer a { color:#ffd98a; text-decoration:none; font-weight:700;}
+</style>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- タイトル画面 -->
+<div id="title-screen">
+<h1>平原の勇者</h1>
+<div class="sub">〜 剣と魔法の冒険 〜</div>
+<button class="title-btn" id="btn-new">はじめから</button>
+<button class="title-btn" id="btn-continue">つづきから</button>
+<div id="title-help">
+<br>
+・移動: WASD / 左スティック　・カメラ: ドラッグ / 右スティック側スワイプ<br>
+・剣攻撃: Jキー / 左クリック / ⚔ボタン　・魔法: Kキー / 右クリック / ✦ボタン<br>
+・話す・調べる: Eキー / 「話す」ボタン　・ポーション: Hキー / 「薬」ボタン<br>
+街の長老の頼みを聞き、洞窟の宝を手に入れ、魔王のダンジョンへ挑もう。
+</div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+<div id="status" class="panel">
+<div class="lvline"><span id="lv-text">Lv 1 勇者</span><span id="gold-text">💰 0 G</span></div>
+<div class="bar-label"><span>HP</span><span id="hp-text">30 / 30</span></div>
+<div class="bar"><div id="hp-fill" style="width:100%"></div></div>
+<div class="bar-label"><span>MP</span><span id="mp-text">12 / 12</span></div>
+<div class="bar"><div id="mp-fill" style="width:100%"></div></div>
+<div class="bar-label"><span>EXP</span><span id="exp-text">0</span></div>
+<div class="bar"><div id="exp-fill" style="width:0%;background:linear-gradient(180deg,#a8e063,#4c9a2a)"></div></div>
+<div class="bar-label"><span>ポーション</span><span id="potion-text">× 2 （Hキー）</span></div>
+</div>
+<div id="quest-box" class="panel">
+<div class="q-title">📜 クエスト</div>
+<div id="quest-text">街の長老に話を聞こう</div>
+</div>
+<div id="boss-bar-wrap" class="panel">
+<div class="bname">👹 魔王ガルドラ</div>
+<div class="bar"><div id="boss-fill" style="width:100%"></div></div>
+</div>
+</div>
+
+<div id="interact-prompt" class="panel"></div>
+
+<div id="dialog" class="panel">
+<div class="speaker" id="dialog-speaker">？？？</div>
+<div class="text" id="dialog-text"></div>
+<div class="next">▼ タップ / Eキー</div>
+</div>
+
+<div id="toast" class="panel"></div>
+
+<div id="joystick"><div id="joy-knob"></div></div>
+<div id="touch-btns">
+<button id="btn-attack">⚔剣</button>
+<button id="btn-magic">✦魔法</button>
+<button id="btn-talk">話す</button>
+<button id="btn-potion">薬</button>
+</div>
+
+<div id="gameover" class="fullscreen-msg">
+<h2>力尽きた…</h2>
+<p id="gameover-text">勇者は倒れたが、街の人々が助けに来てくれた。</p>
+<button class="title-btn" id="btn-revive">街で目覚める</button>
+</div>
+
+<div id="clear-screen" class="fullscreen-msg">
+<h2>🎉 冒険クリア！ 🎉</h2>
+<p id="clear-text"></p>
+<button class="title-btn" id="btn-clear-ok">平原を自由に歩く</button>
+</div>
+
+<div id="fade"></div>
+
+<footer><a href="https://www.mimitabulab.org/">Ω みみたぶラボ トップへ戻る</a></footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ================================================================
+平原の勇者 〜剣と魔法の冒険〜
+単一ファイル3D RPG / Three.js
+================================================================ */
+
+// ---------- ユーティリティ ----------
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const dist2d = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+// 決定的ノイズ（地形生成用）
+function noise2(x, z) {
+return Math.sin(x * 0.055 + Math.sin(z * 0.043) * 1.7) * Math.cos(z * 0.061 + Math.sin(x * 0.037) * 1.3);
+}
+function noiseDetail(x, z) {
+return Math.sin(x * 0.35) * Math.cos(z * 0.31) * 0.35 + Math.sin(x * 0.12 + z * 0.09) * 0.5;
+}
+
+// ---------- セーブ ----------
+const SAVE_KEY = 'heigen_yusha_save_v1';
+function loadSave() {
+try { const s = localStorage.getItem(SAVE_KEY); return s? JSON.parse(s): null;}
+catch (e) { return null;}
+}
+function writeSave() {
+try {
+localStorage.setItem(SAVE_KEY, JSON.stringify({
+zone: state.zone, px: player.pos.x, pz: player.pos.z,
+level: P.level, exp: P.exp, gold: P.gold, potions: P.potions,
+quest: state.quest, hasSteelSword: state.hasSteelSword,
+bossDefeated: state.bossDefeated, kills: state.kills, playSec: state.playSec,
+}));
+} catch (e) { /* 保存失敗は無視 */}
+}
+
+// ---------- ゲーム状態 ----------
+const state = {
+started: false, paused: false, zone: 'field',
+quest: 0, // 0:長老に聞く 1:洞窟へ 2:ダンジョン解放 3:ボス撃破後
+hasSteelSword: false, bossDefeated: false,
+kills: 0, playSec: 0, dialogOpen: false, gameCleared: false,
+};
+// プレイヤーステータス
+const P = {
+level: 1, exp: 0, gold: 30, potions: 2,
+hp: 30, mp: 12,
+get maxHp() { return 30 + (this.level - 1) * 8;},
+get maxMp() { return 12 + (this.level - 1) * 3;},
+get atk() { return 7 + (this.level - 1) * 2 + (state.hasSteelSword? 9: 0);},
+get expNext() { return this.level * 22;},
+};
+
+// ---------- Three.js 基本セットアップ ----------
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 600);
+window.addEventListener('resize', () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ---------- 共有マテリアル/ジオメトリ ----------
+const MAT = {
+  grass: new THREE.MeshLambertMaterial({ color: 0x69a84f }),
+  dirt: new THREE.MeshLambertMaterial({ color: 0x9a7b4f }),
+  trunk: new THREE.MeshLambertMaterial({ color: 0x7a5230 }),
+  leaf: new THREE.MeshLambertMaterial({ color: 0x3e7d32 }),
+  leaf2: new THREE.MeshLambertMaterial({ color: 0x55a047 }),
+  rock: new THREE.MeshLambertMaterial({ color: 0x8d8d94 }),
+  wood: new THREE.MeshLambertMaterial({ color: 0xa9743f }),
+  woodDark: new THREE.MeshLambertMaterial({ color: 0x6e4a26 }),
+  wall: new THREE.MeshLambertMaterial({ color: 0xe8dcc0 }),
+  roof: new THREE.MeshLambertMaterial({ color: 0xb5502e }),
+  roofBlue: new THREE.MeshLambertMaterial({ color: 0x3e6da8 }),
+  stone: new THREE.MeshLambertMaterial({ color: 0x77777f }),
+  stoneDark: new THREE.MeshLambertMaterial({ color: 0x55555e }),
+  gold: new THREE.MeshLambertMaterial({ color: 0xf2c230, emissive: 0x664d00 }),
+};
+const GEO = {
+  box: new THREE.BoxGeometry(1, 1, 1),
+  cone: new THREE.ConeGeometry(1, 1, 6),
+  cyl: new THREE.CylinderGeometry(1, 1, 1, 8),
+  sphere: new THREE.SphereGeometry(1, 10, 8),
+};
+function box(mat, sx, sy, sz, x, y, z, parent) {
+  const m = new THREE.Mesh(GEO.box, mat);
+  m.scale.set(sx, sy, sz); m.position.set(x, y, z);
+  if (parent) parent.add(m);
+  return m;
+}
+
+// ---------- ゾーン管理 ----------
+const zones = {};          // name -> THREE.Group
+const colliders = { field: [], cave: [], dungeon: [] };  // {x,z,r}
+function makeZone(name, fogColor, fogNear, fogFar, bg) {
+  const g = new THREE.Group();
+  g.visible = false;
+  scene.add(g);
+  zones[name] = { group: g, fogColor, fogNear, fogFar, bg };
+  return g;
+}
+
+// ---------- 地形の高さ（平原） ----------
+const TOWN = { x: 0, z: 0 }, VILLAGE = { x: 95, z: -75 };
+const CAVE_PORTAL_POS = { x: -78, z: 62 }, DUNGEON_PORTAL_POS = { x: 128, z: 88 };
+function flattenFactor(x, z) {
+  // 街・村・ポータル付近と道の近くは平らに
+  let f = 1;
+  const spots = [
+    { x: TOWN.x, z: TOWN.z, r: 30 }, { x: VILLAGE.x, z: VILLAGE.z, r: 22 },
+    { x: CAVE_PORTAL_POS.x, z: CAVE_PORTAL_POS.z, r: 12 },
+    { x: DUNGEON_PORTAL_POS.x, z: DUNGEON_PORTAL_POS.z, r: 12 },
+  ];
+  for (const s of spots) {
+    const d = dist2d(x, z, s.x, s.z);
+    if (d < s.r) f = Math.min(f, clamp((d - s.r * 0.45) / (s.r * 0.55), 0, 1));
+  }
+  // 街→村の道（直線）からの距離
+  const roadD = pointLineDist(x, z, TOWN.x, TOWN.z, VILLAGE.x, VILLAGE.z);
+  if (roadD < 9) f = Math.min(f, clamp((roadD - 3) / 6, 0, 1));
+  return f;
+}
+function pointLineDist(px, pz, ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az;
+  const t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz), 0, 1);
+  return dist2d(px, pz, ax + dx * t, az + dz * t);
+}
+function groundH(x, z) {
+  const f = flattenFactor(x, z);
+  return (noise2(x, z) * 3.4 + noiseDetail(x, z)) * f;
+}
+
+// ---------- 平原ゾーン構築 ----------
+const fieldGroup = makeZone('field', 0xa8c8e8, 55, 190, 0x9ec7ee);
+{
+  // 空と光
+  const sun = new THREE.DirectionalLight(0xfff2d0, 1.6);
+  sun.position.set(60, 90, 30);
+  fieldGroup.add(sun);
+  fieldGroup.add(new THREE.HemisphereLight(0xcfe8ff, 0x4a7a3a, 0.9));
+
+  // 地面
+  const SEG = 110, SIZE = 340;
+  const gGeo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
+  gGeo.rotateX(-Math.PI / 2);
+  const pos = gGeo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cGrass = new THREE.Color(0x69a84f), cDry = new THREE.Color(0x8fb45a), cDirt = new THREE.Color(0x9a7b4f);
+  const tmpC = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const h = groundH(x, z);
+    pos.setY(i, h);
+    const roadD = pointLineDist(x, z, TOWN.x, TOWN.z, VILLAGE.x, VILLAGE.z);
+    if (roadD < 2.6) tmpC.copy(cDirt);
+    else if (noiseDetail(x * 2.1, z * 2.1) > 0.55) tmpC.copy(cDry);
+    else tmpC.copy(cGrass);
+    // ポータル広場は土色
+    if (dist2d(x, z, CAVE_PORTAL_POS.x, CAVE_PORTAL_POS.z) < 5 || dist2d(x, z, DUNGEON_PORTAL_POS.x, DUNGEON_PORTAL_POS.z) < 5) tmpC.copy(cDirt);
+    colors[i * 3] = tmpC.r; colors[i * 3 + 1] = tmpC.g; colors[i * 3 + 2] = tmpC.b;
+  }
+  gGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  gGeo.computeVertexNormals();
+  const ground = new THREE.Mesh(gGeo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  fieldGroup.add(ground);
+
+  // 木・岩・花の散布（決定的ランダム）
+  let seed = 12345;
+  const srand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const trunkGeo = new THREE.CylinderGeometry(0.28, 0.4, 2.2, 6);
+  const leafGeo = new THREE.ConeGeometry(1.9, 4.2, 7);
+  for (let i = 0; i < 130; i++) {
+    const x = (srand() - 0.5) * 310, z = (srand() - 0.5) * 310;
+    if (flattenFactor(x, z) < 0.25) continue;
+    if (pointLineDist(x, z, TOWN.x, TOWN.z, VILLAGE.x, VILLAGE.z) < 4) continue;
+    const y = groundH(x, z);
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(trunkGeo, MAT.trunk); trunk.position.y = 1.1; tree.add(trunk);
+    const leaf = new THREE.Mesh(leafGeo, srand() > 0.5 ? MAT.leaf : MAT.leaf2);
+    leaf.position.y = 4.1; tree.add(leaf);
+    const s = rand(0.8, 1.5); tree.scale.setScalar(s);
+    tree.position.set(x, y, z); tree.rotation.y = srand() * 6.28;
+    fieldGroup.add(tree);
+    colliders.field.push({ x, z, r: 0.7 * s });
+  }
+  const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+  for (let i = 0; i < 46; i++) {
+    const x = (srand() - 0.5) * 310, z = (srand() - 0.5) * 310;
+    if (flattenFactor(x, z) < 0.2) continue;
+    const rock = new THREE.Mesh(rockGeo, MAT.rock);
+    const s = rand(0.5, 1.7);
+    rock.scale.set(s, s * 0.75, s);
+    rock.position.set(x, groundH(x, z) + s * 0.3, z);
+    rock.rotation.set(srand() * 3, srand() * 3, srand() * 3);
+    fieldGroup.add(rock);
+    colliders.field.push({ x, z, r: s * 0.95 });
+  }
+  const flowerMats = [0xff6b9d, 0xffd93d, 0xffffff, 0xc39bff].map(c => new THREE.MeshLambertMaterial({ color: c }));
+  const stemGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.55, 4);
+  const headGeo = new THREE.SphereGeometry(0.16, 6, 5);
+  const stemMat = new THREE.MeshLambertMaterial({ color: 0x3e7d32 });
+  for (let i = 0; i < 240; i++) {
+    const x = (srand() - 0.5) * 300, z = (srand() - 0.5) * 300;
+    if (pointLineDist(x, z, TOWN.x, TOWN.z, VILLAGE.x, VILLAGE.z) < 2.5) continue;
+    const f = new THREE.Group();
+    const stem = new THREE.Mesh(stemGeo, stemMat); stem.position.y = 0.27; f.add(stem);
+    const head = new THREE.Mesh(headGeo, flowerMats[i % 4]); head.position.y = 0.6; f.add(head);
+    f.position.set(x, groundH(x, z), z);
+    fieldGroup.add(f);
+  }
+}
+
+// ---------- 建物 ----------
+function makeHouse(parent, x, z, rotY, roofMat, w = 6, d = 5, h = 3.2) {
+  const g = new THREE.Group();
+  const y = parent === fieldGroup ? groundH(x, z) : 0;
+  box(MAT.wall, w, h, d, 0, h / 2, 0, g);
+  const roof = new THREE.Mesh(GEO.cone, roofMat || MAT.roof);
+  roof.scale.set(w * 0.78, 2.2, d * 0.95); roof.rotation.y = Math.PI / 4;
+  roof.position.y = h + 1.05; g.add(roof);
+  box(MAT.woodDark, 1.1, 2, 0.15, 0, 1, d / 2 + 0.05, g);          // ドア
+  box(MAT.gold, 0.7, 0.7, 0.12, w / 4, 1.9, d / 2 + 0.05, g);      // 窓
+  box(MAT.gold, 0.7, 0.7, 0.12, -w / 4, 1.9, d / 2 + 0.05, g);
+  g.position.set(x, y, z); g.rotation.y = rotY;
+  parent.add(g);
+  colliders[state.buildZone].push({ x, z, r: Math.max(w, d) * 0.62 });
+  return g;
+}
+function makeSign(parent, x, z, color) {
+  const g = new THREE.Group();
+  const y = parent === fieldGroup ? groundH(x, z) : 0;
+  box(MAT.trunk, 0.18, 2.4, 0.18, 0, 1.2, 0, g);
+  box(new THREE.MeshLambertMaterial({ color }), 1.9, 0.8, 0.12, 0, 2.1, 0, g);
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
+
+// 街と村（field ゾーンに配置）
+state.buildZone = 'field';
+makeHouse(fieldGroup, TOWN.x - 8, TOWN.z - 7, 0.5);                       // 宿屋
+makeSign(fieldGroup, TOWN.x - 8, TOWN.z - 3.4, 0x3e6da8);
+makeHouse(fieldGroup, TOWN.x + 9, TOWN.z - 6, -0.4, MAT.roofBlue);        // 道具屋
+makeSign(fieldGroup, TOWN.x + 9, TOWN.z - 2.4, 0xb5502e);
+makeHouse(fieldGroup, TOWN.x - 11, TOWN.z + 6, 1.2);
+makeHouse(fieldGroup, TOWN.x + 11, TOWN.z + 7, -1.1, MAT.roofBlue);
+makeHouse(fieldGroup, TOWN.x + 1, TOWN.z - 13, 0.1);                      // 長老の家
+makeHouse(fieldGroup, VILLAGE.x - 6, VILLAGE.z - 4, 0.4, MAT.roofBlue, 5, 4.4, 2.9);
+makeHouse(fieldGroup, VILLAGE.x + 7, VILLAGE.z + 3, -0.9, MAT.roof, 5, 4.4, 2.9);
+makeHouse(fieldGroup, VILLAGE.x + 1, VILLAGE.z - 9, 0.2, MAT.roofBlue, 4.6, 4, 2.7);
+
+// ---------- ポータル ----------
+function makePortal(parent, x, z, color, yBase) {
+  const g = new THREE.Group();
+  const y = yBase !== undefined ? yBase : groundH(x, z);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.28, 10, 28),
+    new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.55 }));
+  ring.position.y = 2.3; g.add(ring);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.95, 24),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+  disc.position.y = 2.3; g.add(disc);
+  box(MAT.stone, 0.7, 1.1, 0.7, -2.3, 0.55, 0, g);
+  box(MAT.stone, 0.7, 1.1, 0.7, 2.3, 0.55, 0, g);
+  g.position.set(x, y, z);
+  parent.add(g);
+  colliders[state.buildZone].push({ x: x - 2.3, z, r: 0.6 }, { x: x + 2.3, z, r: 0.6 });
+  return { group: g, ring, disc, x, z };
+}
+const cavePortal = makePortal(fieldGroup, CAVE_PORTAL_POS.x, CAVE_PORTAL_POS.z, 0x8a5cff);
+const dungeonPortal = makePortal(fieldGroup, DUNGEON_PORTAL_POS.x, DUNGEON_PORTAL_POS.z, 0xff4b33);
+
+// ---------- 洞窟ゾーン ----------
+const caveGroup = makeZone('cave', 0x0a0a14, 4, 42, 0x05050a);
+let caveChest = null, caveChestPos = { x: 0, z: -34 };
+{
+  caveGroup.add(new THREE.HemisphereLight(0x334, 0x000, 0.5));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 90), new THREE.MeshLambertMaterial({ color: 0x4a4038 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.z = -10;
+  caveGroup.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(70, 90), MAT.stoneDark);
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 9, -10);
+  caveGroup.add(ceil);
+  // 壁（岩の塊で囲む）
+  state.buildZone = 'cave';
+  const wallAt = (x, z, s) => {
+    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), MAT.stoneDark);
+    r.position.set(x, s * 0.4, z); r.scale.y = 1.6;
+    caveGroup.add(r);
+    colliders.cave.push({ x, z, r: s * 0.95 });
+  };
+  for (let z = -52; z <= 32; z += 7) { wallAt(-26, z, 4.5); wallAt(26, z + 3, 4.5); }
+  for (let x = -24; x <= 24; x += 7) { wallAt(x, -50, 4.5); wallAt(x + 3, 32, 4.5); }
+  // 内側の岩（障害物）
+  wallAt(-10, -8, 3); wallAt(9, -16, 3.6); wallAt(-6, -28, 2.6); wallAt(12, -36, 3); wallAt(-14, -40, 2.4);
+  // 松明
+  const torchAt = (x, z) => {
+    const t = new THREE.Group();
+    box(MAT.trunk, 0.16, 1.6, 0.16, 0, 0.8, 0, t);
+    const flame = new THREE.Mesh(GEO.sphere, new THREE.MeshBasicMaterial({ color: 0xffa63d }));
+    flame.scale.set(0.32, 0.5, 0.32); flame.position.y = 1.85; t.add(flame);
+    const light = new THREE.PointLight(0xff9040, 22, 20, 1.8);
+    light.position.y = 2; t.add(light);
+    t.position.set(x, 0, z);
+    caveGroup.add(t);
+    return flame;
+  };
+  window.__caveFlames = [torchAt(-8, 8), torchAt(8, -4), torchAt(-8, -18), torchAt(8, -28), torchAt(0, -40)];
+  // 宝箱
+  const chest = new THREE.Group();
+  box(MAT.wood, 1.6, 0.9, 1.1, 0, 0.45, 0, chest);
+  const lid = box(MAT.woodDark, 1.7, 0.35, 1.2, 0, 1.05, 0, chest);
+  box(MAT.gold, 0.3, 0.4, 0.1, 0, 0.6, 0.6, chest);
+  chest.position.set(caveChestPos.x, 0, caveChestPos.z);
+  caveGroup.add(chest);
+  caveChest = { group: chest, lid, opened: false };
+  // 帰りポータル
+  state.buildZone = 'cave';
+  window.__caveExit = makePortal(caveGroup, 0, 22, 0x5cff8a, 0);
+}
+
+// ---------- ラスボスダンジョン ----------
+const dungeonGroup = makeZone('dungeon', 0x12060a, 5, 55, 0x0a0408);
+let bossRoomPos = { x: 0, z: -58 };
+{
+  dungeonGroup.add(new THREE.HemisphereLight(0x553333, 0x110505, 0.8));
+  const floorMat = new THREE.MeshLambertMaterial({ color: 0x5a5350 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 130), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.z = -25;
+  dungeonGroup.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(90, 130), MAT.stoneDark);
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 11, -25);
+  dungeonGroup.add(ceil);
+  state.buildZone = 'dungeon';
+  // 石壁ブロック
+  const wallBlock = (x, z, w, d) => {
+    box(MAT.stone, w, 8, d, x, 4, z, dungeonGroup);
+    colliders.dungeon.push({ x, z, r: Math.max(w, d) * 0.52 });
+  };
+  // 外周
+  wallBlock(0, -86, 64, 3); wallBlock(0, 36, 64, 3);
+  wallBlock(-31, -25, 3, 124); wallBlock(31, -25, 3, 124);
+  // 通路の仕切り（広間を作る）
+  wallBlock(-16, -18, 3, 26); wallBlock(16, -18, 3, 26);
+  wallBlock(-16, -44, 26, 3); wallBlock(17, -44, 24, 3);
+  // 柱（ボス広間）
+  for (const [px, pz] of [[-14, -58], [14, -58], [-14, -76], [14, -76]]) {
+    const p = new THREE.Mesh(GEO.cyl, MAT.stone);
+    p.scale.set(1.3, 11, 1.3); p.position.set(px, 5.5, pz);
+    dungeonGroup.add(p);
+    colliders.dungeon.push({ x: px, z: pz, r: 1.5 });
+  }
+  // 松明（赤い炎）
+  const brazier = (x, z) => {
+    box(MAT.stoneDark, 0.9, 1.2, 0.9, x, 0.6, z, dungeonGroup);
+    const flame = new THREE.Mesh(GEO.sphere, new THREE.MeshBasicMaterial({ color: 0xff5030 }));
+    flame.scale.set(0.5, 0.8, 0.5); flame.position.set(x, 1.7, z);
+    dungeonGroup.add(flame);
+    const light = new THREE.PointLight(0xff6030, 26, 24, 1.8);
+    light.position.set(x, 2.2, z);
+    dungeonGroup.add(light);
+    return flame;
+  };
+  window.__dunFlames = [brazier(-6, 12), brazier(6, 12), brazier(-10, -30), brazier(10, -30), brazier(-20, -66), brazier(20, -66)];
+  // 王座
+  box(MAT.stoneDark, 6, 1, 2, bossRoomPos.x, 0.5, bossRoomPos.z - 8, dungeonGroup);
+  box(MAT.stoneDark, 6, 5, 1.2, bossRoomPos.x, 2.5, bossRoomPos.z - 8.8, dungeonGroup);
+  box(MAT.gold, 1, 1, 1, bossRoomPos.x, 5.6, bossRoomPos.z - 8.8, dungeonGroup);
+  // 帰りポータル
+  window.__dunExit = makePortal(dungeonGroup, 0, 26, 0x5cff8a, 0);
+}
+
+// ---------- プレイヤー ----------
+function makeHumanoid(clothColor, skinColor = 0xf2c79b) {
+  const g = new THREE.Group();
+  const cloth = new THREE.MeshLambertMaterial({ color: clothColor });
+  const skin = new THREE.MeshLambertMaterial({ color: skinColor });
+  const body = box(cloth, 0.85, 1.0, 0.5, 0, 1.15, 0, g);
+  const head = box(skin, 0.55, 0.55, 0.55, 0, 1.95, 0, g);
+  box(new THREE.MeshLambertMaterial({ color: 0x5a4020 }), 0.6, 0.18, 0.6, 0, 2.28, 0, g); // 髪
+  const armL = box(cloth, 0.24, 0.85, 0.24, -0.56, 1.25, 0, g);
+  const armR = box(cloth, 0.24, 0.85, 0.24, 0.56, 1.25, 0, g);
+  const legL2 = box(new THREE.MeshLambertMaterial({ color: 0x4a3826 }), 0.3, 0.7, 0.3, -0.22, 0.35, 0, g);
+  const legR2 = box(new THREE.MeshLambertMaterial({ color: 0x4a3826 }), 0.3, 0.7, 0.3, 0.22, 0.35, 0, g);
+  return { group: g, body, head, armL, armR, legL: legL2, legR: legR2 };
+}
+const heroParts = makeHumanoid(0x2e6da8);
+const heroGroup = heroParts.group;
+scene.add(heroGroup);
+// 剣（右手）
+const swordGroup = new THREE.Group();
+{
+  const blade = box(new THREE.MeshLambertMaterial({ color: 0xd8dee8, emissive: 0x333a44 }), 0.09, 1.15, 0.03, 0, 0.75, 0, swordGroup);
+  blade.name = 'blade';
+  box(MAT.gold, 0.3, 0.08, 0.08, 0, 0.16, 0, swordGroup);
+  box(MAT.woodDark, 0.09, 0.22, 0.09, 0, 0, 0, swordGroup);
+  swordGroup.position.set(0, -0.45, 0.1);
+  swordGroup.rotation.x = Math.PI / 2.2;
+  heroParts.armR.add(swordGroup);
+}
+const player = {
+  pos: new THREE.Vector3(TOWN.x + 3, 0, TOWN.z + 10),
+  vel: new THREE.Vector3(),
+  faceYaw: 0, radius: 0.55,
+  atkCd: 0, magicCd: 0, hurtCd: 0, swingT: 0, walkPhase: 0, moving: false,
+};
+
+// ---------- ゾーン切替 ----------
+let currentPortalSet = [cavePortal, dungeonPortal];
+function setZone(name, spawnX, spawnZ) {
+  state.zone = name;
+  for (const k of Object.keys(zones)) zones[k].group.visible = (k === name);
+  const z = zones[name];
+  scene.background = new THREE.Color(z.bg);
+  scene.fog = new THREE.Fog(z.fogColor, z.fogNear, z.fogFar);
+  player.pos.set(spawnX, 0, spawnZ);
+  player.pos.y = name === 'field' ? groundH(spawnX, spawnZ) : 0;
+  if (name !== 'dungeon') document.getElementById('boss-bar-wrap').style.display = 'none';
+  heroGroup.position.copy(player.pos);
+  if (name === 'cave') currentPortalSet = [window.__caveExit];
+  else if (name === 'dungeon') currentPortalSet = [window.__dunExit];
+  else currentPortalSet = [cavePortal, dungeonPortal];
+  updateQuestText();
+}
+
+// ---------- 入力 ----------
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (['ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+  if (!state.started) return;
+  if (e.code === 'KeyJ') doAttack();
+  if (e.code === 'KeyK') doMagic();
+  if (e.code === 'KeyE') doInteractKey();
+  if (e.code === 'KeyH') usePotion();
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+canvas.addEventListener('mousedown', (e) => {
+  if (!state.started || state.dialogOpen) return;
+  if (e.button === 0) doAttack();
+  if (e.button === 2) doMagic();
+});
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// カメラ回転（ドラッグ）
+const cam = { yaw: Math.PI, pitch: 0.34, dist: 8.5 };
+let dragging = false, lastPX = 0, lastPY = 0;
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') return;
+  dragging = true; lastPX = e.clientX; lastPY = e.clientY;
+});
+window.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  cam.yaw -= (e.clientX - lastPX) * 0.0052;
+  cam.pitch = clamp(cam.pitch + (e.clientY - lastPY) * 0.004, 0.05, 1.15);
+  lastPX = e.clientX; lastPY = e.clientY;
+});
+window.addEventListener('pointerup', () => { dragging = false; });
+// タッチでのカメラ回転（右半分スワイプ）
+let camTouch = null;
+canvas.addEventListener('touchstart', (e) => {
+  for (const t of e.changedTouches) {
+    if (t.clientX > window.innerWidth * 0.45 && !camTouch) camTouch = { id: t.identifier, x: t.clientX, y: t.clientY };
+  }
+}, { passive: true });
+canvas.addEventListener('touchmove', (e) => {
+  for (const t of e.changedTouches) {
+    if (camTouch && t.identifier === camTouch.id) {
+      cam.yaw -= (t.clientX - camTouch.x) * 0.006;
+      cam.pitch = clamp(cam.pitch + (t.clientY - camTouch.y) * 0.005, 0.05, 1.15);
+      camTouch.x = t.clientX; camTouch.y = t.clientY;
+    }
+  }
+}, { passive: true });
+canvas.addEventListener('touchend', (e) => {
+  for (const t of e.changedTouches) if (camTouch && t.identifier === camTouch.id) camTouch = null;
+}, { passive: true });
+
+// バーチャルジョイスティック
+const joy = { x: 0, y: 0, id: null };
+const joyEl = document.getElementById('joystick');
+const knobEl = document.getElementById('joy-knob');
+function joySet(dx, dy) {
+  const len = Math.hypot(dx, dy), max = 40;
+  const s = len > max ? max / len : 1;
+  knobEl.style.transform = `translate(calc(-50% + ${dx * s}px), calc(-50% + ${dy * s}px))`;
+  joy.x = (dx * s) / max; joy.y = (dy * s) / max;
+}
+joyEl.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0], r = joyEl.getBoundingClientRect();
+  joy.id = t.identifier; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
+  joySet(t.clientX - joy.cx, t.clientY - joy.cy);
+}, { passive: false });
+joyEl.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  for (const t of e.changedTouches) if (t.identifier === joy.id) joySet(t.clientX - joy.cx, t.clientY - joy.cy);
+}, { passive: false });
+const joyEnd = (e) => {
+  for (const t of e.changedTouches) if (t.identifier === joy.id) { joy.id = null; joy.x = 0; joy.y = 0; joySet(0, 0); }
+};
+joyEl.addEventListener('touchend', joyEnd);
+joyEl.addEventListener('touchcancel', joyEnd);
+// タッチボタン
+function bindBtn(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', (e) => { e.preventDefault(); fn(); }, { passive: false });
+  el.addEventListener('mousedown', fn);
+}
+bindBtn('btn-attack', () => doAttack());
+bindBtn('btn-magic', () => doMagic());
+bindBtn('btn-talk', () => doInteractKey());
+bindBtn('btn-potion', () => usePotion());
+
+// ---------- NPC ----------
+const npcs = [];
+function makeNPC(name, x, z, color, zoneName, talkFn) {
+  const parts = makeHumanoid(color);
+  const y = zoneName === 'field' ? groundH(x, z) : 0;
+  parts.group.position.set(x, y, z);
+  zones[zoneName].group.add(parts.group);
+  const npc = { name, x, z, zone: zoneName, group: parts.group, parts, talkFn, phase: Math.random() * 6 };
+  npcs.push(npc);
+  colliders[zoneName].push({ x, z, r: 0.55 });
+  return npc;
+}
+// 街のNPC
+makeNPC('長老ギルド', TOWN.x + 1, TOWN.z - 9.5, 0x7a4a9e, 'field', (api) => {
+  if (state.quest === 0) {
+    api.say('長老ギルド', 'おお、勇者よ。よく来てくれた。\nこの平原の平和を脅かす魔王が、北東のダンジョンに居座っておる。');
+    api.say('長老ギルド', 'だが魔王のダンジョンは強固な結界に守られておる。\n結界を破るには、西の洞窟の奥にある「鋼の剣」が必要じゃ。');
+    api.say('長老ギルド', '洞窟の魔物を倒し、宝箱から鋼の剣を手に入れてきてくれ。\n頼んだぞ！', () => { state.quest = 1; updateQuestText(); writeSave(); toast('📜 クエスト開始：洞窟の宝を手に入れよ'); });
+  } else if (state.quest === 1) {
+    api.say('長老ギルド', '洞窟は街の西じゃ。ポータルの紫の輪が目印ぞ。\n洞窟の敵は強い。ポーションを忘れずにな。');
+  } else if (state.quest === 2) {
+    api.say('長老ギルド', 'おお、鋼の剣！ これで結界は破れた。\n北東のダンジョンの赤いポータルへ向かうのじゃ。魔王を倒してくれ！');
+  } else {
+    api.say('長老ギルド', '平原に平和が戻った！ お主は真の勇者じゃ。');
+  }
+});
+makeNPC('宿屋のマリア', TOWN.x - 8, TOWN.z - 3.2, 0xd45a7a, 'field', (api) => {
+  api.say('宿屋のマリア', 'いらっしゃい！ 宿屋よ。10Gで HPとMPが全回復するわ。', () => {
+    if (P.gold >= 10) { P.gold -= 10; P.hp = P.maxHp; P.mp = P.maxMp; updateHUD(); toast('✨ HP・MPが全回復した！（-10G）'); }
+    else toast('ゴールドが足りない…');
+  });
+});
+makeNPC('道具屋のトム', TOWN.x + 9, TOWN.z - 2.2, 0x4a9e5f, 'field', (api) => {
+  api.say('道具屋のトム', 'やあ！ ポーションは1つ 15G だ。傷を半分ほど癒せるよ。', () => {
+    if (P.gold >= 15) { P.gold -= 15; P.potions++; updateHUD(); toast('🧪 ポーションを買った！（-15G）'); }
+    else toast('ゴールドが足りない…');
+  });
+});
+makeNPC('農夫のジャック', TOWN.x + 6, TOWN.z + 5, 0x9e7a3a, 'field', (api) => {
+  api.say('農夫のジャック', '平原のスライムは弱いが、青い「キングスライムもどき」は少し手強いぞ。\n魔法（Kキー）は遠くから当たるから便利だ。');
+});
+// 村のNPC
+makeNPC('村長サラ', VILLAGE.x, VILLAGE.z - 5, 0x5a7ad4, 'field', (api) => {
+  api.say('村長サラ', 'ここは小さな村。西の洞窟には恐ろしい魔物と、お宝が眠っているそうよ。\n洞窟の敵は平原の敵よりずっと強いから、レベルを上げてから行ってね。');
+});
+makeNPC('旅人レン', VILLAGE.x + 4, VILLAGE.z + 6, 0x888888, 'field', (api) => {
+  api.say('旅人レン', '魔王ガルドラは突進と範囲魔法を使うらしい。\n範囲魔法は赤い輪が広がりきる前に逃げるのがコツだってさ。');
+});
+
+// ---------- 会話システム ----------
+const dialogEl = document.getElementById('dialog');
+const dialogSpeaker = document.getElementById('dialog-speaker');
+const dialogText = document.getElementById('dialog-text');
+let dialogQueue = [], dialogDone = null;
+const dialogApi = {
+  say(speaker, text, after) { dialogQueue.push({ speaker, text, after }); },
+};
+function startDialog(npc) {
+  dialogQueue = []; dialogDone = null;
+  npc.talkFn(dialogApi);
+  if (dialogQueue.length === 0) return;
+  state.dialogOpen = true;
+  dialogEl.style.display = 'block';
+  showDialogLine();
+  // NPCの方を向く
+  player.faceYaw = Math.atan2(npc.x - player.pos.x, npc.z - player.pos.z);
+}
+function showDialogLine() {
+  const line = dialogQueue[0];
+  dialogSpeaker.textContent = line.speaker;
+  dialogText.textContent = line.text;
+}
+function advanceDialog() {
+  if (!state.dialogOpen) return;
+  const line = dialogQueue.shift();
+  if (line && line.after) line.after();
+  if (dialogQueue.length === 0) {
+    state.dialogOpen = false;
+    dialogEl.style.display = 'none';
+    writeSave();
+  } else showDialogLine();
+}
+dialogEl.addEventListener('click', advanceDialog);
+dialogEl.addEventListener('touchstart', (e) => { e.preventDefault(); advanceDialog(); }, { passive: false });
+
+// ---------- クエスト表示 ----------
+const questTextEl = document.getElementById('quest-text');
+function updateQuestText() {
+  const q = state.quest;
+  questTextEl.textContent =
+    q === 0 ? '街の長老ギルドに話を聞こう' :
+    q === 1 ? '西の洞窟へ行き、奥の宝箱から「鋼の剣」を手に入れよ' :
+    q === 2 ? '北東のダンジョンへ！ 魔王ガルドラを倒せ' :
+    '🎉 平原に平和が戻った（自由に冒険できる）';
+  // ダンジョンポータルの結界表示
+  dungeonPortal.disc.material.opacity = q >= 2 ? 0.35 : 0.06;
+  dungeonPortal.ring.material.emissiveIntensity = q >= 2 ? 0.55 : 0.05;
+}
+
+// ---------- トースト ----------
+const toastEl = document.getElementById('toast');
+let toastTimer = 0;
+function toast(msg, sec = 2.4) {
+  toastEl.textContent = msg;
+  toastEl.style.display = 'block';
+  toastTimer = sec;
+}
+
+// ---------- インタラクト ----------
+const promptEl = document.getElementById('interact-prompt');
+let nearTarget = null; // {kind:'npc'|'portal'|'chest', ref, label}
+function findInteract() {
+  if (state.dialogOpen) return null;
+  const z = state.zone;
+  for (const n of npcs) {
+    if (n.zone !== z) continue;
+    if (dist2d(player.pos.x, player.pos.z, n.x, n.z) < 2.6)
+      return { kind: 'npc', ref: n, label: `E：${n.name} と話す` };
+  }
+  if (z === 'cave' && caveChest && !caveChest.opened &&
+      dist2d(player.pos.x, player.pos.z, caveChestPos.x, caveChestPos.z) < 2.8)
+    return { kind: 'chest', ref: caveChest, label: 'E：宝箱を開ける' };
+  for (const p of currentPortalSet) {
+    if (dist2d(player.pos.x, player.pos.z, p.x, p.z) < 3.2) {
+      let label = 'E：ポータルに入る';
+      if (p === dungeonPortal && state.quest < 2) label = '結界に阻まれている…（鋼の剣が必要）';
+      return { kind: 'portal', ref: p, label };
+    }
+  }
+  return null;
+}
+const fadeEl = document.getElementById('fade');
+function fadeTransition(midFn) {
+  fadeEl.style.opacity = '1';
+  setTimeout(() => { midFn(); fadeEl.style.opacity = '0'; }, 480);
+}
+function doInteractKey() {
+  if (state.dialogOpen) { advanceDialog(); return; }
+  if (!nearTarget || !state.started) return;
+  const t = nearTarget;
+  if (t.kind === 'npc') startDialog(t.ref);
+  else if (t.kind === 'chest') openChest();
+  else if (t.kind === 'portal') usePortal(t.ref);
+}
+function usePortal(p) {
+  if (p === cavePortal) fadeTransition(() => setZone('cave', 0, 16));
+  else if (p === dungeonPortal) {
+    if (state.quest < 2) { toast('🛡 結界に阻まれている…鋼の剣が必要だ'); return; }
+    fadeTransition(() => { setZone('dungeon', 0, 22); toast('👹 魔王のダンジョンに足を踏み入れた…'); });
+  }
+  else if (p === window.__caveExit || p === window.__dunExit) {
+    const backX = p === window.__caveExit ? CAVE_PORTAL_POS.x : DUNGEON_PORTAL_POS.x;
+    const backZ = (p === window.__caveExit ? CAVE_PORTAL_POS.z : DUNGEON_PORTAL_POS.z) + 6;
+    fadeTransition(() => setZone('field', backX, backZ));
+  }
+  writeSave();
+}
+function openChest() {
+  caveChest.opened = true;
+  caveChest.lid.rotation.x = -1.9;
+  caveChest.lid.position.z = -0.4;
+  state.hasSteelSword = true;
+  if (state.quest === 1) state.quest = 2;
+  toast('⚔ 「鋼の剣」を手に入れた！ 攻撃力が上がった！', 3.2);
+  updateQuestText(); updateHUD(); writeSave();
+}
+
+// ---------- 敵 ----------
+const enemies = [];
+const hpBarGeoBg = new THREE.PlaneGeometry(1.5, 0.2);
+const hpBarGeoFg = new THREE.PlaneGeometry(1.44, 0.13);
+const hpBarMatBg = new THREE.MeshBasicMaterial({ color: 0x1a1a1a, side: THREE.DoubleSide, depthTest: false});
+const hpBarMatFg = new THREE.MeshBasicMaterial({ color: 0x53d769, side: THREE.DoubleSide, depthTest: false});
+function makeHpBar(parent, y) {
+const g = new THREE.Group();
+const bg = new THREE.Mesh(hpBarGeoBg, hpBarMatBg); g.add(bg);
+const fg = new THREE.Mesh(hpBarGeoFg, hpBarMatFg); fg.position.z = 0.01; g.add(fg);
+g.position.y = y;
+parent.add(g);
+return { group: g, fg};
+}
+function makeSlime(color, scale) {
+const g = new THREE.Group();
+const mat = new THREE.MeshLambertMaterial({ color, transparent: true, opacity: 0.88});
+const body = new THREE.Mesh(GEO.sphere, mat);
+body.scale.set(1, 0.78, 1); body.position.y = 0.72; g.add(body);
+const eyeM = new THREE.MeshBasicMaterial({ color: 0x182028});
+const e1 = new THREE.Mesh(GEO.sphere, eyeM); e1.scale.setScalar(0.11); e1.position.set(-0.3, 0.85, 0.82); g.add(e1);
+const e2 = e1.clone(); e2.position.x = 0.3; g.add(e2);
+g.scale.setScalar(scale);
+return { group: g, body};
+}
+function makeGoblin() {
+const parts = makeHumanoid(0x5a8a3a, 0x9ec46a);
+const club = box(MAT.woodDark, 0.16, 0.9, 0.16, 0, -0.4, 0.2, parts.armR);
+club.rotation.x = 0.8;
+return { group: parts.group, parts};
+}
+function makeSkeleton() {
+const parts = makeHumanoid(0xd8d8d8, 0xe8e8e8);
+parts.body.material = new THREE.MeshLambertMaterial({ color: 0xcfcfcf});
+const sword = box(new THREE.MeshLambertMaterial({ color: 0xb8bec8}), 0.08, 1, 0.03, 0, -0.6, 0.15, parts.armR);
+sword.rotation.x = 1.2;
+return { group: parts.group, parts};
+}
+function makeBossMesh() {
+const g = new THREE.Group();
+const skin = new THREE.MeshLambertMaterial({ color: 0x8a2432});
+const dark = new THREE.MeshLambertMaterial({ color: 0x3a0f16});
+const body = box(skin, 2.4, 2.8, 1.5, 0, 2.6, 0, g);
+box(dark, 2.6, 0.8, 1.6, 0, 1.35, 0, g);
+const head = box(skin, 1.3, 1.3, 1.3, 0, 4.7, 0, g);
+const hornGeo = new THREE.ConeGeometry(0.22, 1.3, 5);
+const hornMat = new THREE.MeshLambertMaterial({ color: 0xe8dcc0});
+const h1 = new THREE.Mesh(hornGeo, hornMat); h1.position.set(-0.8, 5.6, 0); h1.rotation.z = 0.5; g.add(h1);
+const h2 = h1.clone(); h2.position.x = 0.8; h2.rotation.z = -0.5; g.add(h2);
+const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffdd33});
+const e1 = new THREE.Mesh(GEO.sphere, eyeMat); e1.scale.setScalar(0.16); e1.position.set(-0.32, 4.8, 0.66); g.add(e1);
+const e2 = e1.clone(); e2.position.x = 0.32; g.add(e2);
+box(skin, 0.55, 2.2, 0.55, -1.5, 3.1, 0, g);
+box(skin, 0.55, 2.2, 0.55, 1.5, 3.1, 0, g);
+box(dark, 0.7, 1.6, 0.7, -0.7, 0.8, 0, g);
+box(dark, 0.7, 1.6, 0.7, 0.7, 0.8, 0, g);
+// 背中の翼
+const wingGeo = new THREE.PlaneGeometry(2.6, 1.4);
+const wingMat = new THREE.MeshLambertMaterial({ color: 0x5a1622, side: THREE.DoubleSide});
+const w1 = new THREE.Mesh(wingGeo, wingMat); w1.position.set(-1.9, 4.1, -0.5); w1.rotation.set(0.3, 0.5, 0.4); g.add(w1);
+const w2 = new THREE.Mesh(wingGeo, wingMat); w2.position.set(1.9, 4.1, -0.5); w2.rotation.set(0.3, -0.5, -0.4); g.add(w2);
+return { group: g, body};
+}
+const ENEMY_TYPES = {
+slime: { hp: 16, atk: 4, speed: 2.6, exp: 9, gold: 8, range: 1.5, atkCd: 1.1, radius: 0.85, barY: 1.9, make: () => makeSlime(0x53c94f, 1)},
+blueslime: { hp: 34, atk: 7, speed: 3.0, exp: 18, gold: 16, range: 1.7, atkCd: 1.1, radius: 1.05, barY: 2.3, make: () => makeSlime(0x3f8fd4, 1.3)},
+goblin: { hp: 26, atk: 6, speed: 3.6, exp: 14, gold: 12, range: 1.6, atkCd: 1.0, radius: 0.6, barY: 2.7, make: () => makeGoblin()},
+skeleton: { hp: 58, atk: 11, speed: 3.4, exp: 30, gold: 26, range: 1.7, atkCd: 1.2, radius: 0.6, barY: 2.7, make: () => makeSkeleton()},
+boss: { hp: 340, atk: 16, speed: 3.1, exp: 200, gold: 500, range: 3.0, atkCd: 1.4, radius: 1.7, barY: 6.6, make: () => makeBossMesh()},
+};
+function spawnEnemy(type, zoneName, x, z, home = null) {
+const t = ENEMY_TYPES[type];
+const built = t.make();
+const y = zoneName === 'field'? groundH(x, z): 0;
+built.group.position.set(x, y, z);
+zones[zoneName].group.add(built.group);
+const bar = makeHpBar(built.group, t.barY);
+bar.group.visible = false;
+const e = {
+type, zone: zoneName, group: built.group, body: built.body || built.group,
+hp: t.hp, maxHp: t.hp, atk: t.atk, speed: t.speed, exp: t.exp, gold: t.gold,
+range: t.range, atkCdMax: t.atkCd, radius: t.radius,
+x, z, homeX: home? home.x: x, homeZ: home? home.z: z,
+atkCd: 0, hurtT: 0, hopPhase: Math.random() * 6, alive: true, respawnT: 0,
+bar, state: 'idle', stateT: 0, chargeVx: 0, chargeVz: 0, aoeT: -1,
+};
+enemies.push(e);
+return e;
+}
+// 平原の敵配置
+const fieldSpawns = [
+['slime', 18, 22], ['slime', -20, 18], ['slime', 30, -18], ['goblin', 42, 8],
+['slime', -34, -24], ['goblin', 58, -34], ['blueslime', 70, -52], ['slime', 48, 34],
+['goblin', -52, 40], ['blueslime', -58, -48], ['slime', 14, 58], ['goblin', 84, 22],
+['slime', -14, -58], ['blueslime', 108, -30],
+];
+for (const [t, x, z] of fieldSpawns) spawnEnemy(t, 'field', x, z);
+// 洞窟の敵
+spawnEnemy('skeleton', 'cave', -6, -6); spawnEnemy('skeleton', 'cave', 8, -14);
+spawnEnemy('skeleton', 'cave', -4, -24); spawnEnemy('skeleton', 'cave', 6, -32);
+spawnEnemy('blueslime', 'cave', -10, -34);
+// ボス
+const boss = spawnEnemy('boss', 'dungeon', bossRoomPos.x, bossRoomPos.z);
+
+// ---------- 魔法弾・範囲魔法 ----------
+const projectiles = []; // {mesh, vx, vz, vy, from:'player'|'enemy', dmg, life, aoe}
+const projGeo = new THREE.SphereGeometry(0.28, 8, 6);
+function fireProjectile(from, sx, sy, sz, dirX, dirZ, speed, dmg, color, aoe = 0) {
+const mesh = new THREE.Mesh(projGeo, new THREE.MeshBasicMaterial({ color}));
+mesh.position.set(sx, sy, sz);
+scene.add(mesh);
+const len = Math.hypot(dirX, dirZ) || 1;
+projectiles.push({ mesh, vx: dirX / len * speed, vz: dirZ / len * speed, from, dmg, life: 2.2, aoe});
+}
+const aoeEffects = []; // {mesh, t, max, x, z, r, dmg, hitDone}
+function startBossAoE(x, z) {
+const mesh = new THREE.Mesh(new THREE.RingGeometry(0.3, 1, 28),
+new THREE.MeshBasicMaterial({ color: 0xff4030, transparent: true, opacity: 0.75, side: THREE.DoubleSide}));
+mesh.rotation.x = -Math.PI / 2;
+mesh.position.set(x, 0.15, z);
+scene.add(mesh);
+aoeEffects.push({ mesh, t: 0, max: 1.5, x, z, r: 5.2, dmg: 20, hitDone: false});
+}
+
+// ---------- 戦闘アクション ----------
+function doAttack() {
+if (!state.started || state.dialogOpen || player.atkCd > 0 || P.hp <= 0) return;
+player.atkCd = 0.42; player.swingT = 0.22;
+// 前方扇形判定
+const fx = Math.sin(player.faceYaw), fz = Math.cos(player.faceYaw);
+for (const e of enemies) {
+if (!e.alive || e.zone!== state.zone) continue;
+const d = dist2d(player.pos.x, player.pos.z, e.x, e.z);
+if (d > 2.6 + e.radius) continue;
+const dot = ((e.x - player.pos.x) * fx + (e.z - player.pos.z) * fz) / (d || 1);
+if (dot > 0.25) damageEnemy(e, P.atk + Math.floor(rand(0, 4)), fx, fz);
+}
+}
+function doMagic() {
+if (!state.started || state.dialogOpen || player.magicCd > 0 || P.hp <= 0) return;
+if (P.mp < 4) { toast('MPが足りない！'); return;}
+P.mp -= 4; player.magicCd = 0.55;
+const fx = Math.sin(player.faceYaw), fz = Math.cos(player.faceYaw);
+fireProjectile('player', player.pos.x + fx, player.pos.y + 1.5, player.pos.z + fz, fx, fz, 26, Math.floor(P.atk * 1.25), 0x6bb8ff);
+updateHUD();
+}
+function usePotion() {
+if (!state.started || P.hp <= 0) return;
+if (P.potions <= 0) { toast('ポーションがない！'); return;}
+if (P.hp >= P.maxHp) { toast('HPは満タンだ'); return;}
+P.potions--;
+P.hp = Math.min(P.maxHp, P.hp + Math.ceil(P.maxHp * 0.55));
+toast('🧪 ポーションを使った！ HP回復');
+updateHUD(); writeSave();
+}
+function damageEnemy(e, dmg, kx, kz) {
+e.hp -= dmg;
+e.hurtT = 0.18;
+e.bar.group.visible = true;
+e.bar.fg.scale.x = clamp(e.hp / e.maxHp, 0, 1);
+// ノックバック
+if (e.type!== 'boss') { e.x += kx * 0.7; e.z += kz * 0.7;}
+if (e.type === 'boss') updateBossBar();
+if (e.hp <= 0) killEnemy(e);
+}
+function killEnemy(e) {
+e.alive = false;
+e.group.visible = false;
+e.bar.group.visible = false;
+e.respawnT = e.type === 'boss'? Infinity: 14;
+state.kills++;
+P.exp += e.exp; P.gold += e.gold;
+toast(`✨ ${e.type === 'boss'? '魔王': '敵'}を倒した！ +${e.exp}EXP +${e.gold}G`, 1.8);
+// レベルアップ
+while (P.exp >= P.expNext) {
+P.exp -= P.expNext; P.level++;
+P.hp = P.maxHp; P.mp = P.maxMp;
+toast(`🎉 レベルアップ！ Lv ${P.level} になった！`, 3);
+}
+if (e.type === 'boss') onBossDefeated();
+updateHUD(); writeSave();
+}
+function damagePlayer(dmg) {
+if (player.hurtCd > 0 || P.hp <= 0) return;
+player.hurtCd = 0.5;
+P.hp -= dmg;
+heroParts.body.material = new THREE.MeshLambertMaterial({ color: 0xff5040});
+setTimeout(() => { heroParts.body.material = new THREE.MeshLambertMaterial({ color: 0x2e6da8});}, 130);
+updateHUD();
+if (P.hp <= 0) onPlayerDeath();
+}
+function onPlayerDeath() {
+P.hp = 0; updateHUD();
+document.getElementById('gameover').style.display = 'flex';
+}
+document.getElementById('btn-revive').addEventListener('click', () => {
+document.getElementById('gameover').style.display = 'none';
+P.hp = P.maxHp; P.mp = P.maxMp;
+P.gold = Math.max(0, P.gold - 10);
+fadeTransition(() => setZone('field', TOWN.x + 3, TOWN.z + 10));
+updateHUD(); writeSave();
+});
+function updateBossBar() {
+document.getElementById('boss-fill').style.width = clamp(boss.hp / boss.maxHp * 100, 0, 100) + '%';
+}
+function onBossDefeated() {
+state.bossDefeated = true; state.quest = 3;
+document.getElementById('boss-bar-wrap').style.display = 'none';
+updateQuestText();
+const min = Math.floor(state.playSec / 60), sec = Math.floor(state.playSec % 60);
+document.getElementById('clear-text').textContent =
+`魔王ガルドラを倒し、平原に平和が戻った！\n\n\nレベル: ${P.level}　倒した敵: ${state.kills} 体\n所持金: ${P.gold} G　冒険時間: ${min}分${sec}秒`;
+setTimeout(() => { document.getElementById('clear-screen').style.display = 'flex'; state.gameCleared = true;}, 900);
+writeSave();
+}
+document.getElementById('btn-clear-ok').addEventListener('click', () => {
+document.getElementById('clear-screen').style.display = 'none';
+});
+
+// ---------- HUD ----------
+function updateHUD() {
+  document.getElementById('hp-fill').style.width = clamp(P.hp / P.maxHp * 100, 0, 100) + '%';
+  document.getElementById('mp-fill').style.width = clamp(P.mp / P.maxMp * 100, 0, 100) + '%';
+  document.getElementById('hp-text').textContent = `${Math.max(0, P.hp)} / ${P.maxHp}`;
+  document.getElementById('mp-text').textContent = `${P.mp} / ${P.maxMp}`;
+  document.getElementById('exp-fill').style.width = clamp(P.exp / P.expNext * 100, 0, 100) + '%';
+  document.getElementById('exp-text').textContent = `${P.exp} / ${P.expNext}`;
+  document.getElementById('lv-text').textContent = `Lv ${P.level} 勇者`;
+  document.getElementById('gold-text').textContent = `💰 ${P.gold} G`;
+  document.getElementById('potion-text').textContent = `× ${P.potions} （Hキー）`;
+}
+
+// ---------- 衝突解決 ----------
+function resolveCollisions(pos, radius, zoneName) {
+  for (const c of colliders[zoneName]) {
+    const d = dist2d(pos.x, pos.z, c.x, c.z);
+    const min = radius + c.r;
+    if (d < min && d > 0.0001) {
+      const push = (min - d);
+      pos.x += (pos.x - c.x) / d * push;
+      pos.z += (pos.z - c.z) / d * push;
+    }
+  }
+  if (zoneName === 'field') { pos.x = clamp(pos.x, -165, 165); pos.z = clamp(pos.z, -165, 165); }
+  else if (zoneName === 'cave') { pos.x = clamp(pos.x, -23, 23); pos.z = clamp(pos.z, -47, 29); }
+  else { pos.x = clamp(pos.x, -28, 28); pos.z = clamp(pos.z, -83, 33); }
+}
+
+// ---------- 敵AI更新 ----------
+function updateEnemy(e, dt) {
+  if (e.zone !== state.zone) return;
+  if (!e.alive) {
+    if (e.respawnT !== Infinity) {
+      e.respawnT -= dt;
+      if (e.respawnT <= 0) {
+        e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.z = e.homeZ;
+        e.group.visible = true; e.bar.group.visible = false;
+        e.bar.fg.scale.x = 1;
+      }
+    }
+    return;
+  }
+  e.atkCd -= dt;
+  if (e.hurtT > 0) e.hurtT -= dt;
+  const d = dist2d(e.x, e.z, player.pos.x, player.pos.z);
+  const aggRange = e.type === 'boss' ? 26 : 11;
+
+  if (e.type === 'boss') { updateBoss(e, dt, d); }
+  else {
+    if (d < aggRange && P.hp > 0) {
+      // 追跡
+      const dx = (player.pos.x - e.x) / (d || 1), dz = (player.pos.z - e.z) / (d || 1);
+      if (d > e.range) { e.x += dx * e.speed * dt; e.z += dz * e.speed * dt; }
+      e.group.rotation.y = Math.atan2(dx, dz);
+      if (d <= e.range + 0.2 && e.atkCd <= 0) { e.atkCd = e.atkCdMax; damagePlayer(e.atk); }
+    } else {
+      // ホーム周辺をうろうろ
+      const hd = dist2d(e.x, e.z, e.homeX, e.homeZ);
+      if (hd > 2) {
+        e.x += (e.homeX - e.x) / hd * e.speed * 0.35 * dt;
+        e.z += (e.homeZ - e.z) / hd * e.speed * 0.35 * dt;
+        e.group.rotation.y = Math.atan2(e.homeX - e.x, e.homeZ - e.z);
+      }
+    }
+  }
+  // 見た目: スライムは跳ねる
+  const gy = e.zone === 'field' ? groundH(e.x, e.z) : 0;
+  if (e.type === 'slime' || e.type === 'blueslime') {
+    e.hopPhase += dt * 7;
+    e.group.position.set(e.x, gy + Math.abs(Math.sin(e.hopPhase)) * 0.35, e.z);
+    e.body.scale.y = 0.78 + Math.sin(e.hopPhase) * 0.1;
+  } else {
+    e.group.position.set(e.x, gy, e.z);
+  }
+  if (e.body.material && e.body.material.emissive) {
+    e.body.material.emissive.setHex(e.hurtT > 0 ? 0x661111 : 0x000000);
+  }
+  // HPバーをカメラに向ける
+  e.bar.group.quaternion.copy(camera.quaternion);
+}
+// ---------- ボスAI ----------
+function updateBoss(e, dt, d) {
+  e.stateT -= dt;
+  const dx = (player.pos.x - e.x) / (d || 1), dz = (player.pos.z - e.z) / (d || 1);
+  const bossBar = document.getElementById('boss-bar-wrap');
+  if (d < 30 && P.hp > 0 && e.alive) bossBar.style.display = 'block';
+  else if (e.alive) bossBar.style.display = 'none';
+
+  if (e.state === 'charge') {
+    e.x += e.chargeVx * dt; e.z += e.chargeVz * dt;
+    if (d < e.range) { damagePlayer(18); e.state = 'idle'; e.stateT = 1.2; }
+    if (e.stateT <= 0) { e.state = 'idle'; e.stateT = 0.8; }
+    return;
+  }
+  if (d > e.range && d < 30 && P.hp > 0) {
+    e.x += dx * e.speed * dt; e.z += dz * e.speed * dt;
+    e.group.rotation.y = Math.atan2(dx, dz);
+  } else if (d <= e.range + 0.3 && e.atkCd <= 0 && P.hp > 0) {
+    e.atkCd = e.atkCdMax; damagePlayer(e.atk);
+    e.group.rotation.y = Math.atan2(dx, dz);
+  }
+  if (e.stateT <= 0 && d < 24 && P.hp > 0) {
+    const roll = Math.random();
+    if (roll < 0.45 && d > 5) {
+      // 突進
+      e.state = 'charge'; e.stateT = 0.75;
+      e.chargeVx = dx * 15; e.chargeVz = dz * 15;
+      e.group.rotation.y = Math.atan2(dx, dz);
+    } else {
+      // 範囲魔法（プレイヤー位置に赤い輪）
+      startBossAoE(player.pos.x, player.pos.z);
+      e.stateT = 2.6;
+    }
+    if (e.state !== 'charge') e.stateT = Math.max(e.stateT, 1.8);
+  }
+}
+
+// ---------- 弾・範囲効果の更新 ----------
+function updateProjectiles(dt) {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.life -= dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.z += p.vz * dt;
+    let dead = p.life <= 0;
+    if (p.from === 'player') {
+      for (const e of enemies) {
+        if (!e.alive || e.zone !== state.zone) continue;
+        if (dist2d(p.mesh.position.x, p.mesh.position.z, e.x, e.z) < 0.6 + e.radius) {
+          damageEnemy(e, p.dmg, p.vx, p.vz); dead = true; break;
+        }
+      }
+    }
+    if (dead) { scene.remove(p.mesh); projectiles.splice(i, 1); }
+  }
+  for (let i = aoeEffects.length - 1; i >= 0; i--) {
+    const a = aoeEffects[i];
+    a.t += dt;
+    const s = 0.3 + (a.r - 0.3) * (a.t / a.max);
+    a.mesh.scale.set(s, s, 1);
+    a.mesh.material.opacity = 0.75 - (a.t / a.max) * 0.3;
+    if (a.t >= a.max) {
+      if (!a.hitDone && dist2d(player.pos.x, player.pos.z, a.x, a.z) < a.r) damagePlayer(a.dmg);
+      scene.remove(a.mesh);
+      aoeEffects.splice(i, 1);
+    }
+  }
+}
+
+// ---------- プレイヤー更新 ----------
+function updatePlayer(dt) {
+  player.atkCd -= dt; player.magicCd -= dt; player.hurtCd -= dt;
+  if (state.dialogOpen || P.hp <= 0) { animateHero(dt, false); return; }
+  // 入力ベクトル（カメラ相対）
+  let ix = 0, iz = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
+  if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+  if (keys['KeyA']) ix -= 1;
+  if (keys['KeyD']) ix += 1;
+  ix += joy.x; iz += joy.y;
+  const len = Math.hypot(ix, iz);
+  player.moving = len > 0.15;
+  if (player.moving) {
+    const s = Math.min(1, len);
+    const sin = Math.sin(cam.yaw), cos = Math.cos(cam.yaw);
+    const wx = (-ix * cos - iz * sin), wz = (ix * sin - iz * cos);
+    const wl = Math.hypot(wx, wz) || 1;
+    const speed = 7.2 * s;
+    player.pos.x += (wx / wl) * speed * dt;
+    player.pos.z += (wz / wl) * speed * dt;
+    const targetYaw = Math.atan2(wx / wl, wz / wl);
+    let dy = targetYaw - player.faceYaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    player.faceYaw += dy * Math.min(1, dt * 14);
+  }
+  resolveCollisions(player.pos, player.radius, state.zone);
+  player.pos.y = state.zone === 'field' ? groundH(player.pos.x, player.pos.z) : 0;
+  heroGroup.position.copy(player.pos);
+  animateHero(dt, player.moving);
+}
+function animateHero(dt, moving) {
+  if (moving) player.walkPhase += dt * 10; else player.walkPhase *= 0.8;
+  const sw = Math.sin(player.walkPhase) * (moving ? 0.55 : 0.04);
+  heroParts.legL.rotation.x = sw;
+  heroParts.legR.rotation.x = -sw;
+  heroParts.armL.rotation.x = -sw * 0.8;
+  if (player.swingT > 0) {
+    player.swingT -= dt;
+    const t = 1 - player.swingT / 0.22;
+    heroParts.armR.rotation.x = -2.4 * Math.sin(t * Math.PI);
+  } else {
+    heroParts.armR.rotation.x = sw * 0.8;
+  }
+  heroGroup.rotation.y = player.faceYaw;
+  heroGroup.position.y = player.pos.y + (moving ? Math.abs(Math.sin(player.walkPhase)) * 0.06 : 0);
+}
+
+// ---------- カメラ ----------
+function updateCamera() {
+  const cx = player.pos.x - Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+  const cz = player.pos.z - Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+  const cy = player.pos.y + Math.sin(cam.pitch) * cam.dist + 1.2;
+  camera.position.set(cx, Math.max(cy, player.pos.y + 0.8), cz);
+  camera.lookAt(player.pos.x, player.pos.y + 1.6, player.pos.z);
+}
+
+// ---------- メインループ ----------
+const clock = new THREE.Clock();
+let saveTimer = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (state.started) {
+    state.playSec += dt;
+    updatePlayer(dt);
+    for (const e of enemies) updateEnemy(e, dt);
+    updateProjectiles(dt);
+    // NPCのアイドルアニメ
+    for (const n of npcs) {
+      if (n.zone !== state.zone) continue;
+      n.parts.armL.rotation.x = Math.sin(state.playSec * 1.4 + n.phase) * 0.07;
+      n.parts.armR.rotation.x = -Math.sin(state.playSec * 1.4 + n.phase) * 0.07;
+    }
+    // ポータル回転・炎ゆらぎ
+    const t = state.playSec;
+    for (const p of [cavePortal, dungeonPortal, window.__caveExit, window.__dunExit]) {
+      if (p) { p.ring.rotation.z = t * 0.9; p.disc.rotation.z = -t * 0.6; }
+    }
+    for (const f of (window.__caveFlames || [])) f.scale.y = 0.5 + Math.sin(t * 11 + f.position.x) * 0.12;
+    for (const f of (window.__dunFlames || [])) f.scale.y = 0.8 + Math.sin(t * 9 + f.position.x) * 0.15;
+    // インタラクト判定
+    nearTarget = findInteract();
+    promptEl.style.display = nearTarget ? 'block' : 'none';
+    if (nearTarget) promptEl.textContent = nearTarget.label;
+    // トースト消去
+    if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) toastEl.style.display = 'none'; }
+    // 定期セーブ
+    saveTimer += dt;
+    if (saveTimer > 6) { saveTimer = 0; writeSave(); }
+    updateCamera();
+  }
+  renderer.render(scene, camera);
+}
+
+// ---------- タイトル画面 ----------
+const btnContinue = document.getElementById('btn-continue');
+if (!loadSave()) btnContinue.disabled = true;
+function startGame(fromSave) {
+  const s = fromSave ? loadSave() : null;
+  if (s) {
+    P.level = s.level; P.exp = s.exp; P.gold = s.gold; P.potions = s.potions;
+    state.quest = s.quest; state.hasSteelSword = !!s.hasSteelSword;
+    state.bossDefeated = !!s.bossDefeated; state.kills = s.kills || 0; state.playSec = s.playSec || 0;
+    if (state.hasSteelSword && caveChest) { caveChest.opened = true; caveChest.lid.rotation.x = -1.9; }
+    if (state.bossDefeated) { boss.alive = false; boss.group.visible = false; boss.respawnT = Infinity; }
+    P.hp = P.maxHp; P.mp = P.maxMp;
+    setZone(s.zone === 'field' ? 'field' : 'field', s.px ?? TOWN.x + 3, s.pz ?? TOWN.z + 10);
+    if (s.zone && s.zone !== 'field') setZone(s.zone, s.px || 0, s.pz || 16);
+  } else {
+    localStorage.removeItem(SAVE_KEY);
+    setZone('field', TOWN.x + 3, TOWN.z + 10);
+  }
+  if (state.hasSteelSword) {
+    swordGroup.children.forEach(c => { if (c.name === 'blade') c.material = new THREE.MeshLambertMaterial({ color: 0xbfd9ff, emissive: 0x2a4a7a }); });
+  }
+  state.started = true;
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  updateQuestText(); updateHUD();
+  toast(state.quest === 0 ? '🏘 始まりの街に着いた' : '冒険を再開した', 2);
+}
+document.getElementById('btn-new').addEventListener('click', () => startGame(false));
+btnContinue.addEventListener('click', () => startGame(true));
+
+// 初期表示（タイトル背景として平原を描画）
+setZone('field', TOWN.x + 3, TOWN.z + 10);
+updateQuestText(); updateHUD();
+animate();
+</script>
+</body>
+</html>
