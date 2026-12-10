@@ -1460,7 +1460,7 @@ function updateCamera(dt) {
     let dy = player.faceYaw - cam.yaw;
     while (dy > Math.PI) dy -= Math.PI * 2;
     while (dy < -Math.PI) dy += Math.PI * 2;
-    cam.yaw += dy * Math.min(1, dt * 10);
+    cam.yaw += dy * Math.min(1, dt * 2.4);
   }
   // カメラ右方向ベクトル（視線方向 f=(sinYaw, cosYaw) に対する右手方向）
   const rx = -Math.cos(cam.yaw), rz = Math.sin(cam.yaw);
