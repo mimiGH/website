@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>認可コード表示 | みみたぶラボ</title>
+<style>
+body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:#fff8f0;color:#222;margin:0;padding:32px 16px;line-height:1.7}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:20px}
+code{display:block;background:#1d1d1b;color:#ffd9a0;font-size:18px;padding:16px;border-radius:8px;word-break:break-all;white-space:pre-wrap}
+button{font:inherit;background:#e8862d;color:#fff;border:none;border-radius:8px;padding:10px 22px;cursor:pointer;font-weight:700;margin-top:12px}
+.err{color:#b00020}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>認可コード</h1>
+<p>下のコードをコピーして、Muse に渡してください。</p>
+<code id="code">読み取り中…</code>
+<button type="button" id="copy">コードをコピーする</button>
+<p id="err" class="err"></p>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const code = q.get('code');
+const err = q.get('error');
+const el = document.getElementById('code');
+if (code) { el.textContent = code; } else { el.textContent = '（コードが見つかりませんでした）'; }
+if (err) { document.getElementById('err').textContent = 'エラー: ' + err; }
+document.getElementById('copy').addEventListener('click', () => {
+  if (code) navigator.clipboard.writeText(code).then(() => { document.getElementById('copy').textContent = 'コピーしました！'; });
+});
+</script>
+</body>
+</html>
