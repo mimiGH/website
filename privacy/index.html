@@ -1,41 +1,74 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="みみたぶラボ（mimitabulab.org）のプライバシーポリシー。アクセス解析、広告、決済、お問い合わせに関する情報の取り扱いについて。" />
 <title>プライバシーポリシー | みみたぶラボ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FFF6DE'/%3E%3Ctext x='50' y='76' font-size='72' font-weight='900' text-anchor='middle' fill='%23F5820B' font-family='Arial,sans-serif'%3E%CE%A9%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
 <style>
-body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:#fff;color:#222;margin:0;padding:32px 16px;line-height:1.8}
-.wrap{max-width:720px;margin:0 auto}
-h1{font-size:22px}
-h2{font-size:17px;margin-top:28px}
-footer{margin-top:40px;font-size:13px}
-a{color:#d2691e}
+  :root{
+    color-scheme:light;
+    --bg:#FFFFFF; --ink:#3B2A12; --ink-2:#755C39; --ink-3:#9A7F57;
+    --orange:#F5820B; --orange-pale:#FFF1D6; --card-border:#F3DCA9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ color-scheme:dark; --bg:#171310; --ink:#F3E9D7; --ink-2:#C9B892; --ink-3:#A68F68; --orange-pale:#3A2C14; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.85; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--orange)}
+  .wrap{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:1.7rem;font-weight:800;margin:0 0 8px}
+  .lead{color:var(--ink-2);margin:0 0 28px}
+  h2{font-size:1.15rem;font-weight:800;margin:32px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--orange-pale)}
+  p{margin:8px 0}
+  .back{display:inline-block;margin-top:36px;font-weight:700;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .date{margin-top:28px;color:var(--ink-2);font-size:.9rem}
 </style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LV40HNLP6F');
+</script>
 </head>
 <body>
-<div class="wrap">
-<h1>プライバシーポリシー（mimitabu-tools）</h1>
-<p>「mimitabu-tools」（以下「本ツール」）は、みみたぶラボの運営者が自身のYouTubeチャンネルの運用を補助するために個人的に使用するツールです。本ツールにおける情報の取り扱いについて、以下のとおり定めます。</p>
+  <main class="wrap">
+    <h1>プライバシーポリシー</h1>
+    <p class="lead">みみたぶラボ（https://www.mimitabulab.org/、以下「当サイト」）は、個人クリエイター「みみたぶ」が運営しています。お問い合わせ：<a href="mailto:support@mimitabulab.org">support@mimitabulab.org</a></p>
 
-<h2>取得する情報</h2>
-<p>本ツールは、GoogleアカウントのOAuth認可を通じて、運営者本人のYouTubeアカウントに対するアクセス権（スコープ: youtube）を取得します。これにより、運営者本人のチャンネルの動画に対するサムネイル設定などの操作を行います。</p>
+    <h2>アクセス解析について</h2>
+    <p>当サイトでは、Google アナリティクスを利用してアクセス状況を計測しています。Google アナリティクスは Cookie を使用して、個人を特定しない形で利用状況のデータを収集します。Cookie はブラウザの設定で無効にできます。</p>
 
-<h2>利用目的</h2>
-<p>取得したアクセス権は、運営者本人のYouTubeチャンネル運用（動画のサムネイル設定等）の目的にのみ使用します。第三者のアカウントに対して使用することはありません。</p>
+    <h2>広告について</h2>
+    <p>当サイトでは、Google などの第三者配信事業者が Cookie を使用して、ユーザーが当サイトや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信することがあります。</p>
+    <p>Google が広告 Cookie を使用することにより、ユーザーが当サイトや他のサイトにアクセスした際の情報に基づいて、Google およびそのパートナーがユーザーに適切な広告を表示できるようになります。</p>
+    <p>ユーザーは、Google の<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">広告設定</a>でパーソナライズド広告を無効にできます。また、<a href="https://www.aboutads.info/" target="_blank" rel="noopener noreferrer">www.aboutads.info</a> にアクセスすれば、第三者配信事業者の Cookie 使用によるパーソナライズド広告配信を無効にできます。</p>
 
-<h2>情報の保管と共有</h2>
-<p>認可トークンは運営者の管理する環境内にのみ保管し、第三者への提供・販売・共有は行いません。本ツールは、運営者以外の利用者の個人情報を収集しません。</p>
+    <h2>有料コンテンツの決済について</h2>
+    <p>当サイトの有料コンテンツの決済には Stripe を利用しています。クレジットカード情報は Stripe が処理し、当サイトでは保持しません。</p>
 
-<h2>アクセス権の取り消し</h2>
-<p>OAuthのアクセス権は、Googleアカウントの「サードパーティ製のアプリとサービス」の設定からいつでも取り消すことができます。</p>
+    <h2>お問い合わせについて</h2>
+    <p>お問い合わせの際にいただいた情報は、回答および必要な連絡のためにのみ使用します。</p>
 
-<h2>お問い合わせ</h2>
-<p>本ポリシーに関するお問い合わせは support@mimitabulab.org までお願いします。</p>
+    <h2>改定について</h2>
+    <p>本ポリシーは、必要に応じて改定することがあります。改定後の内容は当ページに掲載した時点で効力を持ちます。</p>
 
-<p>制定日: 2026年12月12日</p>
+    <p class="date">制定日：2026年12月16日</p>
 
-<footer><a href="/">Ω みみたぶラボ トップへ戻る</a></footer>
-</div>
+    <a class="back" href="../">← トップページへ戻る</a>
+  </main>
 </body>
 </html>
