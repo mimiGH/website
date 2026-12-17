@@ -10,6 +10,22 @@
 - プライバシーポリシー: https://www.mimitabulab.org/privacy/
 - 運命の確率分布: https://www.mimitabulab.org/uranai/ — 生年月日から性格特性と運勢をパーセンタイル（確率分布）で表示する占い。一部無料、詳細レポートは有料
 - 命式鑑定: https://www.mimitabulab.org/meishiki/ — 生年月日から日干×本命星×命数の三軸命式を割り出す鑑定。一部無料、全鑑定は買い切りで解放
+- 大阪観光まるごと案内: https://www.mimitabulab.org/osaka/ — 大阪の歴史、エリア別観光スポット、鉄道・交通、再開発をまとめた観光案内
+- 世界ライブカメラリンク集: https://www.mimitabulab.org/worldcam/ — 世界各地のライブカメラへのリンク集
+- 相性詳細レポート: https://www.mimitabulab.org/aisho/ — ふたりの命式から読み解く相性鑑定
+- 毎日占いプラス: https://www.mimitabulab.org/daily-plus/ — 命式で読む日替わり運勢（月額コンテンツ）
+- パーソナル開運カレンダー: https://www.mimitabulab.org/kaiun-plus/ — 日干と干支の五行関係で読む吉日カレンダー
+- 2027開運カレンダー: https://www.mimitabulab.org/kaiun2027/ — 日干で読む2027年の日別運勢
+- 決断サポート鑑定: https://www.mimitabulab.org/ketsudan/ — 人生のテーマ別に決断の時期を読む鑑定
+- 推し相性トリセツ: https://www.mimitabulab.org/oshi/ — 推しの命式と二人の相性を読み解く占い
+- 空港タイクーン: https://www.mimitabulab.org/airport-game/ — 空港を育てる放置ゲーム
+- 平原の勇者: https://www.mimitabulab.org/rpg/ — ブラウザで遊べる3D RPG
+- ブラックジャックシミュレーター: https://www.mimitabulab.org/blackjack/ — 最適手と期待値を計算する学習用シミュレーター
+- ポーカーGTOシミュレーター: https://www.mimitabulab.org/poker/ — GTOを学ぶ簡易版シミュレーター
+- 道州制メーカー: https://www.mimitabulab.org/dousyuusei/ — 地図上で自分だけの道州制プランを作るツール
+- LINEトーク分析: https://www.mimitabulab.org/lineanalyze/ — トーク履歴をブラウザ内で集計する無料ツール
+- なんJ型実験掲示板（記録）: https://www.mimitabulab.org/hitori/ — 運営者ひとりが全住人を演じる実験掲示板の記録ページ
+- 淫夢で歩く日中台韓: https://www.mimitabulab.org/inmu/ — 中国・台湾・韓国の実用トラベルガイド
 
 ## 関連サービス（AI向け）
 
