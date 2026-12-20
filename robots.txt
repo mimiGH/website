@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /rpg/
+Disallow: /airport-game/
 
 Sitemap: https://www.mimitabulab.org/sitemap.xml
