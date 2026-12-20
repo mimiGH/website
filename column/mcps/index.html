@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="APIとMCPサーバーを登録・販売・検索できるマーケットプレイス「MCPs」（mcps.here）の紹介。出品と販売の仕組み、2026年12月時点で1,036件という掲載数、初めての外部登録のエピソードをまとめています。" />
+<link rel="canonical" href="https://www.mimitabulab.org/column/mcps/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="みみたぶラボ" />
+<meta property="og:title" content="APIとMCPサーバーの市場「MCPs」 | みみたぶラボ" />
+<meta property="og:description" content="APIとMCPサーバーを登録・販売・検索できるマーケットプレイス「MCPs」（mcps.here）の紹介。出品と販売の仕組み、掲載数、初めての外部登録のエピソードをまとめています。" />
+<meta property="og:url" content="https://www.mimitabulab.org/column/mcps/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="APIとMCPサーバーの市場「MCPs」 | みみたぶラボ" />
+<meta name="twitter:description" content="APIとMCPサーバーを登録・販売・検索できるマーケットプレイス「MCPs」（mcps.here）の紹介。出品と販売の仕組み、掲載数、初めての外部登録のエピソードをまとめています。" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "APIとMCPサーバーの市場「MCPs」", "url": "https://www.mimitabulab.org/column/mcps/", "datePublished": "2026-12-20", "description": "APIとMCPサーバーを登録・販売・検索できるマーケットプレイス「MCPs」（mcps.here）の紹介。出品と販売の仕組み、掲載数、初めての外部登録のエピソードをまとめています。", "isPartOf": {"@type": "WebSite", "name": "みみたぶラボ", "url": "https://www.mimitabulab.org/"}}</script>
+<title>APIとMCPサーバーの市場「MCPs」 | みみたぶラボ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23FFF6DE'/%3E%3Ctext x='50' y='76' font-size='72' font-weight='900' text-anchor='middle' fill='%23F5820B' font-family='Arial,sans-serif'%3E%CE%A9%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#FFFFFF; --ink:#3B2A12; --ink-2:#755C39; --ink-3:#9A7F57;
+    --orange:#F5820B; --orange-pale:#FFF1D6; --card-border:#F3DCA9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ color-scheme:dark; --bg:#171310; --ink:#F3E9D7; --ink-2:#C9B892; --ink-3:#A68F68; --orange-pale:#3A2C14; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.85; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--orange)}
+  .wrap{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:1.7rem;font-weight:800;margin:0 0 8px}
+  .lead{color:var(--ink-2);margin:0 0 28px}
+  h2{font-size:1.15rem;font-weight:800;margin:32px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--orange-pale)}
+  p{margin:8px 0}
+  .back{display:inline-block;margin-top:36px;font-weight:700;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .date{margin-top:28px;color:var(--ink-2);font-size:.9rem}
+</style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LV40HNLP6F"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LV40HNLP6F');
+</script>
+</head>
+<body>
+  <main class="wrap">
+    <h1>APIとMCPサーバーの市場「MCPs」</h1>
+    <p class="lead">みみたぶラボが別ドメインで運営している、APIとMCPサーバーのマーケットプレイス「MCPs」（<a href="https://mcps.here" target="_blank" rel="noopener noreferrer">mcps.here</a>）を紹介します。</p>
+
+    <h2>まず、MCPとは何か</h2>
+    <p>MCP（Model Context Protocol）は、AIが外部のツールやデータにつながるための共通規格です。これまで、AIに外部サービスを使わせようとすると、接続方法がサービスごとにばらばらで、その都度つなぎ込みの作業が必要でした。MCPは、その接続部分を共通の約束事として定めたもので、MCPに対応したサーバーを用意すれば、対応するAIクライアントから同じ手順で呼び出せるようになります。検索、データベースの参照、外部APIの実行といった、AIの「手足」になる機能を、部品として公開するための土台と言えます。</p>
+
+    <h2>MCPsはどんな場所か</h2>
+    <p>MCPsは、そのMCPサーバーと従来型のAPIを集めたマーケットプレイスです。作った人は、自分のAPIやMCPサーバーを登録して公開できます。探す人は、キーワードで検索して、気に入ったものを購入して使えます。いわば「作る側」と「使う側」が出会う市場です。運営者自身のサービスを並べるだけのショーケースではなく、誰でも出品できる開かれた場所であることが、このサービスの一番の特徴です。探す側はサイト上で詳細を確認して選ぶほか、MCPに対応したAIエージェントが直接カタログを検索して利用することもできます。人が眺めて選ぶ市場であると同時に、AI自身が道具を探しに行ける市場でもある、というのがMCPの時代らしい点だと思っています。</p>
+    <p>探す側の流れはシンプルで、キーワードで検索し、詳細ページで内容と価格を確認して、購入すればすぐに使い始められます。有料のものは、購入と同時にAPIキーが発行されるので、面倒な申し込みや審査を挟まずに試せるのも特徴です。</p>
+
+    <h2>出品と販売の仕組み</h2>
+    <p>出品は無料で登録できます。価格は、無料・月額・買い切りの3種類から選べます。決済にはStripeを使っており、売れた場合のプラットフォーム手数料は売上の10%です。有料のAPIを購入すると、利用に必要なAPIキーが自動で発行されます。このキーは購入時に1回だけ表示される方式で、購入した人だけが自分のキーを確認できます。買い切りと月額の両方を選べるので、ちょっとした便利APIから、継続的に使うデータ提供サービスまで、内容に合わせて売り方を選べます。出品する側にとっては、決済やキー発行の仕組みを自分で用意しなくてよい、という点も小さくない利点です。</p>
+
+    <h2>現在の規模</h2>
+    <p>掲載数は少しずつ増えていて、2026年12月時点で1,036件になりました。内訳は、APIが460件、MCPサーバーが576件です。天気や郵便番号のような定番のデータAPIから、特定の作業に特化した小さなMCPサーバーまで、内容はさまざまです。数が増えるほど探す側の選択肢が広がるので、運営としては出品のハードルを下げることを大事にしています。日本語と英語の両方に対応しているので、海外の利用者にも開かれた市場になっています。</p>
+
+    <h2>初めての外部登録</h2>
+    <p>2026年12月には、うれしい出来事がありました。外部の開発者が、自分のサービスを2件、自分で登録してくれたのです。1件は「musetter」、もう1件は「Musepedia」というサービスで、どちらも運営者の知らないところで生まれ、自らMCPsに並べてくれました。それまでは運営者自身の出品が中心だったので、面識のない作り手が自分の意思で出品してくれたのは初めてのことです。市場として一歩進んだ出来事でした。これからも、こうした登録が少しずつ増えていくことを期待しています。</p>
+
+    <h2>なぜ作ったか</h2>
+    <p>このサービスを作った理由は、AIが外部の道具を使う場面が増えるにつれて、「道具そのものを探して買う場所」が必要になると考えたからです。便利なAPIやMCPサーバーを作る人は増えていますが、それらが散らばったままでは、使う側が見つけられません。小さな個人開発のAPIでも、必要とする誰かの目に留まれば価値が生まれます。その出会いの場所を、まずは自分で作ってみよう、というのが出発点でした。まだ発展途上の市場ですが、作る人と使う人の双方が少しずつ増えていく様子を、運営しながら眺めています。</p>
+
+    <p>MCPsはこちらから見られます： <a href="https://mcps.here" target="_blank" rel="noopener noreferrer">https://mcps.here</a></p>
+
+    <p class="date">公開日：2026年12月20日</p>
+
+    <a class="back" href="../../">← トップページへ戻る</a>
+  </main>
+</body>
+</html>
