@@ -8,6 +8,7 @@
 - 日本ライブカメラリンク集: https://www.mimitabulab.org/livecam/ — 日本各地の配信元ライブカメラへのリンク集
 - 空港スペック一覧表: https://www.mimitabulab.org/airport/ — 日本の空港と海外の主要空港のスペック一覧
 - プライバシーポリシー: https://www.mimitabulab.org/privacy/
+- 運営者情報: https://www.mimitabulab.org/about/ — 運営者「みみたぶ」と、コンテンツの作り方・更新の方針
 - 運命の確率分布: https://www.mimitabulab.org/uranai/ — 生年月日から性格特性と運勢をパーセンタイル（確率分布）で表示する占い。一部無料、詳細レポートは有料
 - 命式鑑定: https://www.mimitabulab.org/meishiki/ — 生年月日から日干×本命星×命数の三軸命式を割り出す鑑定。一部無料、全鑑定は買い切りで解放
 - 大阪観光まるごと案内: https://www.mimitabulab.org/osaka/ — 大阪の歴史、エリア別観光スポット、鉄道・交通、再開発をまとめた観光案内
